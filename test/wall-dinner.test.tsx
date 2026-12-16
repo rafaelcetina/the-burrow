@@ -91,12 +91,12 @@ describe('ISC-92 shows: today\'s dinner on the Today card, its Week day and the 
     const line = unhoisted(html(createElement(DinnerLine, { dinner: DINNERS, day: DAY })));
     expect(line).toBe(
       `<p class="wall-dinner" data-dinner="${DAY}"><span class="wall-dinner-mark" aria-hidden="true">${MARK('/wall/kit/mark/dinner.svg', 50)}</span>`
-      + '<span class="wall-dinner-word">Dinner</span><b class="wall-dinner-dish">Chicken tacos</b></p>',
+      + '<span class="wall-dinner-word">Cena</span><b class="wall-dinner-dish">Chicken tacos</b></p>',
     );
     // A kit without the dinner mark keeps the box and leaves it empty: never a glyph.
     expect(html(createElement(DinnerLine, { dinner: DINNERS, day: DAY, kit: NO_MARK }))).toBe(
       `<p class="wall-dinner" data-dinner="${DAY}"><span class="wall-dinner-mark" aria-hidden="true"></span>`
-      + '<span class="wall-dinner-word">Dinner</span><b class="wall-dinner-dish">Chicken tacos</b></p>',
+      + '<span class="wall-dinner-word">Cena</span><b class="wall-dinner-dish">Chicken tacos</b></p>',
     );
     const home = board(panelOf(AT, DINNERS));
     expect(home).toContain('<div class="wall-place" data-place="dinner"><p class="wall-dinner"');
@@ -109,7 +109,7 @@ describe('ISC-92 shows: today\'s dinner on the Today card, its Week day and the 
     const card = unhoisted(html(createElement(DayDinner, { dinner: DINNERS, day: TOMORROW, on: 'card' })));
     expect(card).toBe(
       `<span class="wall-day-dinner" data-on="card" data-dinner="${TOMORROW}"><span class="wall-day-dinner-mark" aria-hidden="true">${MARK('/wall/kit/mark/dinner.svg', 28)}</span>`
-      + '<span class="wall-day-dinner-word">Dinner</span><span class="wall-day-dinner-dish">Potato soup</span></span>',
+      + '<span class="wall-day-dinner-word">Cena</span><span class="wall-day-dinner-dish">Potato soup</span></span>',
     );
     const ground = html(createElement(DayDinner, { dinner: DINNERS, day: DAY, on: 'ground' }));
     expect(ground).toContain('data-on="ground"');

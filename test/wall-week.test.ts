@@ -653,7 +653,7 @@ describe('the lane is on, and its page is the wall\'s own', () => {
     expect(sheetHtml).toContain('Jueves 26 de noviembre');
     expect(sheetHtml).toContain('Thursday roast');
     expect(sheetHtml).not.toContain('Tuesday stew');
-    expect(sheetHtml).toContain('high 65°');
+    expect(sheetHtml).toContain('máx 65°');
 
     // Mount WallWeek with straddle week data to verify continuation range badge and unkept aria-label + bandMore chip.
     const dom = installTinyDom();

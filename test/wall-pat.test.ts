@@ -750,10 +750,10 @@ describe('ISC-50 to ISC-56: the glow, the words, the finish', () => {
     expect(stateAt((s) => s.event('listening')).phase).toBe('listening');
   });
 
-  test('words: listening, thinking and speaking show Listening, Thinking and Pat', () => {
+  test('words: listening, thinking and speaking show Escuchando, Pensando and Pat', () => {
     const cases: [(s: FakeSocket) => void, string][] = [
-      [(s) => s.event('listening'), 'Listening'],
-      [(s) => (s.event('listening'), s.event('thinking')), 'Thinking'],
+      [(s) => s.event('listening'), 'Escuchando'],
+      [(s) => (s.event('listening'), s.event('thinking')), 'Pensando'],
       [(s) => (s.event('listening'), s.event('tts_text', { text: 'Hi.' })), 'Pat'],
     ];
     const words = cases.map(([go, want]) => {
@@ -1216,12 +1216,12 @@ describe('replay: frames recorded from the real feed', () => {
     // (recorded before the launcher's one-ask-one-answer patch, ISC-99).
     expect(lit.length).toBe(10);
     // Every turn ends idle exactly at the grace after tts_finished, unless she listened again inside it (ISC-56).
-    for (const finished of frames.filter((f) => f.frame.includes('"tts_finished"'))) {
-      const after = rows.find((row) => row.at >= finished.at + PAT_TIMING.closeGraceMs && row.at <= finished.at + PAT_TIMING.closeGraceMs + 1 && row.phase === 'idle');
-      const again = frames.some((f) => f.frame.includes('"listening"') && f.at >= finished.at && f.at < finished.at + PAT_TIMING.closeGraceMs);
+    for (const ended of frames.filter((f) => f.frame.includes('"tts_finished"'))) {
+      const after = rows.find((row) => row.at >= ended.at + PAT_TIMING.closeGraceMs && row.at <= ended.at + PAT_TIMING.closeGraceMs + 1 && row.phase === 'idle');
+      const again = frames.some((f) => f.frame.includes('"listening"') && f.at >= ended.at && f.at < ended.at + PAT_TIMING.closeGraceMs);
       // A tts_finished that lands while a plain line shows leaves the line on its own clock.
-      const onLine = rows.find((row) => row.at === finished.at && row.cause === 'tts_finished')?.phase === 'message';
-      if (!again && !onLine) expect(after, `idle after tts_finished at ${finished.at}`).toBeDefined();
+      const onLine = rows.find((row) => row.at === ended.at && row.cause === 'tts_finished')?.phase === 'message';
+      if (!again && !onLine) expect(after, `idle after tts_finished at ${ended.at}`).toBeDefined();
     }
     expect(rows.at(-1)!.phase).toBe('idle');
   });

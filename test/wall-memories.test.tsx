@@ -275,7 +275,7 @@ describe('F2 · going through the photos (ISC-5 to ISC-10, ISC-32, ISC-35)', () 
     expect([...html.matchAll(/data-mem-year="(\d+)"/g)].map((m) => Number(m[1]))).toEqual([2020, 2018, 2012]);
     expect(html).toMatch(/<button type="button" class="wall-mem-year is-on" data-mem-year="2018" aria-current="true">/);
     expect(count(html, 'aria-current="true"')).toBe(2); // the year, and its thumbnail
-    expect(html).toContain('<b>2020</b><span>3 photos</span>');
+    expect(html).toContain('<b>2020</b><span>3 fotos</span>');
     expect(html).toContain('<b>2018</b><span>1 photo</span>');
     expect(html).not.toContain('data-mem-years=');
 
@@ -467,7 +467,7 @@ describe('F3 · the wall\'s rules (ISC-14, ISC-15, ISC-16, ISC-19, ISC-33, ISC-3
     expect(h.went, 'a touch started the count again').toEqual([]);
     await h.advance(1_000);
     expect(h.went).toEqual(['home']);
-    // Pat active holds the count; when she is done it starts from zero.
+    // Pat active holds the count; when she finished it starts from zero.
     h.at('memories', true);
     await h.advance(3 * WALL_IDLE_MS);
     expect(h.went).toEqual(['home']);

@@ -169,7 +169,7 @@ describe('the calendar seams, while their lanes are off', () => {
     const view = { db: app.db, userId: '', today: new Date('2026-11-22T18:00:00Z') };
     expect([wallWrite.panelAdds(view), wallWrite.panelVoiceAdd(view)]).toEqual([undefined, undefined]);
     const events: never[] = [];
-    expect(wallEvents.withAddedBy(app.db, events, '')).toEqual([]);
+    expect(wallEvents.withAgregadoBy(app.db, events, '')).toEqual([]);
     expect(wallEvents.exportWallEvents(app.db)).toEqual([]);
     app.db.close();
   });

@@ -117,9 +117,9 @@ describe('a debt is said in words, whole (ISC-88, ISC-136)', () => {
 
   test('the purse says what the newest take-back did: who sent what back, what it had paid, what came back first, what she owes', () => {
     expect(noticeWords({ task_name: 'Kitchen zone', amount: 10, by: 'Daddy', sent_back: true, owes: 5, released: [] }))
-      .toBe('Daddy sent back Kitchen zone. It had paid 10. You owe 5. The next 5 Koin you earn pay it back first.');
+      .toBe('Daddy devolvió Kitchen zone. Había pagado 10. Debes 5. Los próximos 5 Koin que ganes pagan eso primero.');
     expect(noticeWords({ task_name: 'Kitchen zone', amount: 10, by: null, sent_back: false, owes: 4, released: ['A board game'] }))
-      .toBe('Kitchen zone was unticked. It had paid 10. So your newest ask came back first: A board game. You owe 4. The next 4 Koin you earn pay it back first.');
+      .toBe('Kitchen zone se desmarcó. Había pagado 10. Así que tu pedido más nuevo volvió primero: A board game. Debes 4. Los próximos 4 Koin que ganes pagan eso primero.');
     expect(noticeWords(null)).toBeNull();
   });
 });
@@ -143,17 +143,17 @@ const STORY: KoinStory = {
 describe('her own story behind her PIN (ISC-87)', () => {
   test('her purse, her week and her rows newest first by day, with Newer and Older', () => {
     const html = render(createElement(KoinStoryView, { story: STORY, today: '2026-11-22', page: 0, onNewer: noop, onOlder: noop }));
-    expect(html).toContain('<span>You owe</span><b>5</b>');
-    expect(html).toContain('Daddy sent back Kitchen zone. It had paid 10. So your newest ask came back first: A board game. You owe 5.');
+    expect(html).toContain('<span>Debes</span><b>5</b>');
+    expect(html).toContain('Daddy devolvió Kitchen zone. Había pagado 10. Así que tu pedido más nuevo volvió primero: A board game. Debes 5.');
     expect(html).toContain('<b>+61</b>');
     expect(html).toContain('<b>−25</b>');
-    expect(html.indexOf('Today · Sunday, November 22')).toBeLessThan(html.indexOf('Yesterday · Saturday, November 21'));
+    expect(html.indexOf('Hoy · Sunday, November 22')).toBeLessThan(html.indexOf('Ayer · Saturday, November 21'));
     expect([...html.matchAll(/data-kind="(\w+)"/g)].map((m) => m[1])).toEqual(['refund', 'take_back', 'earn', 'give']);
-    expect(html).toContain('A board game<small>given back when Kitchen zone was taken back</small>');
-    expect(html).toContain('Kitchen zone<small>Daddy sent it back</small>');
-    expect(html).toContain('Mommy gave you 5<small>“For finding the shoes”</small>');
-    expect(html).toMatch(/<button type="button" class="btn btn-quiet" disabled="">Newer<\/button>/);
-    expect(html).toMatch(/<button type="button" class="btn btn-quiet">Older<\/button>/);
+    expect(html).toContain('A board game<small>devuelto cuando Kitchen zone se devolvió</small>');
+    expect(html).toContain('Kitchen zone<small>Daddy lo devolvió</small>');
+    expect(html).toContain('Mommy te dio 5<small>“For finding the shoes”</small>');
+    expect(html).toMatch(/<button type="button" class="btn btn-quiet" disabled="">Más nuevo<\/button>/);
+    expect(html).toMatch(/<button type="button" class="btn btn-quiet">Más viejo<\/button>/);
     expect(EMOJI.test(html)).toBe(false);
     // Restated for the picture kit: her purse's coin, and beside each row the task's own picture or the coin.
     expect(html).toContain(`<span class="koin-purse-coin" data-picture="koin" aria-hidden="true">${PIC('root', 'koin', 120)}</span>`);
@@ -180,18 +180,18 @@ describe('her own story behind her PIN (ISC-87)', () => {
   });
 
   test('the words for every kind of row', () => {
-    expect(storyWords(ROW(1, 'earn', 5, { task_name: 'Piano' }))).toEqual({ what: 'Piano', detail: null, word: 'earned', number: '+5' });
-    expect(storyWords(ROW(1, 'take_back', -5, { task_name: 'Piano' }))).toEqual({ what: 'Piano', detail: 'unticked', word: 'taken back', number: '−5' });
-    expect(storyWords(ROW(1, 'take', -2, { by: 'Daddy', reason: 'A rule' }))).toEqual({ what: 'Daddy took 2', detail: '“A rule”', word: 'taken', number: '−2' });
-    expect(storyWords(ROW(1, 'hold', -25, { item_name: 'Ice cream' }))).toEqual({ what: 'Ice cream', detail: 'you asked', word: 'set aside', number: '−25' });
-    expect(storyWords(ROW(1, 'spend', 0, { item_name: 'Ice cream', by: 'Mommy' }))).toEqual({ what: 'Ice cream', detail: 'Mommy said yes', word: 'spent', number: null });
-    expect(storyWords(ROW(1, 'refund', 20, { item_name: 'Stay up late', reason: 'refused', by: 'Daddy' }))).toEqual({ what: 'Stay up late', detail: 'Daddy said not this time', word: 'came back', number: '+20' });
+    expect(storyWords(ROW(1, 'earn', 5, { task_name: 'Piano' }))).toEqual({ what: 'Piano', detail: null, word: 'ganaste', number: '+5' });
+    expect(storyWords(ROW(1, 'take_back', -5, { task_name: 'Piano' }))).toEqual({ what: 'Piano', detail: 'desmarcada', word: 'devuelto', number: '−5' });
+    expect(storyWords(ROW(1, 'take', -2, { by: 'Daddy', reason: 'A rule' }))).toEqual({ what: 'Daddy quitó 2', detail: '“A rule”', word: 'quitado', number: '−2' });
+    expect(storyWords(ROW(1, 'hold', -25, { item_name: 'Ice cream' }))).toEqual({ what: 'Ice cream', detail: 'lo pediste', word: 'apartado', number: '−25' });
+    expect(storyWords(ROW(1, 'spend', 0, { item_name: 'Ice cream', by: 'Mommy' }))).toEqual({ what: 'Ice cream', detail: 'Mommy dijo que sí', word: 'gastado', number: null });
+    expect(storyWords(ROW(1, 'refund', 20, { item_name: 'Stay up late', reason: 'refused', by: 'Daddy' }))).toEqual({ what: 'Stay up late', detail: 'Daddy dijo que no esta vez', word: 'volvió', number: '+20' });
   });
 
-  test('her open list has two word buttons, My list and My Koin, the one showing pressed', () => {
+  test('her open list has two word buttons, Mi lista and Mi Koin, the one showing pressed', () => {
     const html = render(createElement(KoinTabs, { tab: 'koin', onTab: noop }));
-    expect(html).toContain('aria-pressed="false">My list</button>');
-    expect(html).toContain('aria-pressed="true">My Koin</button>');
+    expect(html).toContain('aria-pressed="false">Mi lista</button>');
+    expect(html).toContain('aria-pressed="true">Mi Koin</button>');
   });
 });
 
@@ -200,9 +200,9 @@ test('what a task pays stands beside it on her list at the wall: pays on an open
   const actions = { onMark: noop, onHear: noop };
   const open = render(createElement(TaskRow, { item, readAloud: false, actions, links: false }));
   // Restated for the picture kit: the coin beside what it pays is the kit's, in its 40 px box.
-  expect(open).toContain(`<span class="tasks-pays" aria-label="pays 5 Burrow Koin"><small>pays</small><span class="tasks-pays-mark" data-picture="koin" aria-hidden="true">${PIC('root', 'koin', 40)}</span><b>5</b></span>`);
+  expect(open).toContain(`<span class="tasks-pays" aria-label="paga 5 Burrow Koin"><small>paga</small><span class="tasks-pays-mark" data-picture="koin" aria-hidden="true">${PIC('root', 'koin', 40)}</span><b>5</b></span>`);
   const done = render(createElement(TaskRow, { item: { ...(item as object), done: true, state: 'done' } as never, readAloud: false, actions, links: false }));
-  expect(done).toContain('<small>earned</small>');
+  expect(done).toContain('<small>ganaste</small>');
   expect(render(createElement(TaskRow, { item: { ...(item as object), pays: null } as never, readAloud: false, actions, links: false }))).not.toContain('tasks-pays');
 });
 
