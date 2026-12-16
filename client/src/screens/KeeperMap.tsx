@@ -517,7 +517,7 @@ function MapRename({
           disabled={busyEntity !== null}
           onClick={onCancelRename}
         >
-          Cancel
+          Cancelar
         </button>
       </div>
     </div>
@@ -949,7 +949,7 @@ export function KeeperMapEditor({
                 disabled={busyEntity !== null}
                 onClick={onCancelPlace}
               >
-                Cancel placement
+                Cancelar colocación
               </button>
             ) : null}
           </div>

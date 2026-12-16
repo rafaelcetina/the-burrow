@@ -89,7 +89,7 @@ export async function runPanelGroceryAdd(
     deps.apply(await deps.refresh());
   } catch {
     deps.reportRefreshFailure(
-      'The item was added, but refreshing the grocery list failed.',
+      'Se agregó el artículo, pero no se pudo actualizar la lista del súper.',
     );
   }
   return true;
@@ -119,13 +119,13 @@ export function GroceryPanelSection({
 }) {
   const needs = state?.needs ?? block?.needs ?? 0;
   return (
-    <section className={className ? `panel-groceries ${className}` : 'panel-groceries'} aria-label="Groceries">
-      <p className="label">Groceries · {needs} needed</p>
+    <section className={className ? `panel-groceries ${className}` : 'panel-groceries'} aria-label="Súper">
+      <p className="label">Súper · {needs} {needs === 1 ? 'falta' : 'faltan'}</p>
       <div className="stack" style={{ marginTop: 20 }}>
         {state === null && !problem ? (
-          <p className="meta">Looking at the grocery list…</p>
+          <p className="meta">Revisando la lista del súper…</p>
         ) : state === null ? null : state.items.length === 0 ? (
-          <p className="meta">Nothing is needed right now.</p>
+          <p className="meta">No falta nada por ahora.</p>
         ) : state.items.map((item) => (
           <div className="row" key={item.id}>
             <span className="grow name">{item.name}</span>
@@ -147,9 +147,9 @@ export function GroceryPanelSection({
           ref={inputRef}
           className="grow"
           name="grocery-item"
-          aria-label="Add a grocery item"
+          aria-label="Agregar un artículo al súper"
           autoComplete="off"
-          placeholder="Add an item and press Enter"
+          placeholder="Agrega un artículo y presiona Enter"
           required
           readOnly={busy}
           value={draft}

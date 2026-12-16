@@ -499,7 +499,7 @@ function ActivityStatsArea() {
             <h2 id="ad-activity-log-heading">Who did what</h2>
           </div>
         </div>
-        {log === null ? <p className="meta">Opening the recent work…</p> : null}
+        {log === null ? <p className="meta">Abriendo el trabajo reciente…</p> : null}
         {log?.items.length === 0 ? <p className="meta">Nothing has been recorded yet.</p> : null}
         {log && log.items.length > 0 ? (
           <ol className="ad-activity-feed">
@@ -549,7 +549,7 @@ function PeopleRoster({
   empty: string;
   onOpen: (person: AdminPerson) => void;
 }) {
-  if (people === null) return <p className="meta">Opening the people list…</p>;
+  if (people === null) return <p className="meta">Abriendo la lista de personas…</p>;
   if (people.length === 0) return <p className="meta ad-roster-empty">{empty}</p>;
   return people.map((person) => {
     const disabled = person.disabled_at !== null;
@@ -849,7 +849,7 @@ function PeopleArea() {
             setAddConfirm(false);
           }}
         >
-          Add a person
+          Agregar a alguien
         </button>
       </div>
 
@@ -860,7 +860,7 @@ function PeopleArea() {
           people={familyPeople}
           pending={pending}
           editingId={editingId}
-          empty="Nobody lives here yet."
+          empty="Aquí aún no vive nadie."
           onOpen={openEdit}
         />
       </div>
@@ -868,9 +868,9 @@ function PeopleArea() {
       <section className="card ad-card ad-guest-section" aria-labelledby="ad-guests-heading">
         <div className="ad-guest-head">
           <div>
-            <p className="label">A key for the door</p>
-            <h2 id="ad-guests-heading">Guests</h2>
-            <p>Guests see Home and only the rooms you choose here.</p>
+            <p className="label">Una llave para la puerta</p>
+            <h2 id="ad-guests-heading">Invitados</h2>
+            <p>Los invitados ven Inicio y solo las secciones que elijas aquí.</p>
           </div>
           <button
             className="ad-button ad-button-primary btn"
@@ -887,7 +887,7 @@ function PeopleArea() {
               setAddConfirm(false);
             }}
           >
-            Add a guest
+            Agregar invitado
           </button>
         </div>
         <div className="ad-roster">
@@ -895,7 +895,7 @@ function PeopleArea() {
             people={guests}
             pending={pending}
             editingId={editingId}
-            empty="No guest keys have been made."
+            empty="Aún no hay llaves de invitado."
             onOpen={openEdit}
           />
         </div>
@@ -905,7 +905,7 @@ function PeopleArea() {
         <form className="card ad-card ad-form" onSubmit={saveEdit}>
           <div className="ad-card-title">
             <div>
-              <p className="label">Edit a person</p>
+              <p className="label">Editar a alguien</p>
               <h2>{editingPerson.name}</h2>
             </div>
             <button
@@ -993,7 +993,7 @@ function PeopleArea() {
         >
           <div className="ad-card-title">
             <div>
-              <p className="label">{adding.role === 'guest' ? 'Add a guest' : 'Add a person'}</p>
+              <p className="label">{adding.role === 'guest' ? 'Agregar invitado' : 'Agregar a alguien'}</p>
               <h2>
                 {addConfirm
                   ? `Bring ${adding.name || 'this person'} into The Burrow?`

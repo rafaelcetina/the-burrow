@@ -68,7 +68,7 @@ export function shopCanGet(list:TasksToday|null):number|null{const count=(list a
 export type OpenListTab='list'|'shop'|'koin';
 const OPEN_LIST_TABS:[OpenListTab,string][]=[['list','Mi lista'],['shop','La tienda'],['koin','Mi Koin']];
 export function KoinTabs({tab,onTab}:{tab:OpenListTab;onTab:(tab:OpenListTab)=>void}) {
-  return <div className="koin-tabs" role="group" aria-label="My pages">{OPEN_LIST_TABS.map(([id,words])=><button type="button" key={id} className="btn tasks-ground-button" aria-pressed={tab===id} onClick={()=>onTab(id)}>{words}</button>)}</div>;
+  return <div className="koin-tabs" role="group" aria-label="Mis páginas">{OPEN_LIST_TABS.map(([id,words])=><button type="button" key={id} className="btn tasks-ground-button" aria-pressed={tab===id} onClick={()=>onTab(id)}>{words}</button>)}</div>;
 }
 /** On the wall her open list never scrolls: whole rows a page, and a word button to the next page (ISC-2).
  *  A task whose open steps make it taller than her sheet is paged by its steps, its own row on every page of it. */
@@ -110,17 +110,17 @@ export function OpenWallList({session,person,request,left,onClose,onEdit,onMarke
   const parentButtons=<>{session.parent?<button className="btn tasks-ground-button" onClick={onEdit}>Cambiar listas de la familia</button>:null}{session.parent&&onZoneStart?<button className="btn tasks-ground-button" onClick={onZoneStart}>Iniciar modo zonas</button>:null}</>;
   const koinBody=tab==='koin'?<KoinStoryPage request={request} user={session.user} today={today?.day??''}/>:tab==='shop'?<KoinShopPage request={request} user={session.user} parent={session.parent}/>:null;
   if(paged)return <section className="tasks-open twl-open"><header className="twl-bar">
-    <button type="button" className="btn tasks-ground-button twl-close" onClick={onClose}><b>I’m done for now</b><small>and lock my list</small></button>
-    <div className="twl-who"><TaskPersonMark id={person.id} name={person.name} size={84}/><div><h1 className="twl-title">{person.name}’s list</h1><p className="twl-when">{today?taskDayLabel(today.day):''}{today?' · ':''}locks by itself in <b>{left}s</b></p></div></div>
+    <button type="button" className="btn tasks-ground-button twl-close" onClick={onClose}><b>Ya terminé por ahora</b><small>y bloquear mi lista</small></button>
+    <div className="twl-who"><TaskPersonMark id={person.id} name={person.name} size={84}/><div><h1 className="twl-title">Lista de {person.name}</h1><p className="twl-when">{today?taskDayLabel(today.day):''}{today?' · ':''}se bloquea sola en <b>{left}s</b></p></div></div>
     <KoinTabs tab={tab} onTab={selectTab}/>{parentButtons}</header>
     {problem?<p role="alert" className="tasks-message">{problem}</p>:null}<p role="status" className="tasks-message twl-voice">{voice}</p>
-    {koinBody??(today?<TasksWallList person={person} today={today} koin={koin} canGet={canGet} saving={saving} onMark={mark} onHear={hear} onShop={koin?()=>selectTab('shop'):undefined}/>:<p role="status" className="twl-opening">Opening your list…</p>)}
+    {koinBody??(today?<TasksWallList person={person} today={today} koin={koin} canGet={canGet} saving={saving} onMark={mark} onHear={hear} onShop={koin?()=>selectTab('shop'):undefined}/>:<p role="status" className="twl-opening">Abriendo tu lista…</p>)}
   </section>;
-  return <section className="tasks-open"><header className="tasks-open-head"><TaskPersonMark id={person.id} name={person.name} size={84}/><div><h1 className="page-title">{person.name}</h1><p className="tasks-sub">Tap a box when it’s done.</p></div><span className="tasks-lock">Locks by itself in <b>{left}s</b></span><KoinTabs tab={tab} onTab={selectTab}/>{parentButtons}</header>
+  return <section className="tasks-open"><header className="tasks-open-head"><TaskPersonMark id={person.id} name={person.name} size={84}/><div><h1 className="page-title">{person.name}</h1><p className="tasks-sub">Toca una casilla cuando esté lista.</p></div><span className="tasks-lock">Se bloquea sola en <b>{left}s</b></span><KoinTabs tab={tab} onTab={selectTab}/>{parentButtons}</header>
     {problem?<p role="alert" className="tasks-message">{problem}</p>:null}<p role="status" className="tasks-message">{voice}</p>
-    {koinBody??<><div className="card tasks-open-sheet" ref={sheet} data-wall-list={paged?'':undefined}>{today?taskPartGroups(today.items,today.current_part).map(group=><section key={group.part}><h2 className="label tasks-part">{TASK_PART_LABEL[group.part]}{group.part===today.current_part?' · now':''}</h2>{group.items.map(item=><TaskRow key={taskKey(item)} item={item} readAloud={today.read_aloud} actions={{saving,onMark:mark,onHear:hear}} links={false}/>)}</section>):<p role="status">Opening your list…</p>}{today&&!today.items.length?<h2 className="page-title">Nothing on your list today.</h2>:null}</div>
+    {koinBody??<><div className="card tasks-open-sheet" ref={sheet} data-wall-list={paged?'':undefined}>{today?taskPartGroups(today.items,today.current_part).map(group=><section key={group.part}><h2 className="label tasks-part">{TASK_PART_LABEL[group.part]}{group.part===today.current_part?' · ahora':''}</h2>{group.items.map(item=><TaskRow key={taskKey(item)} item={item} readAloud={today.read_aloud} actions={{saving,onMark:mark,onHear:hear}} links={false}/>)}</section>):<p role="status">Abriendo tu lista…</p>}{today&&!today.items.length?<h2 className="page-title">Nada en tu lista hoy.</h2>:null}</div>
     {paged&&fit.pages>1?<button type="button" className="btn btn-quiet tasks-list-more" data-wall-list-more="" onClick={()=>setPage((shownPage+1)%fit.pages)}>{fitPageWords(shownPage,fit.pages)}</button>:null}</>}
-    <button className="btn tasks-main" onClick={onClose}>I’m done for now</button>
+    <button className="btn tasks-main" onClick={onClose}>Ya terminé por ahora</button>
   </section>;
 }
 /**

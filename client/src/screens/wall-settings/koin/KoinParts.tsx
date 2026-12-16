@@ -8,12 +8,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // The hub's address, written here rather than imported: sections.ts imports these pages, so importing it back would be a ring.
 const WALL_SETTINGS_PATH = '/wall-settings';
 import { koinWords, readKoinFamily, type KoinFamily, type KoinGirl } from './koin-client.ts';
+import { COMMON } from '../../../../../shared/ui-es.ts';
 import './koin-settings.css';
 
 export function KoinHead({ title, sub, go }: { title: string; sub: string; go: (href: string) => void }) {
   return (
     <header className="koin-head">
-      <button type="button" className="btn btn-quiet koin-back" onClick={() => go(WALL_SETTINGS_PATH)}>Back</button>
+      <button type="button" className="btn btn-quiet koin-back" onClick={() => go(WALL_SETTINGS_PATH)}>{COMMON.back}</button>
       <div><h1 className="page-title">{title}</h1><p className="koin-sub">{sub}</p></div>
     </header>
   );
@@ -24,13 +25,13 @@ export type GirlNote = 'balance' | 'none';
 
 export function GirlPicker({ girls, picked, onPick, note }: { girls: KoinGirl[]; picked: string | null; onPick: (id: string) => void; note: GirlNote }) {
   return (
-    <div className="card koin-girls" role="group" aria-label="Pick a kid">
+    <div className="card koin-girls" role="group" aria-label="Elige un niño">
       {girls.map((girl) => (
         <button type="button" key={girl.id} className="btn btn-quiet koin-girl" aria-pressed={girl.id === picked} data-koin-girl={girl.id} onClick={() => onPick(girl.id)}>
           <span className="koin-ring" aria-hidden="true">{girl.name.slice(0, 1)}</span>
           <b>{girl.name}</b>
-          <span className="koin-girl-note">{!girl.earns ? 'not earning' : note === 'balance' ? koinWords(girl.balance) : 'earning'}</span>
-          {girl.id === picked ? <span className="koin-picked">picked</span> : null}
+          <span className="koin-girl-note">{!girl.earns ? 'sin ganar' : note === 'balance' ? koinWords(girl.balance) : 'ganando'}</span>
+          {girl.id === picked ? <span className="koin-picked">elegido</span> : null}
         </button>
       ))}
     </div>
@@ -66,9 +67,9 @@ export function useKoinFamily() {
       if (live.current && mine === reads.current) { loaded.current = true; setFamily(value); setProblem(''); }
     } catch (error) {
       if (!live.current || mine !== reads.current) return;
-      const words = error instanceof Error && error.message ? error.message : 'The Burrow did not answer.';
+      const words = error instanceof Error && error.message ? error.message : 'The Burrow no respondió.';
       if (loaded.current) setFamily(null);
-      setProblem(loaded.current ? `${words} This page could not read the newest Koin, so it stopped. Go back and open it again.` : words);
+      setProblem(loaded.current ? `${words} Esta página no pudo leer el Koin más reciente, así que se detuvo. Regresa y ábrela de nuevo.` : words);
     }
   }, []);
   useEffect(() => { live.current = true; void reload(); return () => { live.current = false; }; }, [reload]);
