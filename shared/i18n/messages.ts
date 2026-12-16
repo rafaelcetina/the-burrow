@@ -3,7 +3,10 @@
  * English is kept so tests (BURROW_LANG=en) and any future switch stay cheap.
  */
 
+import { wallUiEn, wallUiEs, type WallUiMessages } from './messages-wall.ts';
+
 export type Messages = {
+  wallUi: WallUiMessages;
   common: {
     save: string;
     cancel: string;
@@ -187,6 +190,7 @@ export type Messages = {
 };
 
 export const en: Messages = {
+  wallUi: wallUiEn,
   common: {
     save: 'Save',
     cancel: 'Cancel',
@@ -368,6 +372,7 @@ export const en: Messages = {
 };
 
 export const es: Messages = {
+  wallUi: wallUiEs,
   common: {
     save: 'Guardar',
     cancel: 'Cancelar',

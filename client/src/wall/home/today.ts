@@ -1,5 +1,5 @@
 import type { CalendarDayView, CalendarEvent, CalendarFeed } from '../../api.ts';
-import { formatClock, joinList, t } from '../../../../shared/i18n/index.ts';
+import { formatClock, messages, t } from '../../../../shared/i18n/index.ts';
 import { HOUSE_TZ, houseDay } from './header.ts';
 
 /**
@@ -55,6 +55,7 @@ export const TODAY_NOTICES_PAD_PX = 8;
 /** The card's height less its padding and its label: 400 - 2 x 26 - 26. */
 export const TODAY_BUDGET = 322;
 
+
 function instant(value: string | null): number | null {
   if (!value) return null;
   const at = Date.parse(value);
@@ -78,6 +79,21 @@ function feedNotice(feed: CalendarFeed): string | null {
     : t('wall.feedLastChecked', { label: feed.label, at: formatClock(new Date(at), HOUSE_TZ) });
 }
 
+const FEED_NOTICE_KEYS = ['feedNotConnected', 'feedPaused', 'feedNotSynced', 'feedLastChecked'] as const;
+const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** A feed notice split around the feed's own name, so the card can ellipsize the name and keep the status whole. */
+export function splitFeedNotice(line: string): { before: string; name: string; status: string } | null {
+  for (const key of FEED_NOTICE_KEYS) {
+    const template = messages().wall[key];
+    const [head, tail] = template.split('{label}') as [string, string];
+    const pattern = new RegExp(`^${escapeRegex(head)}(.+?)(${escapeRegex(tail).replace('\\{at\\}', '.+')})$`);
+    const match = pattern.exec(line);
+    if (match) return { before: head, name: match[1]!, status: match[2]! };
+  }
+  return null;
+}
+
 function fresh(feed: CalendarFeed): boolean {
   return feed.state === 'connected' && !feed.stale;
 }
@@ -88,7 +104,7 @@ function emptyLine(feeds: readonly CalendarFeed[]): string {
   const good = wired.filter(fresh);
   if (good.length === 0) return t('wall.notSureToday');
   if (good.length === wired.length) return t('wall.nothingOnCalendar');
-  return t('wall.nothingOnFeeds', { feeds: joinList(good.map((feed) => feed.label)) });
+  return t('wall.nothingOnFeeds', { feeds: good.map((feed) => feed.label).join(t('wallUi.today.feedsOr')) });
 }
 
 /**
@@ -164,8 +180,8 @@ export function todayCard(
   const hidden = total - kept.size;
   if (hidden > 0) used += TODAY_MORE_PX;
   const more = hidden === 0 ? null : hiddenEarlier > 0 && hiddenEarlier < hidden
-    ? t('wall.nMoreEarlier', { n: hidden, earlier: hiddenEarlier })
-    : hiddenEarlier === hidden ? t('wall.nEarlier', { n: hidden }) : t('wall.nMore', { n: hidden });
+    ? t('wallUi.today.nMoreWithEarlier', { n: hidden, earlier: hiddenEarlier })
+    : hiddenEarlier === hidden ? t('wallUi.today.nEarlier', { n: hidden }) : t('wall.nMore', { n: hidden });
   const rows = [...allDayRows, ...timedRows].filter((entry) => kept.has(entry));
 
   return {

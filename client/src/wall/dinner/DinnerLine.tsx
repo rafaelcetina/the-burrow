@@ -22,6 +22,7 @@ import { KitPicture } from '../kit/KitPicture.tsx';
 import type { KitLists } from '../kit/kit.ts';
 import { DISH_SIZES, dinnerOn } from './dinner.ts';
 import './wall-dinner.css';
+import { t } from '../../../../shared/i18n/index.ts';
 
 export const READY: boolean = true;
 
@@ -59,7 +60,7 @@ export function DinnerLine({ dinner, day, kit }: DinnerLineProps) {
   return (
     <p className="wall-dinner" data-dinner={day}>
       <span className="wall-dinner-mark" aria-hidden="true"><KitPicture place="mark" name="dinner" on="card" size={50} kit={kit} /></span>
-      <span className="wall-dinner-word">Dinner</span>
+      <span className="wall-dinner-word">{t('wallUi.dinner.word')}</span>
       <b ref={ref} className="wall-dinner-dish">{dish}</b>
     </p>
   );

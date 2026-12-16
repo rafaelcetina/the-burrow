@@ -1,4 +1,5 @@
 import type { MapDevice, MapPanelBlock } from '../../api.ts';
+import { t } from '../../../../shared/i18n/index.ts';
 
 /**
  * The home board's Music card in pass 1 (run ISA burrow-wall-command-center,
@@ -51,7 +52,7 @@ export function musicCard(map: MapPanelBlock | null | undefined, shown: string |
   const player = players[0];
   if (!player) return { kind: 'idle' };
   const others = Math.max(0, (player.extra?.group_members?.length ?? 1) - 1);
-  const rooms = others === 0 ? player.display_name : `${player.display_name} + ${others} ${others === 1 ? 'room' : 'rooms'}`;
+  const rooms = others === 0 ? player.display_name : (others === 1 ? t('wallUi.music.roomPlusOne', { name: player.display_name }) : t('wallUi.music.roomPlusN', { name: player.display_name, n: others }));
   const title = player.extra?.title?.trim() ?? '';
   const state = player.state === 'playing' ? 'playing' : 'paused';
   return {
@@ -59,7 +60,7 @@ export function musicCard(map: MapPanelBlock | null | undefined, shown: string |
     entityId: player.entity_id,
     // A speaker with no title says which speaker and whether it plays, and invents no track.
     title: title || rooms,
-    by: player.extra?.artist?.trim() || (title ? player.display_name : state === 'playing' ? 'Playing' : 'Paused'),
+    by: player.extra?.artist?.trim() || (title ? player.display_name : state === 'playing' ? t('wall.musicPlaying') : t('wall.musicPaused')),
     rooms,
     state,
   };

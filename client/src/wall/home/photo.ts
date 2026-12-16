@@ -1,6 +1,7 @@
 import type { PensievePanelBlock } from '../../api.ts';
 import { statusLine } from '../../pensieve.ts';
 import { PENSIEVE_TURN_MS, wallSlides } from '../../screens/PensieveWall.tsx';
+import { t } from '../../../../shared/i18n/index.ts';
 
 /** The photo card turns on the Pensieve's own interval (ISC-23). */
 export const PHOTO_TURN_MS = PENSIEVE_TURN_MS;
@@ -15,12 +16,12 @@ export type PhotoView =
  * none (ISC-24). `index` counts turns and wraps.
  */
 export function photoCard(block: PensievePanelBlock | null | undefined, index: number): PhotoView {
-  if (!block) return { kind: 'empty', line: 'The family photos are not on the wall.' };
+  if (!block) return { kind: 'empty', line: t('wallUi.photo.notOnWall') };
   const slides = wallSlides(block);
-  if (slides.length === 0) return { kind: 'empty', line: statusLine(block.status, false) ?? 'No photos from this day yet.' };
+  if (slides.length === 0) return { kind: 'empty', line: statusLine(block.status, false) ?? t('wallUi.photo.none') };
   const at = ((index % slides.length) + slides.length) % slides.length;
   const slide = slides[at]!;
-  return { kind: 'photo', src: slide.src, caption: `On this day, ${slide.year}`, ago: slide.ago };
+  return { kind: 'photo', src: slide.src, caption: t('wallUi.photo.onThisDayYear', { year: slide.year }), ago: slide.ago };
 }
 
 /** A photo that would not open is tried again this long after it failed. */

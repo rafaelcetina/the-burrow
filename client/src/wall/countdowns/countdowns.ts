@@ -11,6 +11,7 @@
  * here as well, so none shows the day after its date.
  */
 import type { CalendarCountdown } from '../../api.ts';
+import { t } from '../../../../shared/i18n/index.ts';
 
 /** How long each countdown stays before the line turns to the next, when there are several. */
 export const TURN_EVERY_MS = 8_000;
@@ -60,5 +61,5 @@ export function turn(list: readonly CalendarCountdown[], shownId: string | null)
 
 /** Where the line is among several, in words: "2 of 9". */
 export function ofWords(index: number, count: number): string {
-  return `${index + 1} of ${count}`;
+  return t('wallUi.countdown.ofWords', { n: index + 1, total: count });
 }

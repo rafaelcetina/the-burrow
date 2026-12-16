@@ -1,7 +1,7 @@
 import { useContext, useLayoutEffect, useRef } from 'react';
 import type { CalendarDayView } from '../../api.ts';
 import { t } from '../../../../shared/i18n/index.ts';
-import { todayCard, TODAY_BUDGET, TODAY_ROW_PX } from './today.ts';
+import { splitFeedNotice, todayCard, TODAY_BUDGET, TODAY_ROW_PX } from './today.ts';
 import { TODAY_BUDGET_WITH_DINNER, TODAY_ROW_PX_WITH_PEOPLE, WallPlacesShown, type WallPlaceId } from './places.ts';
 import { EventPeople } from '../people/EventPeople.tsx';
 import { workOf } from '../people/match.ts';
@@ -41,13 +41,6 @@ function useTitleFit(card: React.RefObject<HTMLElement | null>, key: string) {
   }, [card, key]);
 }
 
-const NOTICE_SUFFIX = /^(.*?)( calendar (?:is not connected|is paused|has not synced yet|last checked .+))$/;
-
-function splitNotice(line: string): [string, string | null] {
-  const match = NOTICE_SUFFIX.exec(line);
-  return match ? [match[1]!, match[2]!] : [line, null];
-}
-
 /**
  * TODAY on the home board: the day's events in time order, the past ones
  * struck through and smaller, the next one marked "Next up" in words, all-day
@@ -75,9 +68,9 @@ export function TodayCard({ calendar, now, places: named }: {
     : null;
   useTitleFit(ref, card ? card.rows.map((row) => `${row.id}:${row.kind}:${row.flag ?? ''}:${row.title}`).join('|') : '');
   return (
-    <section ref={ref} className="wall-card wall-today" data-wall-card="today" aria-label="Today">
-      <h2 className="wall-label">Today {card?.count ? <em>{card.count}</em> : null}</h2>
-      {!card ? <p className="wall-today-empty">The calendar is not on the wall</p> : (
+    <section ref={ref} className="wall-card wall-today" data-wall-card="today" aria-label={t('common.today')}>
+      <h2 className="wall-label">{t('common.today')} {card?.count ? <em>{card.count}</em> : null}</h2>
+      {!card ? <p className="wall-today-empty">{t('wallUi.today.notOnWall')}</p> : (
         <>
           {card.rows.map((row) => (
             <div key={row.id} className={`wall-ev wall-ev-${row.kind}${row.kind === 'later' && row.time === t('common.now') ? ' wall-ev-now' : ''}`} data-today-row={row.kind}>
@@ -96,12 +89,13 @@ export function TodayCard({ calendar, now, places: named }: {
           {card.notices.length ? (
             <div className="wall-today-notices" role="status">
               {card.notices.map((line) => {
-                const [name, status] = splitNotice(line);
+                const parts = splitFeedNotice(line);
                 return (
                   <p key={line} className="wall-today-notice" data-today-notice="">
                     <span className="wall-today-notice-line">
-                      <span className="wall-today-notice-name">{name}</span>
-                      {status ? <span className="wall-today-notice-status">{status}</span> : null}
+                      {parts?.before ? <span className="wall-today-notice-before">{parts.before}</span> : null}
+                      <span className="wall-today-notice-name">{parts ? parts.name : line}</span>
+                      {parts ? <span className="wall-today-notice-status">{parts.status}</span> : null}
                     </span>
                   </p>
                 );

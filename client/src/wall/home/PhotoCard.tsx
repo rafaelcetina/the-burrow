@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { PensievePanelBlock } from '../../api.ts';
 import { NO_PHOTO_FAILURES, photoCard, photoShows, PHOTO_RETRY_MS, stillWaiting, withFailure, type PhotoFailures, type PhotoView } from './photo.ts';
+import { t } from '../../../../shared/i18n/index.ts';
 
 /**
  * The tilted photo card: one of the family's Pensieve photos with its year and
@@ -40,7 +41,7 @@ export function PhotoCard({ block, index, onOpen }: {
     setFailures((current) => withFailure(current, src, at));
   };
   return (
-    <section className="wall-card wall-photo" data-wall-card="photo" aria-label="A family photo">
+    <section className="wall-card wall-photo" data-wall-card="photo" aria-label={t('wallUi.photo.aria')}>
       {showing ? (
         // One photo per address: a new address is a new image, which has not loaded yet.
         <Photo key={view.src} view={view} onOpen={onOpen} onError={() => failed(view.src)} />
@@ -48,9 +49,9 @@ export function PhotoCard({ block, index, onOpen }: {
         <>
           <div className="wall-pic wall-pic-none" data-photo-fallback="">
             <span className="wall-pic-seal" aria-hidden="true" />
-            <p>{view.kind === 'empty' ? view.line : 'That photo would not open.'}</p>
+            <p>{view.kind === 'empty' ? view.line : t('wallUi.photo.failed')}</p>
           </div>
-          <div className="wall-cap"><b>The Burrow</b><span>on this day</span></div>
+          <div className="wall-cap"><b>{t('brand.theBurrow')}</b><span>{t('wall.photoOnThisDay')}</span></div>
         </>
       )}
     </section>
@@ -76,12 +77,12 @@ function Photo({ view, onOpen, onError }: {
       </span>
       <span className="wall-cap"><b>{view.caption}</b><span>{view.ago}</span></span>
       {/* The same word THE DAY's photo carries: this card opens. Only on the card that is a control. */}
-      {onOpen ? <span className="wall-photo-word">Open</span> : null}
+      {onOpen ? <span className="wall-photo-word">{t('wallUi.photo.open')}</span> : null}
     </>
   );
   if (!onOpen) return photo;
   return (
-    <button type="button" className="wall-photo-open" data-photo-open="" aria-label={`${view.caption}, ${view.ago}. Open the photos from this day.`} disabled={!loaded} onClick={() => onOpen(view.src)}>
+    <button type="button" className="wall-photo-open" data-photo-open="" aria-label={t('wallUi.photo.openAria', { caption: view.caption, ago: view.ago })} disabled={!loaded} onClick={() => onOpen(view.src)}>
       {photo}
     </button>
   );

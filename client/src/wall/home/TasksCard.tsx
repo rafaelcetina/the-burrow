@@ -5,6 +5,7 @@ import { TASKS_WITH_KOIN, type WallPlaceId } from './places.ts';
 import { PersonMark } from '../people/PersonMark.tsx';
 import { KoinBadge } from '../koin/KoinBadge.tsx';
 import { CountdownLine } from '../countdowns/CountdownLine.tsx';
+import { t } from '../../../../shared/i18n/index.ts';
 
 /**
  * TASKS on the home board: one ring per child, filled to how much she has done,
@@ -33,10 +34,10 @@ export function TasksCard({ board, onRing, countdowns, now, places = [] }: {
   const koin = places.includes('koin') && rows <= TASKS_WITH_KOIN.rows && Boolean(board?.lists.some((list) => list.koin));
   const countdown = places.includes('countdown');
   return (
-    <section className="wall-card wall-tasks" data-wall-card="tasks" data-rows={rows} data-koin={koin ? 'true' : undefined} aria-label="Tasks">
-      <h2 className="wall-label">Tasks {board ? <em>{tasksPartLine(board)}</em> : null}</h2>
+    <section className="wall-card wall-tasks" data-wall-card="tasks" data-rows={rows} data-koin={koin ? 'true' : undefined} aria-label={t('nav.tasks')}>
+      <h2 className="wall-label">{t('nav.tasks')} {board ? <em>{tasksPartLine(board)}</em> : null}</h2>
       {/* No board is not an empty board: the wall does not have today's (ISC-178), in FAMILY's words. */}
-      {!board ? <p className="wall-tasks-none">No task lists are on the wall today</p> : rings.length === 0 ? <p className="wall-tasks-none">No task lists today</p> : (
+      {!board ? <p className="wall-tasks-none">{t('wallUi.tasks.noListsOnWall')}</p> : rings.length === 0 ? <p className="wall-tasks-none">{t('wallUi.tasks.noLists')}</p> : (
         <div className="wall-girls">
           {rings.map((ring) => (
             <button
@@ -45,7 +46,7 @@ export function TasksCard({ board, onRing, countdowns, now, places = [] }: {
               className="wall-girl"
               data-wall-ring={ring.id}
               data-done={ring.finished ? 'true' : 'false'}
-              aria-label={`${ring.name}: ${ring.total === 0 ? 'nothing today' : ring.finished ? 'all done' : `${ring.words} tasks done`}. Open her list with her PIN`}
+              aria-label={t('wallUi.tasks.ringAria', { name: ring.name, state: ring.total === 0 ? t('wallUi.tasks.ringNothing') : ring.finished ? t('wallUi.tasks.ringAllDone') : t('wallUi.tasks.ringWords', { words: ring.words }) })}
               onClick={() => onRing(ring.id)}
             >
               <span className="wall-ring" style={{ '--p': ring.finished ? 100 : ring.pct } as CSSProperties}><PersonMark shape="ring" id={ring.id} initial={ring.initial} /></span>
@@ -58,7 +59,7 @@ export function TasksCard({ board, onRing, countdowns, now, places = [] }: {
       )}
       {countdown
         ? <div className="wall-place" data-place="countdown"><CountdownLine countdowns={countdowns} now={now ?? new Date()} /></div>
-        : <p className="wall-tasks-foot">Tap your name to tick your tasks</p>}
+        : <p className="wall-tasks-foot">{t('wallUi.tasks.tapName')}</p>}
     </section>
   );
 }

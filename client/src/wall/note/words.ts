@@ -14,11 +14,7 @@ export const HOLD_AFTER_LINE = 90_000;
 export function savingWords(state: Pick<NoteBoardState, 'saving' | 'owed' | 'savedAt'>): { line: string; sub: string; saved: boolean } {
   switch (state.saving) {
     case 'saving':
-      return {
-        line: t('note.saving'),
-        sub: state.owed === 1 ? t('note.oneChange') : t('note.nChanges', { n: state.owed }),
-        saved: false,
-      };
+      return { line: t('note.saving'), sub: state.owed === 1 ? t('note.oneChange') : t('note.nChanges', { n: state.owed }), saved: false };
     case 'waiting':
       return { line: t('note.notSavedYet'), sub: t('note.keptHere'), saved: false };
     case 'not-here':
