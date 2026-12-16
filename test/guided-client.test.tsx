@@ -99,27 +99,26 @@ test('each task phase has its proper named actions; feedback never offers anothe
   expect(guidedFeedback(task({ kind: 'supported', phase: 'feedback', outcome: 'success' }))).toContain('no una prueba de memoria sin ayuda');
 });
 
-const feedbackCases: Array<{ name: string; patch: Partial<GuidedTask> }> = [
-  { name: 'first success', patch: { outcome: 'success' } },
-  { name: 'success rest', patch: { outcome: 'success', targetResult: 'rested_successes' } },
-  { name: 'first miss', patch: { outcome: 'miss' } },
-  { name: 'first help', patch: { outcome: 'help' } },
-  { name: 'miss rest', patch: { outcome: 'miss', targetResult: 'rested_misses' } },
-  { name: 'help rest', patch: { outcome: 'help', targetResult: 'rested_misses' } },
-  { name: 'learned on a later day', patch: { outcome: 'success', targetResult: 'learned' } },
-  { name: 'placed from prior learning', patch: { outcome: 'success', targetResult: 'placed', firstEver: true } },
-  { name: 'recall remembered', patch: { kind: 'recall', outcome: 'success' } },
-  { name: 'recall needed help', patch: { kind: 'recall', outcome: 'miss' } },
-  { name: 'recall read with support', patch: { kind: 'recall', outcome: 'help' } },
-  { name: 'first-letter success', patch: { kind: 'supported', outcome: 'success' } },
-  { name: 'first-letter miss', patch: { kind: 'supported', outcome: 'miss' } },
-  { name: 'first-letter help', patch: { kind: 'supported', outcome: 'help' } },
-  { name: 'read', patch: { kind: 'read', outcome: 'ready' } },
+const feedbackCases: Array<{ name: string; patch: Partial<GuidedTask>; line: string }> = [
+  { name: 'first success', patch: { outcome: 'success' }, line: 'Mantén este mismo objetivo pequeño. Lo intentaremos otra vez después de otras palabras; sin espacios extra todavía.' },
+  { name: 'success rest', patch: { outcome: 'success', targetResult: 'rested_successes' }, line: 'Recordaste estas mismas palabras dos veces, con otra práctica en medio. Déjalas aquí por hoy; revísalas otro día antes de hacer la tarea más difícil.' },
+  { name: 'first miss', patch: { outcome: 'miss' }, line: 'Di las palabras resaltadas mientras se ven. Intentaremos este mismo objetivo después de otra práctica, con su primera letra para ayudarte.' },
+  { name: 'first help', patch: { outcome: 'help' }, line: 'Di las palabras resaltadas mientras se ven. Intentaremos este mismo objetivo después de otra práctica, con su primera letra para ayudarte.' },
+  { name: 'miss rest', patch: { outcome: 'miss', targetResult: 'rested_misses' }, line: 'Dejemos estas palabras por hoy. Volveremos con apoyo otro día.' },
+  { name: 'help rest', patch: { outcome: 'help', targetResult: 'rested_misses' }, line: 'Dejemos estas palabras por hoy. Volveremos con apoyo otro día.' },
+  { name: 'learned on a later day', patch: { outcome: 'success', targetResult: 'learned' }, line: 'Recordaste estas palabras en un día nuevo. La próxima vez se ocultará un poco más del pasaje.' },
+  { name: 'placed from prior learning', patch: { outcome: 'success', targetResult: 'placed', firstEver: true }, line: 'Recordaste estas palabras. La próxima vez se ocultará un poco más del pasaje.' },
+  { name: 'recall remembered', patch: { kind: 'recall', outcome: 'success' }, line: 'Recordaste el pasaje sin ayuda. Eso cuenta para su próxima repaso.' },
+  { name: 'recall needed help', patch: { kind: 'recall', outcome: 'miss' }, line: 'Lee el pasaje con apoyo. Eso vuelve a traer la práctica guiada y no cuenta como recuerdo sin ayuda.' },
+  { name: 'recall read with support', patch: { kind: 'recall', outcome: 'help' }, line: 'Lee el pasaje con apoyo. Eso vuelve a traer la práctica guiada y no cuenta como recuerdo sin ayuda.' },
+  { name: 'first-letter success', patch: { kind: 'supported', outcome: 'success' }, line: 'Las primeras letras te ayudaron a practicar todo el pasaje. Es práctica con apoyo, no una prueba de memoria sin ayuda.' },
+  { name: 'first-letter miss', patch: { kind: 'supported', outcome: 'miss' }, line: 'Lee con el pasaje completo. Mantén este apoyo mientras las palabras se vuelven familiares.' },
+  { name: 'first-letter help', patch: { kind: 'supported', outcome: 'help' }, line: 'Lee con el pasaje completo. Mantén este apoyo mientras las palabras se vuelven familiares.' },
+  { name: 'read', patch: { kind: 'read', outcome: 'ready' }, line: 'Ahora prueba una parte pequeña, con las palabras de alrededor aquí para ayudarte.' },
 ];
-for (const { name, patch } of feedbackCases) test(`feedback: ${name} uses the approved line`, () => {
+for (const { name, patch, line } of feedbackCases) test(`feedback: ${name} uses the approved line`, () => {
   const feedback = task({ phase: 'feedback', showWords: true, ...patch });
-  const line = guidedFeedback(feedback);
-  expect(line.length).toBeGreaterThan(10);
+  expect(guidedFeedback(feedback)).toBe(line);
   const markup = html(practice(view({ task: feedback })));
   expect(markup).toContain(escaped(line));
   expect(markup).not.toContain('in this example'); expect(markup).not.toContain('In the app');

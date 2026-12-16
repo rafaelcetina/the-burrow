@@ -177,7 +177,7 @@ describe('both answers show on the wall (ISC-83)', () => {
     expect(no).toContain('data-outcome="no"');
     expect(no).toContain('Daddy said not this time');
     expect(no).toContain('Your 20 Koin came back to you.');
-    expect(no).toContain('Tienes 23 para gastar. Puedes pedir otro día.');
+    expect(no).toContain('Tienes 23 para gastar. Puedes pedir de nuevo otro día.');
     const yes = shopView({ sheet: SHOP.answered[1]! });
     expect(yes).toContain('Mommy said yes!');
     expect(yes).toContain('The A made-up board game is yours.');
@@ -202,7 +202,7 @@ describe('the parents\' phone: the price list (ISC-81)', () => {
     const actions = { onOpen: noop, onDraft: noop, onSave: noop, onTakeOut: noop, onClose: noop };
     const html = render(createElement(ShopView, { shop: [], draft, saving: false, message: '', actions }));
     expect(html.match(/class="btn btn-quiet koin-picture"/g)).toHaveLength(SHOP_PICTURES.length);
-    expect(html).toContain('Elegida: Campfire');
+    expect(html).toContain('Chosen: Campfire');
     expect(html).toMatch(/aria-pressed="true"[^>]*><span class="koin-picture-box" data-picture="campfire"/);
     expect(html).toMatch(/<button type="button" class="btn koin-send">Save<\/button>/);
     expect(html).toContain('>Take it out of the shop</button>');
@@ -219,7 +219,7 @@ describe('the parents\' phone: the asks (ISC-83, ISC-140)', () => {
   test('each request: who asked, what and when, what it costs and what she has left after; one tap says yes or sends it back', () => {
     const asks = { waiting: [{ seq: 41, user_id: 'u-cora', name: 'Cora', item_name: 'A made-up treat', price: 6, at: AT, balance: 10 }], answered_today: [{ seq: 40, user_id: 'u-dot', name: 'Dot', item_name: 'A made-up kite', price: 4, outcome: 'yes' as const, by: 'Sam', at: AT }] };
     const html = render(createElement(AsksView, { asks, saving: null, message: '', onAnswer: noop }));
-    expect(html).toContain('<b>Cora</b> pidió esto en la pared, 3:44 p.m.');
+    expect(html).toContain('<b>Cora</b> asked for this at the wall, 3:44 PM');
     expect(html).toContain('Set aside 6 · left after 10 Koin');
     expect(html).toContain('<button type="button" class="btn koin-send">Approve</button><button type="button" class="btn btn-quiet koin-send">Send back</button>');
     expect(html).toContain('<b>Dot · A made-up kite</b><span>Yes, Sam, 3:44 PM</span>');
@@ -227,7 +227,7 @@ describe('the parents\' phone: the asks (ISC-83, ISC-140)', () => {
   });
 
   test('the other parent answered first: the tap says who and how', () => {
-    expect(answerReplyWords({ state: 'already', outcome: 'yes', by: 'Sam', user_id: 'u' }, 'A treat', 'Cora')).toBe('Sam ya dijo que sí.');
+    expect(answerReplyWords({ state: 'already', outcome: 'yes', by: 'Sam', user_id: 'u' }, 'A treat', 'Cora')).toBe('Sam already said yes.');
     expect(answerReplyWords({ state: 'already', outcome: 'no', by: 'Alex', user_id: 'u' }, 'A treat', 'Cora')).toBe('Alex already sent it back.');
     expect(answerReplyWords({ state: 'done', outcome: 'yes', user_id: 'u' }, 'A treat', 'Cora')).toBe('Yes. Cora gets A treat.');
     expect(answerReplyWords({ state: 'done', outcome: 'no', user_id: 'u' }, 'A treat', 'Cora')).toBe("Sent back. Cora's Koin for A treat went back to her.");

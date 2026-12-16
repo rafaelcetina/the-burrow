@@ -40,7 +40,7 @@ describe('wall photo · caption', () => {
 describe('wall photo · rotate', () => {
   test('the card moves to the next slide on the Pensieve\'s own interval, and wraps', () => {
     expect(PHOTO_TURN_MS).toBe(PENSIEVE_TURN_MS);
-    expect(photoCard(BLOCK, 1)).toMatchObject({ caption: 'En este día, 2020' });
+    expect(photoCard(BLOCK, 1)).toMatchObject({ caption: 'On this day, 2020' });
     expect(photoCard(BLOCK, 2)).toMatchObject({ caption: 'En este día, 2018' });
   });
 });

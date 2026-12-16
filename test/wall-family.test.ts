@@ -115,14 +115,14 @@ describe('zone without tasks', () => {
   test('zone without tasks: a running session the wall\'s reader holds shows its countdown and scoreboard with no tasks block', () => {
     const html = familyWith(RUNNING);
     expect(html).toContain('aria-label="Modo zonas"');
-    expect(html).not.toContain('No task lists are on the wall today.');
+    expect(html).not.toContain('Hoy no hay listas de tareas en la pared.');
     // A parent's PIN opens on a girl's list, which needs the board: the foot says it is waiting.
     expect(html).toContain('Los PIN de adultos abren cuando responde el tablero de Tareas.');
   });
 
   test('zone without tasks: with no session, FAMILY still says no task lists are on the wall', () => {
     const html = familyWith(IDLE);
-    expect(html).toContain('No task lists are on the wall today.');
+    expect(html).toContain('Hoy no hay listas de tareas en la pared.');
     expect(html).not.toContain('aria-label="Modo zonas"');
   });
 });
@@ -133,14 +133,14 @@ describe('empty', () => {
   test('empty: FAMILY\'s Tasks page with no task lists says so in words', () => {
     const panel = { today: '2026-11-22T15:00:00.000Z', season: { name: 'base' }, blocks: { tasks: EMPTY } } as unknown as WallPanel;
     const html = renderToStaticMarkup(createElement(WallViewHost, { view: 'family', panel, reload: async () => {}, onHome: () => {}, focusPerson: null }));
-    expect(html).toContain('Hoy no hay listas de tareas en la pared');
+    expect(html).toContain('No task lists today.');
   });
 
   test('empty: a board with lists draws no empty line', () => {
     const one: TasksBoard = { ...EMPTY, lists: [{ id: 'u1', name: 'Alma', glyph: '🦊', items: [] }] };
     const html = renderToStaticMarkup(createElement(TasksBoardView, { board: one, onFace: () => {}, onParent: () => {}, fit: true }));
     expect(html).toContain('Alma');
-    expect(html).not.toContain('Hoy no hay listas de tareas en la pared');
+    expect(html).not.toContain('No task lists today.');
   });
 });
 
@@ -189,7 +189,7 @@ describe('ISC-4 behind FAMILY: every control in the hosted Tasks board is a fing
       session: { token: 'wall-1', parent: true, user: 'u-sam' }, person: { id: 'u-alma', name: 'Alma', glyph: '🦊' },
       request: (async () => ({})) as never, left: 60, onClose: () => {}, onEdit: () => {}, onZoneStart: () => {}, paged: true,
     }));
-    expect(html).toContain('>Cambiar listas familiares</button>');
+    expect(html).toContain('>Cambiar listas de la familia</button>');
     expect(html).toContain('>Start zone mode</button>');
   });
 

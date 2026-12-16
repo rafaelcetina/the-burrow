@@ -90,7 +90,7 @@ describe('F1 · opening (ISC-1 to ISC-4)', () => {
     // The photo's own frame is the button: the pictures are inside it, with the word, and the pane gains no row.
     expect(pane).toMatch(new RegExp(`<button type="button" class="pv-one pv-open" data-pensieve-open=""[^>]*>.*<img class="on" src="${SLIDES[1]!.src}"[^>]*>.*<span class="pv-open-word">Abrir</span></button>`, 's'));
     expect(pane).not.toMatch(/<button[^>]*\sdisabled/);
-    expect(pane).toContain('En este día, 2018');
+    expect(pane).toContain('Un día como hoy, 2018');
     expect(pane).not.toContain('<div class="pv-one">');
     const plain = renderToStaticMarkup(createElement(PensieveWallPane, { block: BLOCK, index: 1, loaded: shown }));
     expect(plain).not.toContain('<button');
@@ -185,10 +185,10 @@ describe('F2 · going through the photos (ISC-5 to ISC-10, ISC-32, ISC-35)', () 
     expect(html).toContain('role="dialog" aria-modal="true"');
     expect(html).toContain('<p class="wall-mem-yr">2020</p>');
     expect(html).toContain(`<p class="wall-mem-ago">${ago(2020)}</p>`);
-    expect(html).toMatch(/<p class="wall-mem-who" data-mem-who="" style="-webkit-line-clamp:4">Mama y Cora<\/p>/);
+    expect(html).toMatch(/<p class="wall-mem-who" data-mem-who="" style="-webkit-line-clamp:4">Mama and Cora<\/p>/);
     expect(html).toContain('<span>Fernhill</span>');
     // Whole, never cropped: drawn at its own shape inside its room, and no rule crops it.
-    expect(html).toMatch(new RegExp(`<img src="${src(1)}" alt="Mama y Cora, 2020" width="645" height="860"`));
+    expect(html).toMatch(new RegExp(`<img src="${src(1)}" alt="Mama and Cora, 2020" width="645" height="860"`));
     for (const [w, h] of [[3000, 4000], [4000, 3000], [1440, 2561], [480, 640], [4000, 1000], [1, 1]] as const) {
       const box = fitPhoto(w, h);
       expect(box.width).toBeLessThanOrEqual(PHOTO_MAX_W);
@@ -208,24 +208,24 @@ describe('F2 · going through the photos (ISC-5 to ISC-10, ISC-32, ISC-35)', () 
     expect(html).toContain('<p class="wall-mem-yr">2018</p>');
     expect(html).not.toContain('data-mem-who');
     expect(html).not.toContain('The Reeds');
-    expect(html).toContain('alt="Una foto de 2018"');
-    expect(html).toContain('<p>noviembre 22 · del Pensieve</p>');
+    expect(html).toContain('alt="A photo from 2018"');
+    expect(html).toContain('<p>November 22 · from the Pensieve</p>');
     // The set's date, not the clock's: a set left from yesterday says yesterday.
-    expect(view(daySet({ ...DAY, date: '2026-11-21' }), id(1))).toContain('<p>noviembre 21 · del Pensieve</p>');
-    expect(view(slidesSet(SLIDES), id(1))).toContain('<p>del Pensieve</p>');
-    expect(dayWords('2026-01-05')).toBe('enero 5');
+    expect(view(daySet({ ...DAY, date: '2026-11-21' }), id(1))).toContain('<p>November 21 · from the Pensieve</p>');
+    expect(view(slidesSet(SLIDES), id(1))).toContain('<p>from the Pensieve</p>');
+    expect(dayWords('2026-01-05')).toBe('January 5');
     for (const bad of [null, '', '2026-13-01', 'November 22', '2026-11-22T10:00']) expect(dayWords(bad)).toBeNull();
     expect(whoWords([])).toBe('');
     expect(whoWords(['Cora'])).toBe('Cora');
-    expect(whoWords(['Mama', 'Cora', 'Cora'])).toBe('Mama y Cora');
-    expect(whoWords(['Papa', 'Mama', 'Cora', 'Alma'])).toBe('Papa, Mama, Cora y Alma');
-    expect(whoWords(['Papa', 'Mama', 'Cora', 'Alma', 'Esme', 'Fern'])).toBe('Papa, Mama, Cora y 3 más');
+    expect(whoWords(['Mama', 'Cora', 'Cora'])).toBe('Mama and Cora');
+    expect(whoWords(['Papa', 'Mama', 'Cora', 'Alma'])).toBe('Papa, Mama, Cora and Alma');
+    expect(whoWords(['Papa', 'Mama', 'Cora', 'Alma', 'Esme', 'Fern'])).toBe('Papa, Mama, Cora and 3 more');
     // With room in the card the names are read in full: six on three lines, eight people on four.
     const eight = ['Papa', 'Mama', 'Cora', 'Alma', 'Esme', 'Fern', 'Beatrix', 'Delia'];
-    expect(whoWords(eight.slice(0, 6), 3)).toBe('Papa, Mama, Cora, Alma, Esme y Fern');
-    expect(whoWords(eight, 3)).toBe('Papa, Mama, Cora, Alma, Esme y 3 más');
-    expect(whoWords(eight, 4)).toBe('Papa, Mama, Cora, Alma, Esme, Fern, Beatrix y Delia');
-    expect(whoWords([...eight, 'Gwen'], 4)).toBe('Papa, Mama, Cora, Alma, Esme, Fern, Beatrix y 2 más');
+    expect(whoWords(eight.slice(0, 6), 3)).toBe('Papa, Mama, Cora, Alma, Esme and Fern');
+    expect(whoWords(eight, 3)).toBe('Papa, Mama, Cora, Alma, Esme and 3 more');
+    expect(whoWords(eight, 4)).toBe('Papa, Mama, Cora, Alma, Esme, Fern, Beatrix and Delia');
+    expect(whoWords([...eight, 'Gwen'], 4)).toBe('Papa, Mama, Cora, Alma, Esme, Fern, Beatrix and 2 more');
     // How many lines the card has for them: four with one row of thumbnails, two when the card is full.
     expect(whoLines({ thumbs: 3, pager: false, more: false, place: true })).toBe(4);
     expect(whoLines({ thumbs: 9, pager: false, more: false, place: true })).toBe(4);
@@ -235,11 +235,11 @@ describe('F2 · going through the photos (ISC-5 to ISC-10, ISC-32, ISC-35)', () 
     // The card draws what the rule says: eight people in full beside one row of thumbnails, cut to a count when full.
     const family = day([[2020, [1, 2, 3]]]);
     family.years[0]!.items[0]!.people = eight;
-    expect(view(daySet(family), id(1))).toContain('style="-webkit-line-clamp:4">Papa, Mama, Cora, Alma, Esme, Fern, Beatrix y Delia</p>');
+    expect(view(daySet(family), id(1))).toContain('style="-webkit-line-clamp:4">Papa, Mama, Cora, Alma, Esme, Fern, Beatrix and Delia</p>');
     const full = day([[2020, Array.from({ length: 12 }, (_, at) => at + 1), 14]]);
     full.years[0]!.items[0]!.people = eight;
     full.years[0]!.items[0]!.place = 'Fernhill';
-    expect(view(daySet(full), id(1))).toContain('style="-webkit-line-clamp:2">Papa, Mama, Cora y 5 más</p>');
+    expect(view(daySet(full), id(1))).toContain('style="-webkit-line-clamp:2">Papa, Mama, Cora and 5 more</p>');
   });
 
   test('moves: next and previous walk the years newest first and wrap at both ends; a sideways swipe is one step', () => {
@@ -257,7 +257,7 @@ describe('F2 · going through the photos (ISC-5 to ISC-10, ISC-32, ISC-35)', () 
     // The buttons are there with words for a screen reader, and only when there is somewhere to go.
     const html = view(set, id(1));
     expect(html).toContain('data-mem-step="before" aria-label="La foto anterior"');
-    expect(html).toContain('data-mem-step="after" aria-label="La foto siguiente"');
+    expect(html).toContain('data-mem-step="after" aria-label="The next photo"');
     expect(view(daySet(day([[2020, [1]]])), id(1))).not.toContain('data-mem-step');
     // A swipe: far enough, and clearly sideways. Left is the next photo.
     expect(SWIPE_MIN_PX).toBe(60);
@@ -318,9 +318,9 @@ describe('F2 · going through the photos (ISC-5 to ISC-10, ISC-32, ISC-35)', () 
   test('thumbnails: the year\'s photos, one tap each, the one showing told by a mark as well as its ring', () => {
     const html = view(daySet(DAY), id(2));
     expect([...html.matchAll(/data-mem-thumb="([0-9a-f-]+)"/g)].map((m) => m[1])).toEqual([1, 2, 3].map(id));
-    expect(html).toMatch(new RegExp(`<button type="button" class="wall-mem-thumb is-on" data-mem-thumb="${id(2)}" aria-label="Foto 2 de 3" aria-current="true"><img src="${src(2, 'thumb')}"[^>]*><svg class="wall-mem-mark"`));
+    expect(html).toMatch(new RegExp(`<button type="button" class="wall-mem-thumb is-on" data-mem-thumb="${id(2)}" aria-label="Photo 2 of 3" aria-current="true"><img src="${src(2, 'thumb')}"[^>]*><svg class="wall-mem-mark"`));
     expect(count(html, 'wall-mem-mark')).toBe(1);
-    expect(html).toContain('<b>Este día en 2020</b><span>foto 2 de 3</span>');
+    expect(html).toContain('<b>This day in 2020</b><span>photo 2 of 3</span>');
     expect(html).not.toContain('wall-mem-pages');
   });
 
@@ -350,7 +350,7 @@ describe('F2 · going through the photos (ISC-5 to ISC-10, ISC-32, ISC-35)', () 
     const twelve = Array.from({ length: 12 }, (_, at) => at + 1);
     const html = view(daySet(day([[2020, twelve, 14], [2018, [20]]])), id(1));
     expect(html).toContain('<p class="wall-mem-more" data-mem-more="2">Hay 2 fotos más de este día en la página de Pensieve.</p>');
-    expect(view(daySet(day([[2020, [1, 2], 3]])), id(1))).toContain('Hay 1 foto más de este día en la página de Pensieve.');
+    expect(view(daySet(day([[2020, [1, 2], 3]])), id(1))).toContain('1 more photo from this day is on the Pensieve page.');
     expect(view(daySet(day([[2020, twelve, 14], [2018, [20]]])), id(20))).not.toContain('wall-mem-more');
     expect(view(daySet(DAY), id(1))).not.toContain('wall-mem-more');
   });
@@ -731,7 +731,7 @@ describe('the whole day of a year (ISC-31)', () => {
     const html = renderToStaticMarkup(createElement(WallMemoriesView, props()));
     expect(html).toContain('<button type="button" class="wall-mem-more-btn" data-mem-more="2">Mostrar 2 fotos más</button>');
     expect(html).not.toContain('on the Pensieve page');
-    expect(renderToStaticMarkup(createElement(WallMemoriesView, props({ currentId: id(20) })))).toContain('data-mem-more="1">Mostrar 1 foto más</button>');
+    expect(renderToStaticMarkup(createElement(WallMemoriesView, props({ currentId: id(20) })))).toContain('data-mem-more="1">Show 1 more photo</button>');
     const button = find(WallMemoriesView(props()), (el) => 'data-mem-more' in el.props);
     expect(button.length).toBe(1);
     button[0]!.props.onClick();
@@ -754,7 +754,7 @@ describe('the whole day of a year (ISC-31)', () => {
     const older = withYearDay(daySet(day([[2020, twelve, 20]])), yearDay(2020, [...twelve, 13, 14, 15], 'stale'));
     expect(older.years[0]!.items).toHaveLength(15);
     expect(older.years[0]!.photos, 'the stored count stands').toBe(20);
-    expect(renderToStaticMarkup(createElement(WallMemoriesView, props({ set: older })))).toContain('>Mostrar 5 fotos más</button>');
+    expect(renderToStaticMarkup(createElement(WallMemoriesView, props({ set: older })))).toContain('>Show 5 more photos</button>');
     // An older list longer than the stored count: the year counts what it holds.
     expect(withYearDay(daySet(day([[2020, twelve, 13]])), yearDay(2020, [...twelve, 13, 14, 15], 'stale')).years[0]!.photos).toBe(15);
     expect(renderToStaticMarkup(createElement(WallMemoriesView, props({ set: fewer })))).not.toContain('wall-mem-more');

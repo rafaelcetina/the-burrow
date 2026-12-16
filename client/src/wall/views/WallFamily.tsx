@@ -109,7 +109,7 @@ export function WallFamily({
             onTicked={() => { void reload(); }}
             onZoneScreen={setZone}
           />
-        ) : <p className="wall-pane-empty">No task lists are on the wall today.</p>}
+        ) : <p className="wall-pane-empty">Hoy no hay listas de tareas en la pared.</p>}
       </div>
       <div className="wall-view-body wall-family-more" hidden={shown !== 'more'}>
         <WallFit className="wall-family-verses" label="The Remembrall">
@@ -120,7 +120,7 @@ export function WallFamily({
             <p className="wall-pane-empty">No typing runs this week.</p>
           </WallFit>
           <WallFit className="wall-family-telly" label="The Telly">
-            {blocks.telly ? <TellyPanelSection block={blocks.telly} /> : <p className="wall-pane-empty">The Telly is not on the wall.</p>}
+            {blocks.telly ? <TellyPanelSection block={blocks.telly} /> : <p className="wall-pane-empty">La tele no está en la pared.</p>}
           </WallFit>
         </div>
       </div>

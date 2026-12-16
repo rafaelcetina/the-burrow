@@ -309,7 +309,7 @@ describe('grocery kitchen panel lane', () => {
       onSubmit: () => undefined,
     }));
     expect(html.length).toBeGreaterThan(0);
-    expect(html).toContain('Groceries · 2 needed');
+    expect(html).toContain('Despensa · faltan 2');
     expect(html).toContain('Tea');
     expect(html).toContain('Milk');
     expect(html).toContain('2 gallons');
@@ -318,7 +318,7 @@ describe('grocery kitchen panel lane', () => {
     expect(html).not.toContain('<button');
     expect(html).not.toContain('grocery-check');
     expect(html).not.toContain('data-grocery-done');
-    expect(html).toContain('press Enter');
+    expect(html).toContain('presiona Enter');
 
     const empty = renderToStaticMarkup(createElement(GroceryPanelSection, {
       block: { needs: 0 },
@@ -476,7 +476,7 @@ describe('grocery kitchen panel lane', () => {
     await flush();
     reads[2]!.reject(new Error('offline'));
     await second;
-    expect(problem).toBe('The item was added, but refreshing the grocery list failed.');
+    expect(problem).toBe('Se agregó el artículo, pero no se pudo actualizar la lista de despensa.');
   });
 
   test('EL DÍA: the kiosk shows the list with no field; another screen gets the old add box', () => {
@@ -514,7 +514,7 @@ describe('grocery kitchen panel lane', () => {
 
     expect(events).toEqual(['add:Lemons', 'clear', 'focus', 'refresh']);
     expect(problems).toEqual([
-      'The item was added, but refreshing the grocery list failed.',
+      'Se agregó el artículo, pero no se pudo actualizar la lista de despensa.',
     ]);
 
     const html = renderToStaticMarkup(createElement(GroceryPanelSection, {
@@ -527,8 +527,8 @@ describe('grocery kitchen panel lane', () => {
       onDraftChange: () => undefined,
       onSubmit: () => undefined,
     }));
-    expect(html).toContain('The item was added');
-    expect(html).toContain('refreshing the grocery list failed');
+    expect(html).toContain('Se agregó el artículo');
+    expect(html).toContain('no se pudo actualizar la lista de despensa');
     expect(html).not.toContain('Revisando la lista de despensa…');
 
     const panelSource = readFileSync(

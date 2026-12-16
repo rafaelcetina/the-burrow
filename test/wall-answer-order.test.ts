@@ -616,10 +616,10 @@ describe('EL DÍA\'s grocery list (WallDay.tsx, ISC-180)', () => {
     await flush();
     day.reads[1]!.reject(new Error('offline'));
     await next;
-    expect(day.problem()).toBe('La lista de despensa perdió la casa.');
+    expect(day.problem()).toBe('La lista de súper perdió la casa.');
     day.reads[0]!.resolve(empty); // the older read lands at last
     await slow;
-    expect(day.problem()).toBe('La lista de despensa perdió la casa.');
+    expect(day.problem()).toBe('La lista de súper perdió la casa.');
     expect(day.shown).not.toContain(empty);
     // A read asked after the failure is newer than it: it is shown and clears the warning.
     const after = day.list.poll();
@@ -641,7 +641,7 @@ describe('EL DÍA\'s grocery list (WallDay.tsx, ISC-180)', () => {
     day.reads[0]!.resolve(eggs);
     await add;
     expect(day.shown).not.toContain(eggs);
-    expect(day.problem()).toBe('La lista de despensa perdió la casa.');
+    expect(day.problem()).toBe('La lista de súper perdió la casa.');
   });
 
   test('the newest good read clears the lost-the-house line whichever path asked for it: an add\'s own read after a poll failed while the add was out', async () => {
@@ -653,7 +653,7 @@ describe('EL DÍA\'s grocery list (WallDay.tsx, ISC-180)', () => {
     await flush();
     day.reads[0]!.reject(new Error('offline'));
     await poll;
-    expect(day.problem()).toBe('La lista de despensa perdió la casa.');
+    expect(day.problem()).toBe('La lista de súper perdió la casa.');
     adds[0]!(); // the house takes the add, and the add's own read goes out after it
     await flush();
     day.reads[1]!.resolve(eggs);

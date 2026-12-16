@@ -361,7 +361,7 @@ test.each(['ready', 'unset', 'invalid', 'no house'])(
         expect(Object.keys(state).sort()).toEqual(['devices', 'dinner', 'dogs', 'floors', 'roomArt', 'spellZones', 'spells']);
         expect(state.dinner).toEqual({ ready: config === 'ready' });
         expect(markup).toContain('Llamar a cenar</button>');
-        if (config !== 'ready') expect(markup).toContain('Sin configurar');
+        if (config !== 'ready') expect(markup).toContain('Not set up');
       } else {
         expect(Object.keys(state).sort()).toEqual(['devices', 'dogs', 'floors', 'roomArt', 'spellZones', 'spells']);
         expect(state).not.toHaveProperty('dinner');

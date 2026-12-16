@@ -164,7 +164,7 @@ describe('ISC-192 zone already open: FAMILY shows the scoreboard within 5 s of t
     const reading = { view: runningAt(Date.now()), skew: 0, refresh: () => {}, accept: () => {} };
     const html = renderToStaticMarkup(createElement(TasksWall, { initial: BOARD, hosted: true, zone: reading }));
     expect(html).toContain('aria-label="Modo zonas"');
-    expect(html).not.toContain('aria-label="Tablero de tareas"');
+    expect(html).not.toContain('aria-label="Tasks board"');
   });
 
   test('zone already open: FAMILY hands TasksWall the shell\'s reader, and TasksWall then runs no poll of its own', () => {

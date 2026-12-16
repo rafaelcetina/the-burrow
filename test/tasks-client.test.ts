@@ -22,8 +22,8 @@ test('fix1: each board card has one heading per part and its own left/today coun
     const person=board.lists[index];expect(person.items.length).toBeGreaterThan(0);
     const partLabels={morning:'Mañana',evening:'Noche'} as const;
     for(const part of ['morning','evening'] as const)expect(card.match(new RegExp(`class="label tasks-part[^\"]*">${partLabels[part]}`,'g'))).toHaveLength(1);
-    expect(card).toContain(`${person.items.filter(item=>!item.done).length} left`);
-    expect(card).toContain(`of ${person.items.length} today`);
+    expect(card).toContain(`${person.items.filter(item=>!item.done).length} pendientes`);
+    expect(card).toContain(`de ${person.items.length} hoy`);
   }
 });
 
@@ -60,7 +60,7 @@ test('fix1: completed rows follow all unfinished rows, with one part heading eve
   const card=html.split('<article class="card tasks-board-card"')[3]!.split('</article>')[0]!;
   expect(card.lastIndexOf('data-done="false"')).toBeLessThan(card.indexOf('data-done="true"'));
   expect(card.match(/class="label tasks-part[^\"]*">Mañana/g)).toHaveLength(1);
-  expect(card).toContain('tasks-board-row is-done');expect(card).toContain('<span class="tasks-box" data-tick="" aria-label="done"></span>');expect(card).not.toContain('✓');
+  expect(card).toContain('tasks-board-row is-done');expect(card).toContain('<span class="tasks-box" data-tick="" aria-label="listo"></span>');expect(card).not.toContain('✓');
 });
 
 test('fix1: parent tick and untick controls live inside the task sheet for every due part',async()=>{
@@ -68,7 +68,7 @@ test('fix1: parent tick and untick controls live inside the task sheet for every
   const payload:TasksKeeperPayload=await (await call('Sam',`/api/m/tasks/keeper?user=${girl}`)).json();
   const saved=payload.tasks.find(task=>task.name==='Kitchen zone')!,person=payload.people.find(p=>p.id===girl)!;
   const html=renderToStaticMarkup(createElement(TaskEditor,{person,people:payload.people,saved,readAloud:false,busy:false,onSave:async()=>{},onBack:()=>{},todayItems:payload.today.items.filter(item=>item.id===saved.id),onMark:()=>{},onSendBack:()=>{}}));
-  expect(html).toContain('Today for Maya');expect(html).toContain('Tick Kitchen zone · Mañana');expect(html).toContain('Tick Kitchen zone · Noche');
+  expect(html).toContain('Hoy para Maya');expect(html).toContain('Marcar Kitchen zone · Mañana');expect(html).toContain('Marcar Kitchen zone · Noche');
 });
 
 test('rapid wall inputs coalesce keepalive requests into ten-second windows without shortening local idle time',()=>{

@@ -279,9 +279,9 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
       for (const digit of ['1', '2', '3', '4']) await key(digit);
       for (const mark of ['p', 'i', 'e']) await key(mark);
       await tap('Siguiente');
-      await tap('Mañana');
+      await tap('Tomorrow');
       await tap('Siguiente');
-      await tap('Guardar');
+      await tap('Save');
     };
     const done = async () => { await act(() => { root.unmount(); }); dom.restore(); Object.assign(wallCalls, before); setSystemTime(); };
     const faces = () => dom.container.querySelectorAll('button.wall-add-face');
@@ -297,8 +297,8 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
       try {
         await page.addPie();
         expect(page.text()).toContain('Aún no estoy seguro');
-        expect(page.text()).toContain('puede que ya esté en el calendario');
-        expect(page.text()).not.toContain('Nada cambió');
+        expect(page.text()).toContain('may be on the calendar');
+        expect(page.text()).not.toContain('Nothing changed');
         expect(page.text()).not.toContain('Intentar de nuevo');
         expect(page.text()).not.toContain('Agregar otro');
         await page.tap('Revisar de nuevo');
@@ -312,8 +312,8 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
   });
 
   test('a refusal with no answer (a 4xx) still says nothing changed: the Burrow said no before writing', () => {
-    expect(failureOf({ status: 404, message: 'no such panel route' })).toEqual({ words: 'La pared no pudo llegar a Burrow. Nada cambió.' });
-    expect(failureOf({ status: 400, message: 'pick a day' })).toEqual({ words: 'La pared no pudo llegar a Burrow. Nada cambió.' });
+    expect(failureOf({ status: 404, message: 'no such panel route' })).toEqual({ words: 'The wall could not reach the Burrow. Nothing changed.' });
+    expect(failureOf({ status: 400, message: 'pick a day' })).toEqual({ words: 'The wall could not reach the Burrow. Nothing changed.' });
     expect(failureOf(new TypeError('offline'))).toEqual({ lost: true });
     expect(failureOf({ status: 500, message: 'x' })).toEqual({ lost: true });
   });
@@ -328,10 +328,10 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
       try {
         await page.addPie();
         expect(page.text()).toContain('Agregado');
-        await page.tap('Deshacer');
+        await page.tap('Undo');
         expect(removed).toEqual([saved.id]);
-        expect(page.text()).toContain(first instanceof TypeError ? 'Aún no estoy seguro' : 'No quitado');
-        expect(page.text()).not.toContain(first instanceof TypeError ? 'Nada cambió' : 'Aún no estoy seguro');
+        expect(page.text()).toContain(first instanceof TypeError ? 'Aún no estoy seguro' : 'Not removed');
+        expect(page.text()).not.toContain(first instanceof TypeError ? 'Nothing changed' : 'Aún no estoy seguro');
         await page.tap(first instanceof TypeError ? 'Revisar de nuevo' : 'Intentar de nuevo');
         expect(removed).toEqual([saved.id, saved.id]);
         expect(page.text()).toContain('Quitado');
@@ -352,17 +352,17 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
       expect(page.text()).not.toContain('Anteriores');
       await page.tap('Siguientes');
       expect(rows()).toEqual(['Picnic number 5', 'Picnic number 6', 'Picnic number 7', 'Picnic number 8']);
-      expect(page.text()).toContain('5 to 8 de 9');
+      expect(page.text()).toContain('5 to 8 of 9');
       await page.tap('Siguientes');
       expect(rows()).toEqual(['Picnic number 9']);
-      expect(page.text()).toContain('9 to 9 de 9');
+      expect(page.text()).toContain('9 to 9 of 9');
       expect(page.text()).not.toContain('Siguientes');
       await page.tap('Anteriores');
       expect(rows()[0]).toBe('Picnic number 5');
       await page.tap('Siguientes');
       // The ninth can be picked: it opens Who for its adder's PIN.
       await page.tap('Picnic number 9');
-      expect(page.text()).toContain('¿Quién lo agregó, o un papá?');
+      expect(page.text()).toContain('Who added it, or a parent?');
       expect(page.text()).toContain('Picnic number 9');
     } finally {
       await page.done();
@@ -372,7 +372,7 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
     try {
       await four.tap('Cambiar o quitar uno agregado aquí');
       expect(four.text()).not.toMatch(/Siguientes|Anteriores| de 4/);
-      expect(four.text()).toContain('Volver a agregar');
+      expect(four.text()).toContain('Back to adding');
     } finally {
       await four.done();
     }
@@ -410,14 +410,14 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
         await new Promise((r) => setTimeout(r, 0));
       });
       expect(page.text()).toContain('Beatrix, tu PIN');
-      expect(page.text()).not.toContain('Teclado para');
+      expect(page.text()).not.toContain('Keyboard for');
       // Enter Beatrix PIN -> uses Beatrix session.
       for (const d of ['5', '6', '7', '8']) await page.key(d);
       for (const m of ['p', 'i', 'e']) await page.key(m);
       await page.tap('Siguiente');
-      await page.tap('Mañana');
+      await page.tap('Tomorrow');
       await page.tap('Siguiente');
-      await page.tap('Guardar');
+      await page.tap('Save');
       expect(addedWith).toEqual(['session-u-beatrix']);
     } finally {
       await page.done();
@@ -441,7 +441,7 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
     });
     try {
       await undoPage.addPie();
-      await undoPage.tap('Deshacer');
+      await undoPage.tap('Undo');
       expect(undoPage.text()).toContain('Tu PIN expiró. Vuelve a ponerlo.');
       await undoPage.tapNode(undoPage.faces()[0]!);
       for (const d of ['1', '2', '3', '4']) await undoPage.key(d);
@@ -470,11 +470,11 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
       await changePage.tap('Pancake picnic');
       await changePage.tapNode(changePage.faces()[0]!);
       for (const d of ['1', '2', '3', '4']) await changePage.key(d);
-      await changePage.tap('Cámbialo');
+      await changePage.tap('Change it');
       await changePage.key('s'); // "Pancake picnics"
       await changePage.tap('Siguiente');
       await changePage.tap('Siguiente');
-      await changePage.tap('Guardar');
+      await changePage.tap('Save');
       expect(changePage.text()).toContain('Tu PIN expiró. Vuelve a ponerlo.');
       await changePage.tapNode(changePage.faces()[0]!);
       for (const d of ['1', '2', '3', '4']) await changePage.key(d);

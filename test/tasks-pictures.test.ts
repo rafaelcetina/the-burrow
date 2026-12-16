@@ -197,7 +197,7 @@ describe('her open list at the wall (ISC-73, ISC-74, ISC-70)', () => {
       expect(html).toContain('<i>C</i>');
     }
     const full = renderToStaticMarkup(createElement(TasksBoardView, { board, onFace: noop, onParent: noop }));
-    expect(full).toContain('<span class="tasks-box" data-tick="" aria-label="done"></span>');
+    expect(full).toContain('<span class="tasks-box" data-tick="" aria-label="listo"></span>');
     expect(full).toContain('data-task-picture="any"');
     expect(full).toContain('data-task-picture="book"');
     expect(full).toContain('<span class="tasks-flame" aria-label="habit, streak alive">streak</span>');
