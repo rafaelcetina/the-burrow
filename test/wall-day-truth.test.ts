@@ -96,7 +96,7 @@ describe('another day', () => {
     expect(day).not.toContain('No photos');
     expect(day).not.toContain('<img');
     expect(day).not.toContain('data-photo-open');
-    expect(day).toContain('Súper · 2 faltan');
+    expect(day).toContain('Despensa · faltan 2');
     const family = renderToStaticMarkup(createElement(WallViewHost, { view: 'family', panel: shown, reload: async () => {}, onHome: () => {}, focusPerson: null }));
     expect(family).toContain('Hoy no hay listas de tareas en la pared.');
   });
@@ -159,7 +159,7 @@ describe('the house list', () => {
   test('the house list: before the first panel, the grocery read\'s milk and eggs show, with the add box off the kiosk', () => {
     for (const kiosk of [false, true]) {
       const html = pane(NOT_YET, read(MILK_AND_EGGS), kiosk);
-      expect(html, `kiosk ${kiosk}`).toContain('Súper · 2 faltan');
+      expect(html, `kiosk ${kiosk}`).toContain('Despensa · faltan 2');
       expect(html, `kiosk ${kiosk}`).toContain('Milk');
       expect(html, `kiosk ${kiosk}`).toContain('1 dozen');
       expect(html, `kiosk ${kiosk}`).not.toContain('Nothing on the house list');

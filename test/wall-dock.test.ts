@@ -294,7 +294,7 @@ describe('ISC-33 EL DÍA opens today\'s calendar with the Pensieve\'s photos and
     expect(html).toContain('Dad is free');
     expect(html).toContain('class="pv-panel"');
     expect(html).toContain('class="bread-panel"');
-    expect(html).toContain('Súper · 2 faltan');
+    expect(html).toContain('Despensa · faltan 2');
     expect(html).toContain('An owl is winging its way to Leo');
     expect(html).toContain('The Quill');
   });
@@ -302,7 +302,7 @@ describe('ISC-33 EL DÍA opens today\'s calendar with the Pensieve\'s photos and
   test('day: on the kitchen kiosk (?voice=1), which has no keyboard, the grocery list has no text box', () => {
     const html = atAddress('?voice=1', () => render('day'));
     expect(html).toContain('panel-groceries');
-    expect(html).toContain('Súper · 2 faltan');
+    expect(html).toContain('Despensa · faltan 2');
     expect(html).not.toMatch(/<input|<textarea|<form/);
   });
 
