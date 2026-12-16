@@ -76,8 +76,8 @@ describe('filter: one person\'s week plus the whole family\'s, said in words (IS
   test('filter: the row is All then each person, the chosen one told by a tick, its name underlined and its words, never colour alone', () => {
     const html = withFaces(createElement(PeopleRow, { people: PEOPLE, chosen: 'u-bea', onChoose: () => {} }));
     expect(html.match(/<button/g)).toHaveLength(4);
-    expect(html).toMatch(/data-wall-person="all" aria-pressed="false" aria-label="Everyone"/);
-    expect(html).toMatch(/class="wall-ppl-btn is-on" data-wall-person="u-bea" aria-pressed="true" aria-label="Beatrix&#x27;s week, showing"/);
+    expect(html).toMatch(/data-wall-person="all" aria-pressed="false" aria-label="Todos"/);
+    expect(html).toMatch(/class="wall-ppl-btn is-on" data-wall-person="u-bea" aria-pressed="true" aria-label="Semana de Beatrix, mostrando"/);
     expect(html.match(/class="wall-ppl-tick"/g)).toHaveLength(1);
     expect(html).toContain('<span class="wall-ppl-name">Beatrix</span>');
     // Papa's chosen face is his picture; a person with none is their letter.
