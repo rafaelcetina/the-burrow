@@ -171,7 +171,7 @@ describe('ISC-17 · Browse, the screen (P8b)', () => {
       expect(controlsOf(s.html()).filter((c) => c.startsWith('button:'))).toEqual(['button:Empezar a estudiar', 'button:Empezar a estudiar', 'button:Empezar a estudiar']);
       expect(shown).not.toContain('Dejar de estudiar');
 
-      // Start studying Recitation: one request, and the deck carries the word Studying.
+      // Empezar a estudiar Recitation: one request, and the deck carries the word Studying.
       await s.press('Empezar a estudiar Recitation');
       expect(h.sent.filter((x) => x.method !== 'GET')).toMatchObject([
         { method: 'POST', path: '/api/m/scriptorium/study/decks/recitation/members', body: { studying: true }, status: 200 },
@@ -179,7 +179,7 @@ describe('ISC-17 · Browse, the screen (P8b)', () => {
       expect(textOf(s.html())).toContain('Recitation Estudiando');
       expect((await h.call(NORA, 'GET', '/study/decks')).body.decks.map((d: any) => d.name)).toEqual(['Recitation']);
 
-      // Stop studying: off her list again.
+      // Dejar de estudiar: off her list again.
       await s.press('Dejar de estudiar Recitation');
       expect((await h.call(NORA, 'GET', '/study/decks')).body.decks).toEqual([]);
       expect(textOf(s.html())).not.toContain('Estudiando');

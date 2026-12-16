@@ -142,11 +142,11 @@ describe('her open list at the wall (ISC-73, ISC-74, ISC-70)', () => {
 
   test('ISC-73: her list opens on the current part under its word, the other parts one tap away as word buttons', () => {
     const html = list(today(older));
-    expect(html).toContain('<h2 class="twl-part-word">Afternoon</h2>');
+    expect(html).toContain('<h2 class="twl-part-word">Tarde</h2>');
     expect(html).toMatch(/<p class="twl-part-sub"><b>now<\/b> 1 of 4 done<\/p>/);
     const others = [...html.matchAll(/<button type="button" class="btn btn-quiet twl-other" data-part="(\w+)">/g)].map((m) => m[1]);
     expect(others).toEqual(['morning', 'evening']);
-    expect(html).toContain('<b>Morning</b><span>1 to do</span>');
+    expect(html).toContain('<b>Mañana</b><span>1 to do</span>');
     // Only the shown part's tasks are rows; the morning's and the evening's wait behind their buttons.
     const rows = [...html.matchAll(/class="twl-row[^"]*" data-task="([^"]+)"/g)].map((m) => m[1]);
     expect(rows).toEqual(['a1:afternoon', 'a2:afternoon', 'a3:afternoon', 't1:anytime']);
@@ -157,7 +157,7 @@ describe('her open list at the wall (ISC-73, ISC-74, ISC-70)', () => {
     const keys = [...html.matchAll(/data-task-picture="([a-z-]+)"[^>]*><img class="tasks-kit-img" src="\/wall\/kit\/task\/([a-z-]+)\.svg"[^>]*width="(\d+)"/g)].map((m) => [m[1], m[2], Number(m[3])]);
     expect(keys).toEqual([['dogs', 'dogs', WALL_ROW_PICTURE], ['piano', 'piano', WALL_ROW_PICTURE], ['any', 'any', WALL_ROW_PICTURE], ['book', 'book', WALL_ROW_PICTURE]]);
     expect(textOf(html)).not.toMatch(NOT_ON_THE_PI);
-    expect(html).toContain('Have another look: once more');
+    expect(html).toContain('Échale otro vistazo: once more');
     expect(html).toContain('3 days in a row');
   });
 
@@ -176,8 +176,8 @@ describe('her open list at the wall (ISC-73, ISC-74, ISC-70)', () => {
     for (const size of [...sizes(one), ...sizes(two)]) expect(size).toBeGreaterThanOrEqual(96);
     // Her picture reads the task aloud to her; the tick is its own box, its state in words.
     expect(one).toContain('aria-label="Hear Tidy toys in Daddy’s voice"');
-    expect(one).toContain('aria-label="Tick Tidy toys · Afternoon"');
-    expect(one).toContain('aria-label="Untick Shoes away · Afternoon"');
+    expect(one).toContain('aria-label="Tick Tidy toys · Tarde"');
+    expect(one).toContain('aria-label="Untick Shoes away · Tarde"');
     // Seven or more in one part go to a second page, six to a page, never smaller.
     const eight = [...five, item('y6', 'Bath time', 'bath', 'afternoon'), item('y7', 'Brush hair', 'hair', 'afternoon'), item('y8', 'Get dressed', 'dressed', 'afternoon')];
     const paged = list(today(eight, true));

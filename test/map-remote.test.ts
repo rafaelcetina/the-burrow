@@ -622,7 +622,7 @@ describe("Marauder's Map remote server contract", () => {
       });
       expect(invalidAudience.status).toBe(400);
       expect((await invalidAudience.json()).message).toBe(
-        'drive_by must be adults or all',
+        'drive_by debe ser adults or all',
       );
       const nonMedia = await mapRequest(app, '/mapping', {
         method: 'POST',
@@ -698,7 +698,7 @@ describe("Marauder's Map remote server contract", () => {
 
       for (const [entityId, command, message] of [
         [MEDIA_ENTITY, 'volume_up', 'command is not available'],
-        ['media_player.screen_without_remote', 'up', 'that screen has no remote'],
+        ['media_player.screen_without_remote', 'up', 'eso screen has no remote'],
       ] as const) {
         const refused = await mapRequest(app, '/remote', {
           method: 'POST',
@@ -856,7 +856,7 @@ describe("Marauder's Map remote client contract", () => {
       onCommand: () => undefined,
     }));
 
-    expect(html).toContain('Nothing named is playing');
+    expect(html).toContain('No suena nada con nombre');
     expect(html).not.toContain('Howard Shore');
   });
 
@@ -915,11 +915,11 @@ describe("Marauder's Map remote client contract", () => {
     const remoteHtml = renderFlap(state, () => undefined);
     expect(remoteHtml).toContain('class="map-media-action map-room-flap-remote"');
     expect(remoteHtml).not.toContain('class="map-remote"');
-    expect(remoteHtml).not.toContain('Pause the music');
+    expect(remoteHtml).not.toContain('Pausar la música');
 
     const panelStyleHtml = renderFlap(state);
     expect(panelStyleHtml).not.toContain('class="map-remote"');
-    expect(panelStyleHtml).toContain('Pause the music');
+    expect(panelStyleHtml).toContain('Pausar la música');
 
     const { remote: _remote, ...plainExtra } = mediaDevice.extra!;
     const legacyHtml = renderFlap({
@@ -927,7 +927,7 @@ describe("Marauder's Map remote client contract", () => {
       devices: [{ ...mediaDevice, extra: plainExtra }],
     });
     expect(legacyHtml).not.toContain('class="map-remote"');
-    expect(legacyHtml).toContain('Pause the music');
+    expect(legacyHtml).toContain('Pausar la música');
   });
 
   test('the room flap forwards every remote command with its media mark', () => {

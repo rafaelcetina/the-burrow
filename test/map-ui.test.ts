@@ -586,7 +586,7 @@ describe("Marauder's Map Phase 7 live layer", () => {
     }));
     expect(html).toContain('Concerning Hobbits');
     expect(html).toContain('by Howard Shore');
-    expect(html).toContain('Pause the music');
+    expect(html).toContain('Pausar la música');
     expect(html).toContain('tabindex="-1"');
     expect(html).toContain(
       'map-device map-device-media map-device-active map-device-button',

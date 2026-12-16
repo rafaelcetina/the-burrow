@@ -636,7 +636,7 @@ describe('owlery mailbox and privacy gate', () => {
         )
         .get(id)!.opened_at,
     ).toBe(openedAt.toISOString());
-    expect(() => openLetter(app.db, userId('Maya'), id, openedAt)).toThrow('no hay carta');
+    expect(() => openLetter(app.db, userId('Maya'), id, openedAt)).toThrow('no hay letter');
 
     for (const [name, cookie] of [
       ['Maya', cookies.Maya],
@@ -1571,7 +1571,7 @@ describe('owlery client surface contract', () => {
       'Sealed letters',
       'Break the seal',
       'To everyone',
-      '✒ Send a letter',
+      '✒ Enviar una carta',
       "The button waits with you. That's the whole rate limit.",
       'Sent letters ·',
       'Flying to everyone…',
@@ -1609,7 +1609,7 @@ describe('owlery client surface contract', () => {
     expect(source).toContain('`/api/media/${layers.voice.media_id}`');
     expect(source).toContain('className="ow-voiceblock"');
     expect(source).toContain("aria-label={`Play ${from}'s voice`}");
-    expect(source).toContain('Send a letter');
+    expect(source).toContain('Enviar una carta');
     expect(source).toContain('A letter');
     expect(source).toContain('The keepsake chest');
     expect(source).toContain('← back');
@@ -1755,10 +1755,10 @@ describe('owlery client surface contract', () => {
     expect(source).toContain('letterSentRef.current');
     expect(source).toContain('sentAwaitingMailbox');
     expect(source).toContain('Try the mailbox again');
-    expect(source).toContain('The letter is flying, but the mailbox did not open yet.');
+    expect(source).toContain('La carta va volando, pero el buzón aún no se abrió.');
     expect(source).toContain('if (!positionedTextAcceptsGrowth(');
     expect(source).not.toContain('scrollHeight > event.currentTarget.clientHeight');
-    expect(source).toContain('The parchment is full — this letter is ready to fly.');
+    expect(source).toContain('El pergamino está lleno — esta carta está lista para volar.');
     expect(source).toContain('requestingVoice');
     expect(source).toContain('Asking for the microphone…');
     expect(source).toContain('your microphone did not open — please ask a grown-up to check it');
@@ -1851,11 +1851,11 @@ describe('owlery client surface contract', () => {
     for (const copy of [
       'For ',
       'from ',
-      'carried by',
+      'llevada por',
       'Break the seal ❧',
       'It waited, sealed, until you came.',
       'Delivered by',
-      'Send one back ❧',
+      'Enviar una de vuelta ❧',
       'It settles into your keepsake chest on its own.',
       'The keepsake chest',
       'All',
@@ -1899,16 +1899,16 @@ describe('owlery client surface contract', () => {
     expect(home).toContain('planDay({ role: me.role, userId: me.id, widgets');
     expect(plan).toContain('lettersLine(widgets.owlery)');
     expect(plan).toContain('if (!widget || widget.sealed <= 0) return {};');
-    expect(plan).toContain("one ? 'A letter is waiting for you' : `${widget.sealed} letters are waiting for you`");
+    expect(plan).toContain("one ? 'Tienes una carta esperándote' : `Tienes ${widget.sealed} cartas esperándote`");
     expect(plan).not.toMatch(/letters[^\n]*done:/);
     expect(plan).not.toContain('opened_at');
 
     expect(panel).toContain('<WallPost key="post" post={blocks.owlery} />,');
-    expect(panel).toContain('The post');
-    expect(panel).toContain('An owl is winging its way to {flight.to}…');
+    expect(panel).toContain('El correo');
+    expect(panel).toContain('Un búho va de camino a {flight.to}…');
     expect(panel).toContain('post.broadcasts.map');
     expect(panel).toContain('<LayeredLetter');
-    expect(panel).toContain('Sealed letters stay sealed. The wall only ever knows that an owl flew.');
+    expect(panel).toContain('Las cartas selladas siguen selladas. La pared solo sabe que voló un búho.');
     // Its approved position: one tap from the home board, behind THE DAY; since 2026-11-22 the home board also
     // carries the family's note from this block (run ISA wall-kit F6, mockup beats-1-home).
     expect(contract).toContain("owlery: ['home', 'day'],");

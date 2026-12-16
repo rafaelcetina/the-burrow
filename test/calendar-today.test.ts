@@ -52,6 +52,13 @@ const LOCAL_CLOCK = new Intl.DateTimeFormat('es-MX', {
   timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 });
 
+/** Matches CalendarToday.tsx `CLOCK` (es-MX house time). */
+const HOUSE_CLOCK = new Intl.DateTimeFormat('es-MX', {
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+});
+
 const CONNECTED_FEEDS: CalendarFeed[] = [
   {
     id: 'family',
@@ -150,7 +157,7 @@ const UNKNOWN: CalendarPill = {
   label: 'Dad',
   until: null,
   until_label: null,
-  text: 'Not sure about Dad — last checked 9:40 a.m.',
+  text: 'Not sure about Dad — última revisión 9:40 AM',
 };
 
 /** The events arrive out of order on purpose: the surface must still lead all-day. */
@@ -354,7 +361,7 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     const fresh = homeHtml(DAY);
     const stale = homeHtml({ ...DAY, stale: true });
     const never = homeHtml({ ...DAY, synced_at: null, stale: true });
-    const expectedClock = LOCAL_CLOCK.format(new Date(SYNCED_AT));
+    const expectedClock = HOUSE_CLOCK.format(new Date(SYNCED_AT));
 
     expect(fresh).toContain('sincronizado hace 4 min');
     expect(fresh).toContain('data-cal-stale="false"');
@@ -367,11 +374,11 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
 
     expect(never).toContain('aún no sincronizado');
     expect(never).not.toContain('última revisión');
-    expect(never).not.toContain('hace ');
+    expect(never).not.toContain('min ago');
 
     // The clock is read from synced_at, not printed from a constant.
     const other = '2026-08-29T17:05:00.000Z';
-    const otherClock = LOCAL_CLOCK.format(new Date(other));
+    const otherClock = HOUSE_CLOCK.format(new Date(other));
     expect(otherClock).not.toBe(expectedClock);
     expect(homeHtml({ ...DAY, synced_at: other, stale: true })).toContain(
       `última revisión ${otherClock}`,

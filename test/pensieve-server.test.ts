@@ -859,7 +859,7 @@ describe('C44 · the surfaces agree in words', () => {
     expect(widget.years.map((y: { year: number }) => y.year)).toEqual([2024, 2020, 2012]); // 2016 holds only a video
     expect(widget.dayYears).toHaveLength(today.years.length);
     const row = pensieveHomeRow(widget);
-    expect(row.kind === 'photos' && row.meta).toMatch(/^4 (Halloweens|años de este día), 2012 a 2024$/);
+    expect(row.kind === 'photos' && row.meta).toMatch(/^4 (años de este día|años de este día), 2012 a 2024$/);
   });
 
   test('C44: each year counts its videos apart, so the page names photos and videos separately', async () => {
@@ -886,7 +886,7 @@ describe('C44 · the surfaces agree in words', () => {
     const row = pensieveHomeRow(widget);
     if (row.kind !== 'photos') throw new Error('expected photos');
     expect(row.strip.map((p) => p.year)).toEqual([2024, 2020, 1990]);
-    expect(row.meta).toMatch(/^16 (Halloweens|años de este día), 1990 a 2024$/);
+    expect(row.meta).toMatch(/^16 (años de este día|años de este día), 1990 a 2024$/);
   });
 });
 
@@ -1524,7 +1524,7 @@ describe('wall memories · the whole day of one year (ISC-31, ISC-36)', () => {
   test('whole day: refuses a year with no stored photo, any other shape, another network, the public door and every method but GET, and asks Immich for none of them', async () => {
     const { h } = await open();
     const before = searches(h);
-    // 2016 holds only a video and hidden rows; 1999 and next year are not years of this day; this year is not a memory.
+    // 2016 holds only a video and hidden rows; 1999 and next year are not años de este día; this year is not a memory.
     for (const year of ['2016', '1999', String(thisYear(h.today)), String(thisYear(h.today) + 1), '20', '20200', 'abcd', '2020x', '%32%30%32%30']) {
       expect((await read(h, `/memories/${year}`)).status, year).toBe(404);
     }
