@@ -3,12 +3,12 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App.tsx';
 import { documentRetired, onRetired, takeDown, watchDocument } from './kept.ts';
 import { personActed } from './kept.ts';
+import { t } from '../../shared/i18n/index.ts';
 import './app.css';
 import './map-batch.css';
 import './owlery-canvas.css';
 import './family-shell.css';
 import './burrow-dropdown.css';
-import { t } from '../../shared/i18n/index.ts';
 
 // The theme is the server's: `index.html` arrives with the house season stamped
 // on <html data-theme>, and the session or the wall payload repaints it
@@ -60,7 +60,7 @@ function neutralScreen(reload: () => void): HTMLElement {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'btn';
-  button.textContent = t('portal.reload');
+  button.textContent = t('portal.ui.reload');
   button.addEventListener('click', reload);
   screen.append(words, button);
   return screen;

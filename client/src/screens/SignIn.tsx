@@ -21,7 +21,7 @@ export function SignIn({ onDone }: { onDone: () => void }) {
       localStorage.setItem(LAST_USERNAME, normalizedUsername);
       onDone();
     } catch (err) {
-      setNote(err instanceof Error ? err.message : t('portal.thatDidNotWork'));
+      setNote(err instanceof Error ? err.message : t('portal.signIn.failed'));
     } finally {
       setBusy(false);
     }
@@ -31,7 +31,7 @@ export function SignIn({ onDone }: { onDone: () => void }) {
     <div className="app">
       <div className="weave" />
       <div className="inner touch">
-        <Masthead sub={t('portal.signInSub')} />
+        <Masthead sub={t('portal.signIn.sub')} />
         <div className="signin">
           <form
             aria-busy={busy}
@@ -40,7 +40,7 @@ export function SignIn({ onDone }: { onDone: () => void }) {
               void attempt();
             }}
           >
-            <label className="label" htmlFor="signin-username">{t('portal.username')}</label>
+            <label className="label" htmlFor="signin-username">{t('portal.signIn.username')}</label>
             <input
               className="field"
               id="signin-username"
@@ -51,19 +51,19 @@ export function SignIn({ onDone }: { onDone: () => void }) {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              placeholder="first.last"
+              placeholder={t('portal.signIn.usernameHint')}
               required
               value={username}
               onChange={(event) => setUsername(event.currentTarget.value)}
             />
-            <label className="label" htmlFor="signin-password">{t('portal.password')}</label>
+            <label className="label" htmlFor="signin-password">{t('portal.signIn.password')}</label>
             <input
               className="field"
               id="signin-password"
               name="password"
               type="password"
               autoComplete="current-password"
-              placeholder={t('portal.password').toLocaleLowerCase()}
+              placeholder={t('portal.signIn.passwordHint')}
               required
               value={password}
               onChange={(event) => setPassword(event.currentTarget.value)}

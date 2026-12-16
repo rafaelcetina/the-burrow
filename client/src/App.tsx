@@ -23,6 +23,7 @@ import {
   type NavGroup,
 } from './nav.ts';
 import { t } from '../../shared/i18n/index.ts';
+import { Wordmark } from './ui.tsx';
 import { SignIn } from './screens/SignIn.tsx';
 import { Home } from './screens/Home.tsx';
 import { Owlery } from './screens/Owlery.tsx';
@@ -474,9 +475,7 @@ export function App() {
       <div className="shell">
         <aside className="side desk-only">
           <p className="wordmark">
-            {houseName === 'The Burrow' ? <>The <span className="drop">Burrow</span></>
-              : houseName === 'La Madriguera' ? <>La <span className="drop">Madriguera</span></>
-              : houseName}
+            <Wordmark houseName={houseName} />
           </p>
           <nav aria-label={houseName} ref={sideDoors}>
             {navGroups.map((group) => (

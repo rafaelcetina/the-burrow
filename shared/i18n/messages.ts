@@ -4,6 +4,7 @@
  */
 
 import { wallUiEn, wallUiEs, type WallUiMessages } from './messages-wall.ts';
+import { portalEn, portalEs, type PortalMessages } from './portal.ts';
 
 export type Messages = {
   wallUi: WallUiMessages;
@@ -172,21 +173,7 @@ export type Messages = {
     change: string;
     changes: string;
   };
-  portal: {
-    signOut: string;
-    signOutFailed: string;
-    forKeepers: string;
-    more: string;
-    closeMore: string;
-    swipeCloseMore: string;
-    everyPlace: string;
-    allAround: string;
-    signInSub: string;
-    username: string;
-    password: string;
-    reload: string;
-    thatDidNotWork: string;
-  };
+  portal: PortalMessages;
 };
 
 export const en: Messages = {
@@ -354,21 +341,7 @@ export const en: Messages = {
     change: 'change',
     changes: 'changes',
   },
-  portal: {
-    signOut: 'Sign out',
-    signOutFailed: "The Burrow couldn't sign you out. You're still signed in.",
-    forKeepers: 'For the Keepers',
-    more: 'More',
-    closeMore: 'Close the More menu',
-    swipeCloseMore: 'Swipe down or tap to close the More menu',
-    everyPlace: 'Every place in The Burrow',
-    allAround: 'All around The Burrow',
-    signInSub: 'sign in',
-    username: 'Username',
-    password: 'Password',
-    reload: 'Reload',
-    thatDidNotWork: 'that did not work',
-  },
+  portal: portalEn,
 };
 
 export const es: Messages = {
@@ -536,19 +509,5 @@ export const es: Messages = {
     change: 'cambio',
     changes: 'cambios',
   },
-  portal: {
-    signOut: 'Salir',
-    signOutFailed: 'No se pudo cerrar la sesión. Sigues dentro.',
-    forKeepers: 'Para los guardianes',
-    more: 'Más',
-    closeMore: 'Cerrar el menú Más',
-    swipeCloseMore: 'Desliza hacia abajo o toca para cerrar Más',
-    everyPlace: 'Todos los rincones de La Madriguera',
-    allAround: 'Por toda La Madriguera',
-    signInSub: 'entrar',
-    username: 'Usuario',
-    password: 'Contraseña',
-    reload: 'Recargar',
-    thatDidNotWork: 'eso no funcionó',
-  },
+  portal: portalEs,
 };
