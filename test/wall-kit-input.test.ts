@@ -269,9 +269,9 @@ describe('the day picker, as drawn', () => {
 
 describe('the time picker holds a start, a length or all day (ISC-61, ISC-119)', () => {
   test('the clock face reads twelve as midnight in the morning and noon in the afternoon', () => {
-    expect(timeParts(0)).toEqual({ hour: 12, minute: 0, half: 'a.m.' });
-    expect(timeParts(12 * 60)).toEqual({ hour: 12, minute: 0, half: 'p.m.' });
-    expect(timeParts(DEFAULT_TIME.start)).toEqual({ hour: 6, minute: 30, half: 'p.m.' });
+    expect(timeParts(0)).toEqual({ hour: 12, minute: 0, half: 'AM' });
+    expect(timeParts(12 * 60)).toEqual({ hour: 12, minute: 0, half: 'PM' });
+    expect(timeParts(DEFAULT_TIME.start)).toEqual({ hour: 6, minute: 30, half: 'PM' });
     const at: WallTime = { allDay: false, start: 18 * 60 + 30, length: 60 };
     expect(withHour(at, 12).start).toBe(12 * 60 + 30);
     expect(withHalf(withHour(at, 12), 'AM').start).toBe(30);
