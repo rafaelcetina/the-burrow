@@ -188,7 +188,7 @@ describe('ISC-59 · the saved pile is exactly the pile the editor showed at Save
     const saveButton = () => controlsOf(s.html()).find((c) => c === 'button:Guardar');
     expect(saveButton()).toBe('button:Guardar');
     expect(s.html()).toMatch(/<button class="ak-btn primary" type="button" disabled="">Guardar<\/button>/);
-    expect(textOf(s.html())).toContain('That did not reach the Burrow. Intentar de nuevo.');
+    expect(textOf(s.html())).toContain('Eso no llegó a The Burrow.');
     s.props().onSave();
     await s.settle();
     expect(h.sent.filter((x) => x.path.endsWith('/verses')).length).toBe(0);

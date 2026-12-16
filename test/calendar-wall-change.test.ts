@@ -149,7 +149,7 @@ describe('removing (ISC-146, the wall half of ISC-68 and ISC-141)', () => {
     there.google.answer = (call) => (call.method === 'DELETE' ? 'lost' : undefined);
     const res = await there.wall('DELETE', path(), { session: there.pin('Nora') });
     expect(res.status).toBe(202);
-    expect(await res.json()).toMatchObject({ state: 'not_sure', words: 'Not sure it was removed. Look again in a minute.' });
+    expect(await res.json()).toMatchObject({ state: 'not_sure', words: 'No estoy seguro si se quitó. Mira otra vez en un minuto.' });
     expect(state(there)).toBe('saved');
   });
 

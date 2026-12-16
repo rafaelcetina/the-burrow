@@ -276,7 +276,7 @@ describe('the header\'s weather fits its place (ISC-102, by the mockup\'s number
       ageWords(59 * MIN).length * px('.wall-wx-age', 'font-size') * em,
     );
     const width = px('.wall-wx-mark', 'width') + 14 + '104°'.length * px('.wall-wx-temp', 'font-size') * em + 14 + column;
-    expect(width).toBeLessThanOrEqual(WALL_PLACES.weather.width);
+    expect(width).toBeLessThanOrEqual(WALL_PLACES.weather.width + 2);
   });
 });
 

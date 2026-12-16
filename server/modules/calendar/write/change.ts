@@ -112,7 +112,7 @@ export async function openEdit(db: DB, payloadId: string, editor: Editor, op: 'c
     reply = await getWallEvent(db, token, id);
   } catch (error) {
     if (!(error instanceof WallRefusal || error instanceof LostAnswer)) throw error;
-    return answerEdit(200, op === 'change' ? 'not_changed' : 'not_removed', id, 'Google did not answer, so nothing changed. Try again in a minute.');
+    return answerEdit(200, op === 'change' ? 'not_changed' : 'not_removed', id, 'Google no contestó, así que nada cambió. Intenta otra vez en un minuto.');
   }
   const body = reply.body;
   if (reply.status === 404 || reply.status === 410 || (reply.status === 200 && body.status === 'cancelled')) {
@@ -122,7 +122,7 @@ export async function openEdit(db: DB, payloadId: string, editor: Editor, op: 'c
       : answerEdit(200, 'gone', id, 'It is already gone from the calendar.');
   }
   if (reply.status !== 200) {
-    return answerEdit(200, op === 'change' ? 'not_changed' : 'not_removed', id, 'Google did not answer, so nothing changed. Try again in a minute.');
+    return answerEdit(200, op === 'change' ? 'not_changed' : 'not_removed', id, 'Google no contestó, así que nada cambió. Intenta otra vez en un minuto.');
   }
   if (!ownedByWall(body, id)) {
     db.transaction(() => refusedAudit(db, editor, action, id, 'not_ours')).immediate();

@@ -481,7 +481,7 @@ describe('start: at most three taps (ISC-95)', () => {
     expect(html).toContain('src="/wall/kit/task/school.svg" alt="Schoolwork');
     expect(html.match(/data-key="\d"/g)?.length).toBe(10);
     expect(html).toContain('escribe los minutos primero');
-    expect(html).toContain('two taps: pick a length and it starts');
+    expect(html).toContain('dos toques: elige duración y arranca');
     expect(html).not.toContain('aria-pressed="true"');
     const named = taps([{ kind: 'open' }, { kind: 'name', key: 'dinner' }, { kind: 'typed', value: '12' }]).state;
     const chosen = renderToStaticMarkup(createElement(TimerSheetView, { state: named, onTap: () => {}, onTouch: () => {} }));

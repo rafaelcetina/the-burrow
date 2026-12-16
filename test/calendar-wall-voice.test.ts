@@ -151,8 +151,8 @@ describe('the voice door (ISC-142)', () => {
     const res = await h.say(spoken(61, { start: '23:59', title: 'Late reminder' }));
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body).toMatchObject({ state: 'saved', event: { title: 'Late reminder', start_label: '11:59 PM' } });
-    expect(body.say).toContain('at 11:59 PM');
+    expect(body).toMatchObject({ state: 'saved', event: { title: 'Late reminder', start_label: '11:59 p.m.' } });
+    expect(body.say).toContain('11:59 p.m.');
   });
 });
 
@@ -625,7 +625,7 @@ describe('Undo, the rest of the review (S1, S4, T3, T5, T6, T9, T10)', () => {
     const phone = await (await h.say(spoken(41))).json();
     const off = await (await h.say(spoken(42))).json();
     h.google.answer = (call) => (call.method === 'GET' && call.url.endsWith(encodeURIComponent(raw(down.id))) ? 'lost' : undefined);
-    expect(await (await h.undo(down.id)).json()).toMatchObject({ state: 'not_removed', words: 'Google did not answer, so nothing changed. Intentar de nuevo in a minute.' });
+    expect(await (await h.undo(down.id)).json()).toMatchObject({ state: 'not_removed', words: 'Google no contestó, así que nada cambió. Intenta otra vez en un minuto.' });
     h.google.answer = (call) => (call.method === 'DELETE' ? Response.json({ error: { code: 412 } }, { status: 412 }) : undefined);
     expect(await (await h.undo(phone.id)).json()).toMatchObject({ state: 'not_removed', words: 'It changed on a phone. Look again.' });
     h.google.answer = () => undefined;

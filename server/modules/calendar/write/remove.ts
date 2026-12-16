@@ -78,7 +78,7 @@ export async function removeEvent(db: DB, payloadId: string, editor: Editor): Pr
     } catch (error) {
       if (!(error instanceof LostAnswer || error instanceof WallRefusal)) throw error;
     }
-    return notRemoved('not_sure', 'not_sure', 202, 'Not sure it was removed. Look again in a minute.');
+    return notRemoved('not_sure', 'not_sure', 202, 'No estoy seguro si se quitó. Mira otra vez en un minuto.');
   } finally {
     if (!closed) {
       try {

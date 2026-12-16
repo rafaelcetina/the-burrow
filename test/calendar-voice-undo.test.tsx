@@ -122,8 +122,8 @@ describe('the Undo card, counted by the wall (ISC-63)', () => {
     expect(refused).toMatchObject({ result: 'kept', words: 'Undo has closed. A parent can remove it from Agregar evento.' });
     // No answer at all (it was lost) is not known: never told as still on the calendar (digest #33, ISA line 3931).
     expect(undoAnswered(busy, null, T + 5_000)).toMatchObject({ result: 'unsure', words: expect.stringContaining('puede que ya no esté en el calendario') });
-    expect(undoAnswered(busy, { state: 'not_sure', words: 'Not sure it was removed. Look again in a minute.' }, T + 5_000))
-      .toMatchObject({ result: 'unsure', words: 'Not sure it was removed. Look again in a minute.' });
+    expect(undoAnswered(busy, { state: 'not_sure', words: 'No estoy seguro si se quitó. Mira otra vez en un minuto.' }, T + 5_000))
+      .toMatchObject({ result: 'unsure', words: 'No estoy seguro si se quitó. Mira otra vez en un minuto.' });
   });
 
   test('the card shows the event, whose faces it wears, and the seconds left in words', () => {
@@ -147,7 +147,7 @@ describe('the Undo card, counted by the wall (ISC-63)', () => {
     expect(undone).toContain('data-struck="true"');
     expect(undone).not.toContain('data-voice-undo-button');
     // Review S8: an Undo whose answer is "not sure" says so, and is not told as still on the calendar.
-    const unsure = draw(undoAnswered(busy, { state: 'not_sure', words: 'Not sure it was removed. Look again in a minute.' }, T + 2_000));
+    const unsure = draw(undoAnswered(busy, { state: 'not_sure', words: 'No estoy seguro si se quitó. Mira otra vez en un minuto.' }, T + 2_000));
     expect(unsure).toContain('>No estoy seguro si se quitó<');
     expect(unsure).not.toContain('Sigue en el calendario familiar');
     expect(unsure).not.toContain('data-struck');
@@ -332,7 +332,7 @@ describe('the Undo layer, rendered and driven (review T7, S6)', () => {
 
   test('a refused `shown` takes the card down, since its Undo can no longer act; an Undo answered "not sure" says so', async () => {
     setSystemTime(new Date(T));
-    const layer = await mountLayer(async () => ({ state: 'not_sure', words: 'Not sure it was removed. Look again in a minute.' }));
+    const layer = await mountLayer(async () => ({ state: 'not_sure', words: 'No estoy seguro si se quitó. Mira otra vez en un minuto.' }));
     try {
       layer.refuseShown(async () => { throw Object.assign(new Error('Undo has closed'), { status: 409 }); });
       await layer.read(offer());
@@ -346,7 +346,7 @@ describe('the Undo layer, rendered and driven (review T7, S6)', () => {
       expect(layer.title()).toBe('Second picnic');
       await layer.at(T + 100 + UNDO_GUARD_MS);
       await layer.tap();
-      expect(layer.card()?.textContent).toContain('Not sure it was removed');
+      expect(layer.card()?.textContent).toContain('No estoy seguro si se quitó');
       expect(layer.card()?.textContent).not.toContain('Still on the family calendar');
       expect(layer.card()?.getAttribute('data-undone')).toBeNull();
     } finally {
@@ -364,7 +364,7 @@ describe('the Undo layer, rendered and driven (review T7, S6)', () => {
         await layer.tap();
         expect(layer.undone).toEqual([offer().id]);
         expect(layer.card()?.getAttribute('data-voice-undo')).toBe('answered');
-        expect(layer.card()?.textContent).toContain('Not sure it was removed');
+        expect(layer.card()?.textContent).toContain('No estoy seguro si se quitó');
         expect(layer.card()?.textContent).toContain('may be off the calendar');
         expect(layer.card()?.textContent).not.toContain('Still on the family calendar');
         expect(layer.card()?.textContent).not.toContain('still on the calendar');

@@ -280,7 +280,7 @@ describe('the time picker holds a start, a length or all day (ISC-61, ISC-119)',
   });
 
   test('the time in words, as the event card writes it', () => {
-    expect(timeWords(DEFAULT_TIME)).toBe('6:30 – 7:30 PM');
+    expect(timeWords(DEFAULT_TIME)).toBe('6:30 – 7:30 p.m.');
     expect(timeWords({ allDay: false, start: 10 * 60 + 30, length: 90 })).toBe('10:30 AM – 12:00 PM');
     expect(timeWords({ allDay: false, start: 23 * 60 + 30, length: 60 })).toBe('11:30 PM – 12:30 AM the next day');
     expect(timeWords({ ...DEFAULT_TIME, allDay: true })).toBe('all day');

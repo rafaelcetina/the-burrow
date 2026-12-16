@@ -1,4 +1,5 @@
 import type { StudyPileItem, StudySpan } from '../../api.ts';
+import { COMMON } from '../../../../shared/ui-es.ts';
 
 /**
  * The editing model of Add a verse (P8c; ISA F5, ISC-58 to ISC-61): the pile the builder
@@ -210,7 +211,7 @@ export function pickProblem(words: Word[], picks: number[]): string | null {
   return null;
 }
 
-export const NOT_REACHED = 'That did not reach the Burrow. Try again.';
+export const NOT_REACHED = `Eso no llegó a The Burrow. ${COMMON.tryAgain}`;
 
 /** A failed request in the family's words: the server's own refusal, or that it never arrived. */
 export function problemOf(error: unknown): string {
