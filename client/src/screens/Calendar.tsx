@@ -9,7 +9,8 @@ import {
   isRefusal,
 } from '../api.ts';
 import { kept } from '../kept.ts';
-import { LONG_DATE, Masthead, plural, SHORT_DATE } from '../ui.tsx';
+import { LONG_DATE, Masthead, SHORT_DATE } from '../ui.tsx';
+import { intlLocale, locale, monthNames, t, weekdayNames } from '../../../shared/i18n/index.ts';
 import { lockBodyScroll } from '../App.tsx';
 import { Icon } from '../icons.tsx';
 
@@ -25,11 +26,9 @@ import { Icon } from '../icons.tsx';
  * Date is needed, so no arithmetic can fall through a DST seam.
  */
 
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
-const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
-] as const;
+function weekdayHeaders(): string[] {
+  return weekdayNames('short', locale());
+}
 
 /** How many chips a cell prints before it says "+N more" instead of growing. */
 export const CELL_EVENT_LIMIT = 3;
@@ -56,7 +55,7 @@ export function addDays(day: string, count: number): string {
 }
 
 export function monthTitle({ year, month }: MonthCursor): string {
-  return `${MONTHS[month] ?? ''} ${year}`;
+  return `${monthNames('long', locale())[month] ?? ''} ${year}`;
 }
 
 export function shiftMonth({ year, month }: MonthCursor, delta: number): MonthCursor {
@@ -99,7 +98,7 @@ export function weekGrid(sunday: string): { from: string; to: string; days: stri
 export function weekTitle(sunday: string): string {
   const first = noonUtc(sunday);
   const last = noonUtc(addDays(sunday, 6));
-  const shortDate = (date: Date) => date.toLocaleDateString('en-US', {
+  const shortDate = (date: Date) => date.toLocaleDateString(intlLocale(locale()), {
     month: 'short',
     day: 'numeric',
     timeZone: 'UTC',
@@ -220,26 +219,28 @@ export function feedLabel(feeds: CalendarFeed[], id: CalendarFeedId): string {
 export function clockLabel(iso: string, tz?: string | null): string {
   const at = new Date(iso);
   if (!Number.isFinite(at.getTime())) return iso;
+  const loc = intlLocale(locale());
   try {
-    return at.toLocaleTimeString('en-US', {
+    return at.toLocaleTimeString(loc, {
       hour: 'numeric',
       minute: '2-digit',
       ...(tz ? { timeZone: tz } : {}),
     });
   } catch {
-    return at.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    return at.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' });
   }
 }
 
 export function agoLabel(iso: string, now: Date): string {
   const at = new Date(iso);
-  if (!Number.isFinite(at.getTime())) return 'a while ago';
+  if (!Number.isFinite(at.getTime())) return t('portal.ui.aWhileAgo');
   const minutes = Math.floor((now.getTime() - at.getTime()) / 60_000);
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 1) return t('portal.calendar.justNow');
+  if (minutes < 60) return t('portal.calendar.minAgo', { n: minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 48) return `${plural(hours, 'hour')} ago`;
-  return `${plural(Math.floor(hours / 24), 'day')} ago`;
+  if (hours < 48) return hours === 1 ? t('portal.calendar.oneHourAgo') : t('portal.calendar.nHoursAgo', { n: hours });
+  const days = Math.floor(hours / 24);
+  return days === 1 ? t('portal.calendar.oneDayAgo') : t('portal.calendar.nDaysAgo', { n: days });
 }
 
 export type CalendarSync = {
@@ -264,16 +265,16 @@ export function calendarSync(input: {
 }): CalendarSync {
   const live = input.feeds.filter((feed) => feed.state !== 'not_connected');
   if (!input.reachable || live.length === 0) {
-    return { kind: 'none', text: "The Calendar isn't connected yet" };
+    return { kind: 'none', text: t('portal.calendar.notConnectedCard') };
   }
-  if (!input.synced_at) return { kind: 'never', text: 'never synced yet' };
+  if (!input.synced_at) return { kind: 'never', text: t('portal.calendar.neverSyncedYet') };
   if (input.stale) {
     return {
       kind: 'stale',
-      text: `last checked ${clockLabel(input.synced_at, input.tz)} — may be out of date`,
+      text: t('portal.calendar.staleChecked', { time: clockLabel(input.synced_at, input.tz) }),
     };
   }
-  return { kind: 'fresh', text: `synced ${agoLabel(input.synced_at, input.now)}` };
+  return { kind: 'fresh', text: t('portal.calendar.syncedAgo', { ago: agoLabel(input.synced_at, input.now) }) };
 }
 
 export function feedStateNote(feed: CalendarFeed): string | null {
@@ -286,8 +287,8 @@ export function feedStateNote(feed: CalendarFeed): string | null {
 
 /** All-day first, then the clock. Never a rewritten or filtered title. */
 export function eventTimeLabel(event: CalendarEvent): string {
-  if (event.all_day) return 'All day';
-  if (!event.start_label) return 'Sometime today';
+  if (event.all_day) return t('common.allDay');
+  if (!event.start_label) return t('portal.calendar.sometimeToday');
   return event.end_label ? `${event.start_label} – ${event.end_label}` : event.start_label;
 }
 
@@ -336,6 +337,7 @@ export function DayCell({
     : events;
   const overflow = events.length - shown.length;
   const heading = LONG_DATE(noonUtc(day));
+  const dayLabel = `${heading}${day === today ? t('portal.calendar.todaySuffix') : ''} — ${events.length === 0 ? t('portal.calendar.nothingOn') : `${events.length} ${events.length === 1 ? t('portal.calendar.event') : t('portal.calendar.events')}`}`;
   return (
     <button
       className="cal-cell"
@@ -344,7 +346,7 @@ export function DayCell({
       data-outside={outside ? 'true' : 'false'}
       data-today={day === today ? 'true' : 'false'}
       aria-pressed={selected === day}
-      aria-label={`${heading}${day === today ? ' · today' : ''} — ${events.length === 0 ? 'nothing on' : plural(events.length, 'event')}`}
+      aria-label={dayLabel}
       onClick={() => onOpen(day)}
     >
       <span className="cal-cell-date" aria-hidden="true">
@@ -355,7 +357,7 @@ export function DayCell({
           <EventChip event={event} feeds={feeds} key={`${day}:${event.id}`} />
         ))}
       </span>
-      {overflow > 0 ? <span className="cal-cell-more">+{overflow} more</span> : null}
+      {overflow > 0 ? <span className="cal-cell-more">{t('portal.calendar.cellMore', { n: overflow })}</span> : null}
     </button>
   );
 }
@@ -494,19 +496,18 @@ export function CalendarView({
 
   return (
     <main className="cal-page">
-      <Masthead title="The Calendar" sub={sync.text} />
+      <Masthead title={t('portal.calendar.mastheadTitle')} sub={sync.text} />
       <div className="cal-stack">
         <CalendarLegend feeds={feeds} />
 
         {sync.kind === 'none' ? (
           <p className="cal-quiet" role="status" data-cal-state="not-connected">
-            The Calendar isn&apos;t connected yet. Once the Keeper drops the Google
-            credentials in, the family and work months appear here on their own.
+            {t('portal.calendar.notConnectedPage')}
           </p>
         ) : null}
 
         <div className="cal-viewbar">
-          <div className="cal-viewtoggle" role="group" aria-label="View">
+          <div className="cal-viewtoggle" role="group" aria-label={t('portal.calendar.viewToggle')}>
             <button
               className="cal-view"
               type="button"
@@ -514,7 +515,7 @@ export function CalendarView({
               aria-pressed={view === 'month'}
               onClick={() => onView('month')}
             >
-              Month
+              {t('portal.calendar.viewMonth')}
             </button>
             <button
               className="cal-view"
@@ -523,16 +524,16 @@ export function CalendarView({
               aria-pressed={view === 'week'}
               onClick={() => onView('week')}
             >
-              Week
+              {t('portal.calendar.viewWeek')}
             </button>
           </div>
           <button
             className="cal-today-btn"
             type="button"
-            aria-label="Go to today"
+            aria-label={t('portal.calendar.goToToday')}
             onClick={onToday}
           >
-            Today
+            {t('common.today')}
           </button>
         </div>
 
@@ -542,7 +543,7 @@ export function CalendarView({
               className="cal-step"
               type="button"
               data-cal-step="prev"
-              aria-label="The month before"
+              aria-label={t('portal.calendar.monthBefore')}
               onClick={() => onMonth(-1)}
             >
               ‹
@@ -552,7 +553,7 @@ export function CalendarView({
               className="cal-step"
               type="button"
               data-cal-step="next"
-              aria-label="The month after"
+              aria-label={t('portal.calendar.monthAfter')}
               onClick={() => onMonth(1)}
             >
               ›
@@ -564,7 +565,7 @@ export function CalendarView({
               className="cal-step"
               type="button"
               data-cal-step="prev"
-              aria-label="The week before"
+              aria-label={t('portal.calendar.weekBefore')}
               onClick={() => onWeek(-1)}
             >
               ‹
@@ -574,7 +575,7 @@ export function CalendarView({
               className="cal-step"
               type="button"
               data-cal-step="next"
-              aria-label="The week after"
+              aria-label={t('portal.calendar.weekAfter')}
               onClick={() => onWeek(1)}
             >
               ›
@@ -586,7 +587,7 @@ export function CalendarView({
           {view === 'month' ? (
             <div className="cal-grid-wrap">
               <div className="cal-weekdays" aria-hidden="true">
-                {WEEKDAYS.map((name) => (
+                {weekdayHeaders().map((name) => (
                   <span className="cal-weekday" key={name}>{name}</span>
                 ))}
               </div>
@@ -617,6 +618,7 @@ export function CalendarView({
                 const allDay = events.filter((event) => event.all_day);
                 const timed = events.filter((event) => !event.all_day);
                 const heading = LONG_DATE(noonUtc(day));
+                const wkLabel = `${heading}${day === today ? t('portal.calendar.todaySuffix') : ''} — ${events.length === 0 ? t('portal.calendar.nothingOn') : `${events.length} ${events.length === 1 ? t('portal.calendar.event') : t('portal.calendar.events')}`}`;
                 return (
                   <button
                     className="cal-wk-day"
@@ -624,7 +626,7 @@ export function CalendarView({
                     data-cal-day={day}
                     data-today={day === today ? 'true' : 'false'}
                     aria-pressed={selected === day}
-                    aria-label={`${heading}${day === today ? ' · today' : ''} — ${events.length === 0 ? 'nothing on' : plural(events.length, 'event')}`}
+                    aria-label={wkLabel}
                     onClick={() => onOpenDay(day)}
                     key={day}
                   >

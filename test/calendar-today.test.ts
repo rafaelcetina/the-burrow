@@ -269,7 +269,7 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     // Clock labels are the server's; an all-day event says so instead.
     expect(html).toContain('>2:00 PM<');
     expect(html).toContain('>5:00 PM<');
-    expect(html).toContain('>all day<');
+    expect(html).toContain('>All day<');
 
     // A timed event with no clock label makes no claim about when it is —
     // it never borrows "all day" from the events that really are.
@@ -278,7 +278,7 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
       events: [{ ...FAMILY_TIMED, start_label: null }],
     });
     expect(unlabelled).toContain('Soccer practice');
-    expect(unlabelled).not.toContain('all day');
+    expect(unlabelled).not.toContain('>All day<');
     expect(unlabelled).not.toContain('cal-when');
 
     // A read-only mirror: nothing on this row is a control of its own.

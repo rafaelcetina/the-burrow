@@ -10,6 +10,7 @@ import { Icon } from '../icons.tsx';
 import { readSince, saveLanded } from '../draft.ts';
 import { kept } from '../kept.ts';
 import { back, forgetOpened, initialOpened, useOpened } from '../navigation.ts';
+import { t } from '../../../shared/i18n/index.ts';
 
 /** An album's or artist's opened level (O18): the item's id, never the item. */
 type MusicCollectionLevel = string;
@@ -246,7 +247,7 @@ export function Music({ me, go }: { me: Person; go: (path: string) => void }) {
   const heading = pane === 'now' ? 'Now Playing' : pane === 'collection' ? labels[collection?.type ?? 'album'] : query ? 'Search' : 'Music';
   // The desk masthead sits beside the page root, not inside it: Music's own
   // paragraph type would otherwise restyle the shared masthead's lines.
-  return <><DeskMasthead heading={heading} title="Music" sub={heading === 'Music' ? 'Your music, around the house' : heading} /><main className="mu-music">
+  return <><DeskMasthead heading={heading} title={t('portal.music.title')} sub={heading === 'Music' ? t('portal.music.aroundHouse') : heading} /><main className="mu-music">
     <header className="mu-top"><button className="mu-icon" aria-label={pane === 'browse' ? 'Back to Home' : 'Back to browse'} onClick={() => pane === 'browse' ? back('/', go) : setPane('browse')}>‹</button></header>
     <p className="mu-feedback" role="status" aria-live="polite">{message || browse.message || ''}</p>
     {pane === 'browse' ? <>
@@ -268,11 +269,25 @@ export function Music({ me, go }: { me: Person; go: (path: string) => void }) {
 
 /** `measure`: Today records the card's height (smooth pass CONTRACT.md §3.3) for the empty card it shows while the
  *  speakers' state is withheld from a kept /api/home. */
+function musicStateWord(state: string): string {
+  if (state === 'Playing') return t('wall.musicPlaying');
+  if (state === 'Paused') return t('wall.musicPaused');
+  if (state === 'Idle') return t('wall.musicIdle');
+  if (state === 'Offline') return t('wall.musicOffline');
+  if (state === 'TV audio') return t('wall.musicTvAudio');
+  return state;
+}
+
 export function MusicHomeCard({ initial, go, measure }: { initial: { room: MusicRoom | null }; go: (path: string) => void; measure?: (el: HTMLElement | null) => void }) {
   const [room, setRoom] = useState(initial.room); const [pending, setPending] = useState(false); const sending = useRef(false); const [message, setMessage] = useState('');
   useEffect(() => { const controller = new AbortController(); let reading = false; const poll = async () => { if (reading) return; reading = true; try { const view = await api.musicRooms(controller.signal); if (!controller.signal.aborted) { setRoom(view.rooms.find(r => r.id === view.target) ?? null); setMessage(''); } } catch (error) { if (!controller.signal.aborted) { setMessage(musicFailure('rooms', error)); setRoom(current => current ? { ...current, state: 'Offline', symbol: '⊘', playable: false, reason: 'House connection unknown.' } : null); } } finally { reading = false; } }; void poll(); const timer = setInterval(poll, 2000); return () => { clearInterval(timer); controller.abort(); }; }, []);
   const control = async () => { if (sending.current || !room?.playable) return; sending.current = true; setPending(true); try { const result = await api.musicControl({ room: room.id, action: room.state === 'Playing' ? 'pause' : 'play' }); setMessage('outcome' in result && result.outcome === 'confirmed' ? 'Confirmed by the speaker.' : 'Speaker result unknown.'); } catch (error) { setMessage(musicFailure('command', error)); } finally { sending.current = false; setPending(false); } };
-  return <section className="mu-home" ref={measure}><header><h2>♫ Music</h2>{room ? <MusicBadge state={room.state} symbol={room.symbol} /> : null}</header><div className="mu-home-row"><Art src={room?.art} title={room?.title || 'Music'} /><div className="mu-text"><h3>{room?.title || 'Your music is ready'}</h3><p>{room?.artist}</p><p className="mu-home-room" title={room?.group_names.join(', ')}>♧ {room ? `${room.name}${room.members.length > 1 ? ` + ${room.members.length - 1}` : ''}` : 'Choose a room'}</p></div><button className="mu-play" aria-label={room?.state === 'Playing' ? 'Pause' : 'Play'} disabled={pending || !room?.playable || room.state === 'TV audio'} onClick={control}><PlayIcon pending={pending} playing={room?.state === 'Playing'} /></button></div><footer><span>{message || (room ? `${room.state} at ${clock(room.position)}` : '')}</span><button onClick={() => go('/music')}>Open Music ›</button></footer></section>;
+  const roomLine = room
+    ? room.members.length > 1
+      ? t('portal.music.roomMembers', { name: room.name, n: room.members.length - 1 })
+      : room.name
+    : t('portal.music.chooseRoom');
+  return <section className="mu-home" ref={measure}><header><h2>{t('portal.music.homeHeading')}</h2>{room ? <MusicBadge state={room.state} symbol={room.symbol} /> : null}</header><div className="mu-home-row"><Art src={room?.art} title={room?.title || t('portal.music.title')} /><div className="mu-text"><h3>{room?.title || t('portal.music.ready')}</h3><p>{room?.artist}</p><p className="mu-home-room" title={room?.group_names.join(', ')}>♧ {roomLine}</p></div><button className="mu-play" aria-label={room?.state === 'Playing' ? t('portal.music.pause') : t('portal.music.play')} disabled={pending || !room?.playable || room.state === 'TV audio'} onClick={control}><PlayIcon pending={pending} playing={room?.state === 'Playing'} /></button></div><footer><span>{message || (room ? t('portal.music.stateAt', { state: musicStateWord(room.state), time: clock(room.position) }) : '')}</span><button onClick={() => go('/music')}>{t('portal.music.openMusic')}</button></footer></section>;
 }
 
 export function MusicKeeperArea() {
