@@ -72,7 +72,7 @@ export function WallViewBar({
                 onClick={() => onPage?.(one.id)}
               >
                 <span>{one.label}</span>
-                <small>{on ? 'showing' : 'tap to show'}</small>
+                <small>{on ? 'en pantalla' : 'toca para ver'}</small>
               </button>
             );
           })}

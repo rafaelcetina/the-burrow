@@ -90,7 +90,7 @@ export function DayPickerView({ today, value, page, last, about, question, onPic
             <button
               key={tile.day}
               type="button"
-              className={`wall-kit-day${picked ? ' is-picked' : ''}${tile.top === 'TODAY' ? ' is-today' : ''}${tile.shut ? ' is-shut' : ''}`}
+              className={`wall-kit-day${picked ? ' is-picked' : ''}${tile.top === COMMON.today.toUpperCase() ? ' is-today' : ''}${tile.shut ? ' is-shut' : ''}`}
               data-day={tile.day}
               aria-pressed={picked}
               aria-label={`${tile.words}${tile.shut ? `, ${tile.shut}` : picked ? ', picked' : ''}`}

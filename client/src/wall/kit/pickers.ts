@@ -6,9 +6,8 @@
  * house's today in (`wallToday`), so a picker never reads a clock of its own.
  */
 
-import { LOCALE, MONTHS_LONG, MONTHS_SHORT, WEEKDAYS_LONG, capitalize } from '../../../../shared/locale.ts';
+import { LOCALE, MONTHS_LONG, MONTHS_SHORT, WEEKDAYS_LONG, WEEKDAYS_SHORT, capitalize } from '../../../../shared/locale.ts';
 import { COMMON } from '../../../../shared/ui-es.ts';
-import { WEEKDAYS_SHORT } from '../../../../shared/locale.ts';
 
 // ---------------------------------------------------------------- days
 

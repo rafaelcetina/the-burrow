@@ -762,7 +762,7 @@ export function dayCard(day: string, data: WallCalendarMonth | null, kept: KeptW
   const owner = workOwner(data.work_label);
   const sub = [
     events.length ? `${events.length} ${events.length === 1 ? 'cosa' : 'cosas'}` : unsure.length ? 'No estoy seguro de qué hay' : 'Nada',
-    work ? `${work} en el calendario de trabajo${owner ? ` de ${owner}` : ''}` : null,
+    work ? `${work} en calendario de trabajo${owner ? ` de ${owner}` : ''}` : null,
     day < today ? 'ya pasó' : null,
   ].filter(Boolean).join(' · ');
   const rows = events.map((event): DayRow => ({

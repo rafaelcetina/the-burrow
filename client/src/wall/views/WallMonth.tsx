@@ -214,7 +214,7 @@ function Week({ week, model, shown, longName, onOpen, showQuiet, weather, now }:
               <b>{cell.date}</b>
               {cell.monthLabel ? <i>{cell.monthLabel}</i> : null}
               {cell.today ? <i className="wall-month-today-word">{COMMON.today.toUpperCase()}</i> : null}
-              {cell.kept === 'before' ? <em>not kept</em> : cell.kept === 'after' ? <em>not yet</em> : cell.kept === 'unread' ? <em>not sure</em> : null}
+              {cell.kept === 'before' ? <em>no guardado</em> : cell.kept === 'after' ? <em>aún no</em> : cell.kept === 'unread' ? <em>sin certeza</em> : null}
               {/* A day gone by is never in the forecast; a day the wall does not keep shows none. */}
               {cell.past || cell.kept === 'before' || cell.kept === 'after' ? null : (
                 <span className="wall-month-wx"><DayForecast weather={weather} day={cell.day} now={new Date(now)} on={cell.inMonth ? 'card' : 'ground'} size="month" /></span>
@@ -458,7 +458,7 @@ export function WallDaySheet({ card, mark, onClose, start = SHEET_START, extra =
           </div>
           <button type="button" className="wall-month-close" data-month-close="" aria-label="Cerrar este día" autoFocus onClick={onClose}>
             <svg className="wall-month-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M12 12l24 24M36 12L12 36" /></svg>
-            CLOSE
+            {COMMON.close.toUpperCase()}
           </button>
         </div>
         <div
