@@ -75,7 +75,7 @@ export function TasksListView({today,actions,title,phoneTitle,deskHead=false}:{t
       {next.your_turn?<span className="chip">{t('portal.tasks.yourTurn')}</span>:null}
       {next.state==='sent_back'?<p className="tasks-note">↩ Have another look{next.note?`: ${next.note}`:'.'}</p>:null}
       <TaskSteps item={next} actions={actions}/>
-      {ticksItself(next)?<a className="btn tasks-main" href={next.href}>{t('portal.tasks.openLabel')} {next.name}</a>:<button className="btn tasks-main" data-saving={savingMark(actions,next)} onClick={event=>actions.onMark(next,undefined,tapPoint(event))}>{t('portal.tasks.doneCheck')}</button>}
+      {ticksItself(next)?<a className="btn tasks-main" href={next.href}>{next.href === '/remembrall' ? t('portal.plan.openRemembrall') : `${t('portal.tasks.openLabel')} ${next.name}`}</a>:<button className="btn tasks-main" data-saving={savingMark(actions,next)} onClick={event=>actions.onMark(next,undefined,tapPoint(event))}>{t('portal.tasks.doneCheck')}</button>}
     </section>:<section className="card tasks-next tasks-all-done"><h2 className="page-title">{t('portal.tasks.allDoneToday')}</h2><span aria-hidden="true">✓</span></section>}
     <section className="card"><h2 className="label">{t('portal.tasks.stillToDo')}</h2>{todo.length?todo.map(item=><TaskRow key={taskKey(item)} item={item} readAloud={today.read_aloud} actions={actions}/>):<p className="tasks-meta">{t('portal.tasks.nothingElse')}</p>}</section>
     <details className="card tasks-done"><summary className="label">{t('portal.tasks.doneToday')}</summary>{done.length?done.map(item=><TaskRow key={taskKey(item)} item={item} readAloud={today.read_aloud} actions={actions}/>):<p className="tasks-meta">{t('portal.tasks.finishedHere')}</p>}</details>
