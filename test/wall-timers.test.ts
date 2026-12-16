@@ -409,7 +409,7 @@ describe('ISC-116: a timer with no name', () => {
     expect(timerLabel(t('', 90))).toBe('1 minuto 30 segundos temporizador');
     expect(timerLabel(t('', 3600))).toBe('1 hora temporizador');
     expect(timerLabel(t('', 5400))).toBe('1 hora 30 minutos temporizador');
-    expect(timerShortName(t('', 5400))).toBe('1 hr 30 min');
+    expect(timerShortName(t('', 5400))).toBe('1 h 30 min');
     expect(timerShortName(t('', 30))).toBe('30 sec');
     // A name is the family's word, capitalised, and never "timer timer".
     // Names are cleaned as a frame is read.
@@ -551,7 +551,7 @@ describe('ISC-117, ISC-118: the list of every timer', () => {
     const second = layer(r.timers.state());
     expect(second.match(/data-timers="row"/g)?.length).toBe(3);
     expect(second).toContain('2 de 2');
-    expect(second).toContain('Batch 9 timer');
+    expect(second).toContain('Batch 9 temporizador');
     tap(layerTree(r.timers.state(), true, { page: (delta) => r.timers.page(delta as 1 | -1) }), 'back');
     expect(layer(r.timers.state())).toContain('1 de 2');
     // Six or fewer: no pager at all.
@@ -1137,7 +1137,7 @@ describe('ISC-140, ISC-141: an alarm nobody stops', () => {
     m.clock.advance(120_000);
     ringing(m, 'b', 'cookies', 720);
     m.clock.advance(120_000);
-    expect(pills(m.timers.state())).toContain('Tea and Cookies temporizadores');
+    expect(pills(m.timers.state())).toContain('Tea y Cookies temporizadores');
     // The quiet notice is a real button at least 64 px each way, with no transform to move it under a press.
     expect(html).toMatch(/<button type="button" class="wall-timer-missed" data-timers="missed"/);
     expect(px(rule('.wall-timer-missed'), 'min-height')).toBeGreaterThanOrEqual(64);

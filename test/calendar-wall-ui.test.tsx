@@ -216,7 +216,7 @@ describe('the screens', () => {
     expect(renderToStaticMarkup(createElement(CalendarSection, { me: { id: 'u', role: 'admin' } as never, go: () => {} }))).toContain('Agregar eventos en la pared');
     expect(Object.values(WRITER_WORDS).every((words) => words.endsWith('.'))).toBe(true);
     const source = readFileSync(join(ROOT, 'client/src/screens/wall-settings/CalendarSection.tsx'), 'utf8');
-    for (const words of ['Revisar ahora', 'Turn it on', 'Turn it off', "The wall's Google account", 'The wall may add events']) expect(source).toContain(words);
+    for (const words of ['Revisar ahora', 'Encenderlo', 'Apagarlo', 'La cuenta de Google de la pared', 'La pared puede agregar eventos']) expect(source).toContain(words);
   });
 
   test('the client sends through the app\'s one call, never a bare fetch, and holds the wall while open', () => {
@@ -224,7 +224,7 @@ describe('the screens', () => {
     const calls = readFileSync(join(ROOT, 'client/src/wall/views/add-event/calls.ts'), 'utf8');
     expect(calls).toContain("import { call } from '../../../api.ts';");
     expect(`${page}\n${calls}`).not.toMatch(/\bfetch\(/);
-    expect(page).toContain("useWallHold(true, 'adding an event');");
+    expect(page).toContain("useWallHold(true, 'agregar un evento');");
     expect(page).not.toMatch(/\.style\.visibility\s*=/);
   });
 
@@ -278,9 +278,9 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
       await tapNode(dom.container.querySelector('button.wall-add-face')!);
       for (const digit of ['1', '2', '3', '4']) await key(digit);
       for (const mark of ['p', 'i', 'e']) await key(mark);
-      await tap('Next');
+      await tap('Siguiente');
       await tap('Tomorrow');
-      await tap('Next');
+      await tap('Siguiente');
       await tap('Save');
     };
     const done = async () => { await act(() => { root.unmount(); }); dom.restore(); Object.assign(wallCalls, before); setSystemTime(); };
@@ -348,18 +348,18 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
     try {
       await page.tap('Cambiar o quitar uno agregado aquí');
       expect(rows()).toEqual(['Picnic number 1', 'Picnic number 2', 'Picnic number 3', 'Picnic number 4']);
-      expect(page.text()).toContain('1 to 4 of 9');
-      expect(page.text()).not.toContain('Earlier ones');
-      await page.tap('Later ones');
+      expect(page.text()).toContain('1 to 4 de 9');
+      expect(page.text()).not.toContain('Anteriores');
+      await page.tap('Siguientes');
       expect(rows()).toEqual(['Picnic number 5', 'Picnic number 6', 'Picnic number 7', 'Picnic number 8']);
       expect(page.text()).toContain('5 to 8 of 9');
-      await page.tap('Later ones');
+      await page.tap('Siguientes');
       expect(rows()).toEqual(['Picnic number 9']);
       expect(page.text()).toContain('9 to 9 of 9');
-      expect(page.text()).not.toContain('Later ones');
-      await page.tap('Earlier ones');
+      expect(page.text()).not.toContain('Siguientes');
+      await page.tap('Anteriores');
       expect(rows()[0]).toBe('Picnic number 5');
-      await page.tap('Later ones');
+      await page.tap('Siguientes');
       // The ninth can be picked: it opens Who for its adder's PIN.
       await page.tap('Picnic number 9');
       expect(page.text()).toContain('Who added it, or a parent?');
@@ -371,7 +371,7 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
     const four = await mountAdd({ added: async () => ({ events: nine.slice(0, 4) }) });
     try {
       await four.tap('Cambiar o quitar uno agregado aquí');
-      expect(four.text()).not.toMatch(/Later ones|Earlier ones| of 4/);
+      expect(four.text()).not.toMatch(/Siguientes|Anteriores| de 4/);
       expect(four.text()).toContain('Back to adding');
     } finally {
       await four.done();
@@ -409,14 +409,14 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
         resolveFirst({ state: 'open', wall_session: 'stale-alma', parent: true, user_id: 'u-alma' });
         await new Promise((r) => setTimeout(r, 0));
       });
-      expect(page.text()).toContain('Beatrix, your PIN');
+      expect(page.text()).toContain('Beatrix, tu PIN');
       expect(page.text()).not.toContain('Keyboard for');
       // Enter Beatrix PIN -> uses Beatrix session.
       for (const d of ['5', '6', '7', '8']) await page.key(d);
       for (const m of ['p', 'i', 'e']) await page.key(m);
-      await page.tap('Next');
+      await page.tap('Siguiente');
       await page.tap('Tomorrow');
-      await page.tap('Next');
+      await page.tap('Siguiente');
       await page.tap('Save');
       expect(addedWith).toEqual(['session-u-beatrix']);
     } finally {
@@ -472,8 +472,8 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
       for (const d of ['1', '2', '3', '4']) await changePage.key(d);
       await changePage.tap('Change it');
       await changePage.key('s'); // "Pancake picnics"
-      await changePage.tap('Next');
-      await changePage.tap('Next');
+      await changePage.tap('Siguiente');
+      await changePage.tap('Siguiente');
       await changePage.tap('Save');
       expect(changePage.text()).toContain('Tu PIN expiró. Vuelve a ponerlo.');
       await changePage.tapNode(changePage.faces()[0]!);
