@@ -238,7 +238,7 @@ describe("the Keeper's Desk — people and lockouts", () => {
     });
     expect(short.status).toBe(400);
     expect((await json<{ message: string }>(short)).message).toBe(
-      'a password needs at least 8 characters',
+      'la contraseña necesita al menos 8 caracteres',
     );
 
     const reset = await adminCall(app, alex, `/people/${userId('Nora')}/secret`, {

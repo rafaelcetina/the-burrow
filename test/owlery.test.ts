@@ -451,7 +451,7 @@ describe('owlery flight physics and validation', () => {
         voice_media_id: 'voice-over-sixty',
         voice_seconds: 60.001,
       }),
-    ).toThrow('voice can be at most 60 seconds');
+    ).toThrow('la voz puede durar como máximo 60 segundos');
     expect(rowCount(db, 'owlery_letters')).toBe(0);
   });
 });
@@ -636,7 +636,7 @@ describe('owlery mailbox and privacy gate', () => {
         )
         .get(id)!.opened_at,
     ).toBe(openedAt.toISOString());
-    expect(() => openLetter(app.db, userId('Maya'), id, openedAt)).toThrow('no such letter');
+    expect(() => openLetter(app.db, userId('Maya'), id, openedAt)).toThrow('no hay carta');
 
     for (const [name, cookie] of [
       ['Maya', cookies.Maya],

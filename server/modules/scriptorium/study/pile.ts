@@ -299,7 +299,7 @@ export class PileError extends Error {}
 export function buildPile(reference: string, text: string, picture: string | null = null): BuiltPile {
   const clean = verseText(text);
   const words = verseWords(clean);
-  if (words.filter(isWord).length < 2) throw new PileError('a verse needs at least two words');
+  if (words.filter(isWord).length < 2) throw new PileError('un versículo necesita al menos dos palabras');
   const pile: Pile = [];
   // A pass longer than one note may hold is split into notes of at most MAX_BLANKS blanks, so the
   // builder never proposes a pile that Save refuses (review of P7a, 2026-11-15).

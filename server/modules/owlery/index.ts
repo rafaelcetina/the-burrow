@@ -336,7 +336,7 @@ export function claimOwl(
   if (owlFor(db, userId)) throw badRequest('this person already has an owl');
   // guests: already filters guests: SQL restricts the household roster
   if (!db.query("SELECT 1 FROM users WHERE id = ? AND role <> 'guest'").get(userId)) {
-    throw badRequest('elige somebody who lives here');
+    throw badRequest('elige a alguien que vive aquí');
   }
   const chosenPortrait = validPortrait(portrait);
   const chosenName = validOwlName(name);
@@ -428,7 +428,7 @@ export function sendLetter(
     // guests: already filters guests: SQL restricts the household roster
     !db.query("SELECT 1 FROM users WHERE id = ? AND role <> 'guest'").get(audience)
   ) {
-    throw badRequest('elige somebody who lives here');
+    throw badRequest('elige a alguien que vive aquí');
   }
 
   let bodyText: string | null = null;
@@ -467,7 +467,7 @@ export function sendLetter(
     ) {
       throw badRequest('the voice length is malformed');
     }
-    if (input.voice_seconds > 60) throw badRequest('voice can be como máximo 60 seconds');
+    if (input.voice_seconds > 60) throw badRequest('la voz puede durar como máximo 60 segundos');
     const media = db
       .query<{ kind: string; bytes: number }, [string]>(
         'SELECT kind, bytes FROM media WHERE id = ?',
@@ -520,7 +520,7 @@ export function openLetter(db: DB, userId: string, letterId: string, at = new Da
         WHERE id = ? AND audience = ? AND deliver_at <= ?`,
     )
     .get(letterId, userId, at.toISOString());
-  if (!row) throw notFound('no hay letter');
+  if (!row) throw notFound('no hay carta');
   if (row.opened_at !== null) return false;
   db.query('UPDATE owlery_letters SET opened_at = ? WHERE id = ? AND opened_at IS NULL').run(
     at.toISOString(),
@@ -1245,7 +1245,7 @@ export const owlery: BurrowModule = {
       handler: (ctx) => {
         const me = mine(ctx);
         const row = oneLetter(ctx.db, me, ctx.params.id!, new Date());
-        if (!row) throw notFound('no hay letter');
+        if (!row) throw notFound('no hay carta');
         return serializeLetter(ctx.db, row, me);
       },
     },
