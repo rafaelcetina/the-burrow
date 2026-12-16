@@ -866,7 +866,7 @@ describe('fit: what a tile lists is measured, then "+N more" (ISC-103)', () => {
     expect(fitCount([], 4, 0, 25)).toBe(0);
   });
 
-  test('fit: the more line counts what is folded, and says when only today\'s finished ones are folded', () => {
+  test('fit: the more line counts what is folded, and says when only today\'s terminó ones are folded', () => {
     expect(moreWords(6, 2, false)).toBe('+4 más');
     expect(moreWords(3, 1, true)).toBe('+2 ya pasaron');
     expect(moreWords(2, 0, false)).toBe('2 cosas');
@@ -1059,9 +1059,9 @@ describe('read: the page reads again on the wall\'s cadence and survives a faile
     const stop = reader.start(() => shown, c.schedule, c.cancel);
     await reader.read(shown);
     expect(applied.at(-1)!.events).toEqual([]);
-    events = [ev('new', '2026-11-30', '18:00', 'Added on a phone')];
+    events = [ev('new', '2026-11-30', '18:00', 'Agregado on a phone')];
     await c.advance(PANEL_POLL_MS);
-    expect(applied.at(-1)!.events.map((e) => e.title)).toEqual(['Added on a phone']);
+    expect(applied.at(-1)!.events.map((e) => e.title)).toEqual(['Agregado on a phone']);
     shown = '2026-12';
     await c.advance(PANEL_POLL_MS);
     expect(asked).toEqual(['2026-11', '2026-11', '2026-12']);

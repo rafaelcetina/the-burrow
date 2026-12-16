@@ -14,9 +14,9 @@ describe('wall header · clock', () => {
   test('the clock and the date are the house\'s, America/Chicago, whatever zone the device is in', () => {
     expect(HOUSE_TZ).toBe('America/Chicago');
     // 20:34 UTC is 2:34 PM in Pine Ridge in November (CST, UTC-6).
-    expect(houseClock(new Date('2026-11-21T20:34:10Z'))).toEqual({ time: '2:34', half: 'PM', date: 'Saturday 21 November' });
+    expect(houseClock(new Date('2026-11-21T20:34:10Z'))).toEqual({ time: '2:34', half: 'p.m.', date: 'Sábado, 21 de noviembre' });
     // Just past midnight UTC is still Saturday evening at the house.
-    expect(houseClock(new Date('2026-11-22T01:05:00Z'))).toEqual({ time: '7:05', half: 'PM', date: 'Saturday 21 November' });
+    expect(houseClock(new Date('2026-11-22T01:05:00Z'))).toEqual({ time: '7:05', half: 'p.m.', date: 'Sábado, 21 de noviembre' });
     // Summer time: 13:00 UTC is 8 AM CDT.
     expect(houseClock(new Date('2026-07-04T13:00:00Z')).time).toBe('8:00');
   });
@@ -27,7 +27,7 @@ describe('wall header · clock', () => {
     expect(html).toContain('data-wall-card="header"');
     expect(html).toContain('THE BURROW');
     expect(html).toContain('2:34');
-    expect(html).toContain('Saturday 21 November');
+    expect(html).toContain('Sábado, 21 de noviembre');
   });
 });
 
@@ -52,10 +52,10 @@ describe('wall header · lost', () => {
     }
     clock += 60_000;
     await reader.read();
-    expect(houseLostLine(reader.heardAt(), opened, clock)).toBe('Lost the house · last heard 2:00 PM');
+    expect(houseLostLine(reader.heardAt(), opened, clock)).toBe('Sin la casa · última vez 2:00 p.m.');
     const html = renderToStaticMarkup(createElement(WallHeader, { now: new Date(clock), lost: houseLostLine(reader.heardAt(), opened, clock) }));
     expect(html).toContain('role="alert"');
-    expect(html).toContain('Lost the house · last heard 2:00 PM');
+    expect(html).toContain('Sin la casa · última vez 2:00 p.m.');
     failing = false;
     clock += 60_000;
     await reader.read();

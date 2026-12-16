@@ -152,7 +152,7 @@ describe('the number pad collects a PIN or a number (ISC-119)', () => {
     expect(padRefusalWords('full', PIN)).toBe('A PIN is 4 digits.');
     expect(digits('12<3', PIN).value).toBe('13');
     expect(digits('12C', PIN).value).toBe('');
-    expect(pinWords('12', 4)).toBe('2 of 4 digits');
+    expect(pinWords('12', 4)).toBe('2 de 4 dígitos');
   });
 
   test('a number drops a leading zero, never passes its most, and says the most in words', () => {
@@ -171,7 +171,7 @@ describe('the number pad, as drawn', () => {
   test('a PIN shows its dots filled and open, and the count in words; twelve keys in the mockup\'s order', () => {
     const html = pad('12', PIN);
     expect(html).toContain('<h2 class="wall-kit-pad-head">Cora, your PIN</h2>');
-    expect(html).toContain('aria-label="2 of 4 digits"');
+    expect(html).toContain('aria-label="2 de 4 dígitos"');
     expect(count(html, /<i class="is-on"><\/i>/g)).toBe(2);
     expect(count(html, /<i><\/i>/g)).toBe(2);
     expect([...html.matchAll(/data-key="([^"]*)"/g)].map((m) => m[1])).toEqual([...'123456789', 'clear', '0', 'back']);
@@ -202,16 +202,16 @@ describe('the day picker shows two weeks from this one (ISC-61, ISC-119)', () =>
     expect(page.tiles.map((tile) => tile.day)[0]).toBe('2026-11-22');
     expect(page.tiles).toHaveLength(14);
     expect(page.tiles.slice(0, 3).map((tile) => tile.shut)).toEqual(['past', 'past', 'past']);
-    expect(page.tiles[3]).toMatchObject({ day: '2026-11-25', top: 'TODAY', shut: null, words: 'Today, Wednesday 25 November' });
-    expect(page.tiles[4]).toMatchObject({ top: 'TOMORROW', words: 'Tomorrow, Thursday 26 November' });
+    expect(page.tiles[3]).toMatchObject({ day: '2026-11-25', top: 'HOY', shut: null, words: 'Hoy, Miércoles 25 de noviembre' });
+    expect(page.tiles[4]).toMatchObject({ top: 'MAÑANA', words: 'Mañana, Jueves 26 de noviembre' });
     expect(page.tiles[0]!.top).toBe('NOV');
-    expect(page.tiles[9]).toMatchObject({ day: '2026-12-01', top: 'DEC' });
-    expect(page.range).toBe('22 November to 5 December');
+    expect(page.tiles[9]).toMatchObject({ day: '2026-12-01', top: 'DIC' });
+    expect(page.range).toBe('22 nov al 5 dic');
     expect([page.earlier, page.later]).toEqual([false, true]);
   });
 
   test('Later and Earlier move by two weeks, and a page holding the chosen day opens on it', () => {
-    expect(dayPage('2026-11-25', 1).range).toBe('6 December to 19 December');
+    expect(dayPage('2026-11-25', 1).range).toBe('6 dic al 19 dic');
     expect(dayPage('2026-11-25', 1).earlier).toBe(true);
     expect(pageOf('2026-11-25', '2026-12-05')).toBe(0);
     expect(pageOf('2026-11-25', '2026-12-06')).toBe(1);
@@ -243,25 +243,25 @@ describe('the day picker, as drawn', () => {
   test('the picked day says PICKED with a tick and is pressed; no other tile is', () => {
     const html = days({ value: '2026-11-28' });
     expect(count(html, /aria-pressed="true"/g)).toBe(1);
-    expect(html).toMatch(/class="wall-kit-day is-picked" data-day="2026-11-28" aria-pressed="true" aria-label="Saturday 28 November, picked"><i class="wall-kit-picked"><svg[^>]*>.*?<\/svg>PICKED<\/i>/);
+    expect(html).toMatch(/class="wall-kit-day is-picked" data-day="2026-11-28" aria-pressed="true" aria-label="Sábado 28 de noviembre, elegido"><i class="wall-kit-picked"><svg[^>]*>.*?<\/svg>ELEGIDO<\/i>/);
   });
 
   test('a day gone by is shut and says "past"; what the holder says about a day shows on its tile', () => {
     const html = days({ about: (day) => (day === '2026-11-26' ? { words: 'Thanksgiving', foot: createElement('em', null, '52 high') } : { words: '1 thing on' }) });
-    expect(html).toMatch(/data-day="2026-11-22"[^>]*disabled=""[^>]*>.*?<span class="wall-kit-day-words">past<\/span>/);
+    expect(html).toMatch(/data-day="2026-11-22"[^>]*disabled=""[^>]*>.*?<span class="wall-kit-day-words">pasado<\/span>/);
     expect(html).toMatch(/data-day="2026-11-26"[^>]*>.*?Thanksgiving<\/span><span class="wall-kit-day-foot"><em>52 high<\/em>/);
     expect(count(html, /1 thing on/g)).toBe(10);
-    expect(html).toContain('TODAY</small>');
+    expect(html).toContain('HOY</small>');
   });
 
   test('Today is pressed while today is chosen; Earlier shows only past the first page, Later only before the last', () => {
     const today = days({ value: '2026-11-25' });
-    expect(today).toMatch(/aria-pressed="true"><span>Today<\/span>/);
-    expect(today).not.toContain('Two weeks earlier');
-    expect(today).toContain('Two weeks later');
+    expect(today).toMatch(/aria-pressed="true"><span>Hoy<\/span>/);
+    expect(today).not.toContain('Antes');
+    expect(today).toContain('Después');
     const second = days({ page: 1, last: '2026-12-10' });
-    expect(second).toContain('Two weeks earlier');
-    expect(second).not.toContain('Two weeks later');
+    expect(second).toContain('Antes');
+    expect(second).not.toContain('Después');
   });
 });
 
@@ -269,9 +269,9 @@ describe('the day picker, as drawn', () => {
 
 describe('the time picker holds a start, a length or all day (ISC-61, ISC-119)', () => {
   test('the clock face reads twelve as midnight in the morning and noon in the afternoon', () => {
-    expect(timeParts(0)).toEqual({ hour: 12, minute: 0, half: 'AM' });
-    expect(timeParts(12 * 60)).toEqual({ hour: 12, minute: 0, half: 'PM' });
-    expect(timeParts(DEFAULT_TIME.start)).toEqual({ hour: 6, minute: 30, half: 'PM' });
+    expect(timeParts(0)).toEqual({ hour: 12, minute: 0, half: 'a.m.' });
+    expect(timeParts(12 * 60)).toEqual({ hour: 12, minute: 0, half: 'p.m.' });
+    expect(timeParts(DEFAULT_TIME.start)).toEqual({ hour: 6, minute: 30, half: 'p.m.' });
     const at: WallTime = { allDay: false, start: 18 * 60 + 30, length: 60 };
     expect(withHour(at, 12).start).toBe(12 * 60 + 30);
     expect(withHalf(withHour(at, 12), 'AM').start).toBe(30);

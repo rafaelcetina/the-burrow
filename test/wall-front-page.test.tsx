@@ -345,7 +345,7 @@ describe('when it is up', () => {
     const state = initialTimersState(T0);
     expect(frontTimerHolds(timersFront(state))).toEqual({ ringing: false, ids: '' });
     expect(frontTimerHolds(timersFront({ ...state, ringing: { timers: [], startedAt: T0, stopAsked: false, stopOwed: false, heard: true, rungByPage: [] } })).ringing).toBe(true);
-    expect(frontTimerHolds({ running: [], alarm: false, missed: { name: 'Pasta timer', when: 'at 2:10 PM' } }).ringing).toBe(true);
+    expect(frontTimerHolds({ running: [], alarm: false, missed: { name: 'Pasta temporizador', when: 'at 2:10 PM' } }).ringing).toBe(true);
     expect(frontTimerHolds(timersFront({ ...state, timers: [{ id: 'a', name: 'pasta', totalSeconds: 60, endsAt: T0 + 60_000 }] })).ids).toBe('a');
   });
 
@@ -1111,17 +1111,17 @@ describe('what it says', () => {
   });
 
   test('timer shows: a running timer takes the headline\'s place with its name and time left', () => {
-    const timer: TimerFront = { id: 't1', label: 'Cookies timer', short: 'Cookies', secondsLeft: 462, clock: '7:42', totalSeconds: 720, share: 36, soon: false };
-    const words = text(draw({ timers: [timer, { ...timer, id: 't2', label: 'Pasta timer', short: 'Pasta', clock: '15:00' }] }));
+    const timer: TimerFront = { id: 't1', label: 'Cookies temporizador', short: 'Cookies', secondsLeft: 462, clock: '7:42', totalSeconds: 720, share: 36, soon: false };
+    const words = text(draw({ timers: [timer, { ...timer, id: 't2', label: 'Pasta temporizador', short: 'Pasta', clock: '15:00' }] }));
     expect(words).toContain('STOP PRESS');
-    expect(words).toContain('Cookies timer');
+    expect(words).toContain('Cookies temporizador');
     expect(words).toContain('7:42 restante');
     expect(words).toContain('+1 más');
     expect(words).not.toContain('Hace ocho años, hoy');
   });
 
   test('lost the house: the front page says so in words, holds the calendar and the weather, and never prints yesterday\'s items as today\'s', () => {
-    const lost = text(draw({ lost: 'Lost the house · last heard 2:10 PM' }));
+    const lost = text(draw({ lost: 'Sin la casa · última vez 2:10 PM' }));
     expect(lost).toContain('No se imprime');
     expect(lost).toContain('La casa no ha respondido');
     expect(lost).toContain('El calendario no ha llamado');

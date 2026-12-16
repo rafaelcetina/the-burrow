@@ -281,7 +281,7 @@ describe('ISC-29 and ISC-30 each door opens a full-stage view with one Home cont
         const homes = html.match(/<button[^>]*data-wall-home=""[^>]*>/g) ?? [];
         expect(homes).toHaveLength(1);
         expect(homes[0]).toContain('type="button"');
-        expect(html).toContain('HOME</span>');
+        expect(html).toContain('INICIO</span>');
       }
     });
   }
@@ -294,7 +294,7 @@ describe('ISC-33 THE DAY opens today\'s calendar with the Pensieve\'s photos and
     expect(html).toContain('Dad is free');
     expect(html).toContain('class="pv-panel"');
     expect(html).toContain('class="bread-panel"');
-    expect(html).toContain('Groceries · 2 needed');
+    expect(html).toContain('Súper · faltan 2');
     expect(html).toContain('An owl is winging its way to Leo');
     expect(html).toContain('The Quill');
   });
@@ -302,7 +302,7 @@ describe('ISC-33 THE DAY opens today\'s calendar with the Pensieve\'s photos and
   test('day: on the kitchen kiosk (?voice=1), which has no keyboard, the grocery list has no text box', () => {
     const html = atAddress('?voice=1', () => render('day'));
     expect(html).toContain('panel-groceries');
-    expect(html).toContain('Groceries · 2 needed');
+    expect(html).toContain('Súper · faltan 2');
     expect(html).not.toMatch(/<input|<textarea|<form/);
   });
 
@@ -395,7 +395,7 @@ describe('ISC-13 each block behind a door is on that door', () => {
 
   test('reachable: THE HOUSE with no map says so in words instead of an empty stage', () => {
     const html = render('house');
-    expect(html).toContain('The Map is not on the wall today.');
+    expect(html).toContain('El mapa no está en la pared hoy.');
   });
 });
 
@@ -507,8 +507,8 @@ describe('ISC-2 behind FAMILY: whole rows, the rest counted in words or paged', 
   });
 
   test('the words: to do and done told apart, nothing when every row shows', () => {
-    expect(moreWords(12)).toBe('+12 more to do');
-    expect(moreWords(12, 3)).toBe('+12 more to do · 3 done');
+    expect(moreWords(12)).toBe('+12 más por hacer');
+    expect(moreWords(12, 3)).toBe('+12 más por hacer · 3 done');
     expect(moreWords(0, 15)).toBe('+15 done');
     expect(moreWords(0, 0)).toBe('');
     expect(fitPageWords(0, 3)).toBe('More · page 1 of 3');

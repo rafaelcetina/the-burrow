@@ -136,4 +136,4 @@ export function padRefusalWords(refused: PadRefusal, rule: PadRule): string | nu
 }
 
 /** "2 of 4 digits": what the PIN's dots say in words. */
-export const pinWords = (value: string, length: number): string => `${value.length} of ${length} digits`;
+export const pinWords = (value: string, length: number): string => `${value.length} de ${length} dígitos`;

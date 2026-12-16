@@ -62,7 +62,7 @@ describe('another day', () => {
   } as unknown as WallPanel;
   const SUNDAY = new Date('2026-11-22T15:00:00Z'); // 9:00 AM Sunday in the house
   // Saturday's photo is November 21's "On this day": on Sunday it is not today's either.
-  const YESTERDAY = ['Soccer games', 'Feed the dogs', 'All done!', 'Acts 16', 'Who came by night?', 'has read today', '11111111-2222-3333-4444-555555555555', 'On this day, 2018', 'eight years ago'];
+  const YESTERDAY = ['Soccer games', 'Feed the dogs', '¡Todo listo!', 'Acts 16', 'Who came by night?', 'has read today', '11111111-2222-3333-4444-555555555555', 'On this day, 2018', 'eight years ago'];
   const home = (panel: WallPanel | null, now: Date) => renderToStaticMarkup(createElement(HomeBoard, {
     panel, now, lost: null,
     music: { busy: false, problem: '', onMedia: () => {} },
@@ -96,7 +96,7 @@ describe('another day', () => {
     expect(day).not.toContain('No photos');
     expect(day).not.toContain('<img');
     expect(day).not.toContain('data-photo-open');
-    expect(day).toContain('Groceries · 2 needed');
+    expect(day).toContain('Súper · faltan 2');
     const family = renderToStaticMarkup(createElement(WallViewHost, { view: 'family', panel: shown, reload: async () => {}, onHome: () => {}, focusPerson: null }));
     expect(family).toContain('No task lists are on the wall today.');
   });
@@ -159,7 +159,7 @@ describe('the house list', () => {
   test('the house list: before the first panel, the grocery read\'s milk and eggs show, with the add box off the kiosk', () => {
     for (const kiosk of [false, true]) {
       const html = pane(NOT_YET, read(MILK_AND_EGGS), kiosk);
-      expect(html, `kiosk ${kiosk}`).toContain('Groceries · 2 needed');
+      expect(html, `kiosk ${kiosk}`).toContain('Súper · faltan 2');
       expect(html, `kiosk ${kiosk}`).toContain('Milk');
       expect(html, `kiosk ${kiosk}`).toContain('1 dozen');
       expect(html, `kiosk ${kiosk}`).not.toContain('Nothing on the house list');
@@ -180,8 +180,8 @@ describe('the house list', () => {
   test('the house list: an empty post and no copywork with a failed grocery read show the failure, not a blank pane', () => {
     const quiet = { today: '', blocks: { owlery: { flights: [], broadcasts: [] }, copywork: { assignments: [] } } } as unknown as WallPanel;
     for (const kiosk of [false, true]) {
-      const html = pane(quiet, read(null, 'The grocery list lost the house.'), kiosk);
-      expect(html, `kiosk ${kiosk}`).toContain('The grocery list lost the house.');
+      const html = pane(quiet, read(null, 'La lista de súper perdió la casa.'), kiosk);
+      expect(html, `kiosk ${kiosk}`).toContain('La lista de súper perdió la casa.');
       expect(html, `kiosk ${kiosk}`).not.toContain('needed');
       expect(html, `kiosk ${kiosk}`).not.toContain('The post');
       expect(html, `kiosk ${kiosk}`).not.toContain('The Quill');
@@ -204,7 +204,7 @@ describe('a voice letter to everyone', () => {
 
   test('a voice letter to everyone: the wall says it is a voice letter to hear in the Owlery, and plays nothing', () => {
     const html = post(null);
-    expect(html).toContain('from Nora');
+    expect(html).toContain('de Nora');
     expect(html).toContain('A voice letter: listen to it in the Owlery.');
     expect(html).not.toContain('<audio');
     expect(html).not.toContain('/api/media/');
@@ -228,7 +228,7 @@ describe('paused', () => {
       ],
     };
     const html = renderToStaticMarkup(createElement(VerseCard, { verse: { reference: 'John 3:16', text: 'For God so loved the world.' }, bread }));
-    expect(html).toContain('Paused');
+    expect(html).toContain('Pausado');
     expect(html).not.toContain('has not read yet');
     expect(html).not.toContain('data-read="false"');
   });
@@ -243,7 +243,7 @@ describe('never heard', () => {
     expect(reader.heardAt()).toBeNull();
     const line = houseLostLine(reader.heardAt(), opened, clock);
     expect(line).not.toMatch(/\d:\d\d/);
-    expect(line).toBe('Never heard from the house');
+    expect(line).toBe('Nunca hubo respuesta de la casa');
     const html = renderToStaticMarkup(createElement(WallHeader, { now: new Date(clock), lost: line }));
     expect(html).toContain('role="alert"');
     expect(html).not.toContain('last heard');

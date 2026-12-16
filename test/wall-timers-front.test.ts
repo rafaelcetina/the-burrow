@@ -61,7 +61,7 @@ describe('front view', () => {
     expect(view.running.map((t) => t.id)).toEqual(['pasta', 'plain', 'roast']);
     expect(view.running.map((t) => t.clock)).toEqual(['0:45', '10:00', '1:05:59']);
     expect(view.running.map((t) => t.short)).toEqual(['Pasta', '10 min', 'Roast']);
-    expect(view.running.map((t) => t.label)).toEqual(['Pasta timer', '10 minute timer', 'Roast timer']);
+    expect(view.running.map((t) => t.label)).toEqual(['Pasta temporizador', '10 minute timer', 'Roast timer']);
     expect(view.running.map((t) => t.soon)).toEqual([true, false, false]);
 
     // The pills draw the same label, short name and clock for the same state (aria-label, name span, time span).
@@ -126,7 +126,7 @@ describe('front view', () => {
     expect(st.missed).not.toBeNull();
     const view = timersFront(st);
     expect(view.missed).toEqual(missedWords(st.missed!));
-    expect(view.missed!.name).toBe('Pasta timer');
+    expect(view.missed!.name).toBe('Pasta temporizador');
     expect(view.alarm).toBe(false);
 
     const tag = renderToStaticMarkup(missedButton(st.missed!, () => {}) as never);

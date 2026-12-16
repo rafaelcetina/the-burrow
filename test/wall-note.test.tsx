@@ -142,8 +142,8 @@ describe('the note small on the home board (ISC-52, ISC-56)', () => {
   test('with no note it says so in words and invites one; it is never an empty box', () => {
     for (const raw of [null, note([], 3)]) {
       const page = slip(raw);
-      expect(page).toContain('<b>No note yet</b>');
-      expect(page).toContain('Leave a note');
+      expect(page).toContain('<b>Aún no hay nota</b>');
+      expect(page).toContain('Deja una nota');
       expect(page).toContain('data-note="none"');
       expect(page).not.toContain('<canvas');
     }
@@ -153,7 +153,7 @@ describe('the note small on the home board (ISC-52, ISC-56)', () => {
     const page = slip(note([line('lineAAAA1')], 3));
     expect(page).toMatch(/^<button type="button" class="wall-note-slip" data-note-open="" data-note="written"/);
     expect(page).toContain('<canvas class="wall-note-slip-ink" aria-hidden="true">');
-    expect(page).toContain('Tap to read');
+    expect(page).toContain('Toca para leer');
     expect(page).not.toContain('<img');
     expect(page.match(/<button/g)).toHaveLength(1);
     expect(WALL_PLACES.note.width).toBeGreaterThanOrEqual(64);
