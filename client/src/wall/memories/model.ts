@@ -264,8 +264,8 @@ export function whoWords(people: readonly string[], lines: 2 | 3 | 4 = 2): strin
   const names = [...new Set(people.map((name) => name.trim()).filter(Boolean))];
   const room = lines * 2;
   if (names.length <= 1) return names[0] ?? '';
-  if (names.length <= room) return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
-  return `${names.slice(0, room - 1).join(', ')} and ${names.length - (room - 1)} more`;
+  if (names.length <= room) return `${names.slice(0, -1).join(', ')} y ${names.at(-1)}`;
+  return `${names.slice(0, room - 1).join(', ')} y ${names.length - (room - 1)} más`;
 }
 
 /** "3 photos", "1 photo". */
