@@ -62,7 +62,7 @@ import { houseDay } from '../client/src/wall/home/header.ts';
 import type { WallPanel } from '../client/src/wall/contract.ts';
 
 const ROOT = join(import.meta.dir, '..');
-/** Saturday 21 November 2026, 2:34 PM in the house's zone (CST, UTC-6). */
+/** Sábado 21 de noviembre 2026, 2:34 PM in the house's zone (CST, UTC-6). */
 const NOW = Date.parse('2026-11-21T20:34:00Z');
 
 const ENV = [
@@ -88,7 +88,7 @@ function freshApp(): App {
   return app;
 }
 
-/** A timed event at a house-local clock time (CST, UTC-6, all November). */
+/** A timed event at a house-local clock time (CST, UTC-6, all noviembre). */
 function timed(app: App, id: string, feed: 'family' | 'work', title: string, day: string, hour: number, minutes = 0, location: string | null = null) {
   const start = Date.parse(`${day}T${String(hour + 6).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:00Z`);
   app.db.query(
@@ -155,13 +155,13 @@ describe('route: the wall reads a month, on the LAN only (ISC-107)', () => {
     const app = freshApp();
     expect(((await (await month(app)).json()) as ServerMonth).month).toBe('2026-11');
     expect((await month(app, '?month=2026-13')).status).toBe(400);
-    expect((await month(app, '?month=November')).status).toBe(400);
+    expect((await month(app, '?month=noviembre')).status).toBe(400);
     // Date.UTC reads the years 0 to 99 as 1900 to 1999, so such a month's grid would be another year's.
     expect((await month(app, '?month=0000-02')).status).toBe(400);
     expect((await month(app, '?month=0099-12')).status).toBe(400);
     expect((await month(app, '?month=0100-01')).status).toBe(200);
     // The last month accepted is the last whose grid ends inside year 9999: December 9999's last
-    // Saturday is 1 January 10000, which no YYYY-MM-DD day key can carry.
+    // Saturday is 1 enero 10000, which no YYYY-MM-DD day key can carry.
     expect((await month(app, '?month=9999-12')).status).toBe(400);
     const last = (await (await month(app, '?month=9999-11')).json()) as ServerMonth;
     expect(last.grid).toEqual({ from: '9999-10-31', to: '9999-12-04' });
@@ -227,7 +227,7 @@ describe('route: the wall reads a month, on the LAN only (ISC-107)', () => {
   });
 
   test('route: a month wholly outside the mirror returns no event, its grid\'s leading and trailing days included', async () => {
-    // 1 December 2025: the mirror starts 1 November, the last day of October's grid.
+    // 1 December 2025: the mirror starts 1 noviembre, the last day of octubre's grid.
     setSystemTime(new Date('2025-12-01T18:00:00Z'));
     const before = freshApp();
     timed(before, 'first', 'family', 'First kept day', '2025-11-01', 9);
@@ -236,7 +236,7 @@ describe('route: the wall reads a month, on the LAN only (ISC-107)', () => {
     expect(october.kept.from).toBe('2025-11-01');
     expect(october.events.map((e) => e.title)).toEqual([]);
     expect(((await (await month(before, '?month=2025-11')).json()) as ServerMonth).events.map((e) => e.title)).toEqual(['First kept day']);
-    // 2 December 2026: the mirror ends 31 January, the first day of February's grid.
+    // 2 December 2026: the mirror ends 31 enero, the first day of February's grid.
     setSystemTime(new Date('2026-12-02T18:00:00Z'));
     const after = freshApp();
     timed(after, 'last', 'family', 'Last kept day', '2027-01-31', 9);
@@ -275,14 +275,14 @@ const feeds = (state: CalendarFeed['state'] = 'connected', stale = false): Calen
   { id: 'work', label: 'Dad · work', person: { id: '', name: 'Dad' }, state, account_email: null, last_synced_at: stale ? '2026-11-21T14:40:00.000Z' : FRESH, last_error: null, stale },
 ];
 
-/** A house clock time (CST, UTC-6 all November) as the server labels it. */
+/** A house clock time (CST, UTC-6 all noviembre) as the server labels it. */
 function clockOf(at: number): string {
   const hours = new Date(at).getUTCHours() - 6;
   const h = ((hours % 24) + 24) % 24;
   return `${((h + 11) % 12) + 1}:${String(new Date(at).getUTCMinutes()).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
 }
 
-/** A made-up timed event at a house clock time on a November day. */
+/** A made-up timed event at a house clock time on a noviembre day. */
 function ev(id: string, day: string, clock: string, title: string, feed: 'family' | 'work' = 'family', hours = 1): WallMonthEvent {
   const [h, m] = clock.split(':').map(Number) as [number, number];
   const start = Date.parse(`${day}T00:00:00Z`) + (h + 6) * 3_600_000 + m * 60_000;
@@ -377,9 +377,9 @@ const PANEL_FOR_DAY = {
 const dayDoor = () => renderToStaticMarkup(createElement(WallViewHost, { view: 'day', panel: PANEL_FOR_DAY, reload: async () => {}, onHome: () => {}, focusPerson: null }));
 
 describe('grid: a month of events in a Sunday-to-Saturday grid (ISC-102)', () => {
-  test('grid: November 2026 is five whole weeks from Sun 1 Nov to Sat 5 Dec, every day of the month once', () => {
+  test('grid: Noviembre 2026 is five whole weeks from Sun 1 Nov to Sat 5 Dec, every day of the month once', () => {
     const m = model(answer('2026-11', NOVEMBER));
-    expect(m.title).toBe('November 2026');
+    expect(m.title).toBe('Noviembre 2026');
     expect(m.weeks).toHaveLength(5);
     const days = cells(m);
     expect(days).toHaveLength(35);
@@ -407,7 +407,7 @@ describe('grid: a month of events in a Sunday-to-Saturday grid (ISC-102)', () =>
     const january = model(null, { year: 2027, month: 0 });
     expect(january.weeks).toHaveLength(6);
     expect(cells(january).filter((c) => c.inMonth)).toHaveLength(31);
-    expect(january.status).toEqual({ warn: false, text: 'Reading January…' });
+    expect(january.status).toEqual({ warn: false, text: 'Leyendo Enero…' });
   });
 
   test('grid: the page\'s own day helpers give the phone calendar\'s weeks for every month of four years', () => {
@@ -432,19 +432,19 @@ describe('move: the month before and after, and months outside the mirror (ISC-1
     expect(moveMonth({ year: 2026, month: 11 }, 1)).toEqual({ year: 2027, month: 0 });
     expect(moveMonth(NOV, -1)).toEqual({ year: 2026, month: 9 });
     const m = model(answer('2026-11', NOVEMBER));
-    expect([m.prev, m.title, m.sub, m.next]).toEqual(['Oct', 'November 2026', 'this month', 'Dec']);
-    expect(model(null, { year: 2026, month: 11 }).sub).toBe('tap for November');
+    expect([m.prev, m.title, m.sub, m.next]).toEqual(['oct', 'Noviembre 2026', 'este mes', 'dic']);
+    expect(model(null, { year: 2026, month: 11 }).sub).toBe('toca para Noviembre');
     expect(thisMonthCursor(NOW)).toEqual(NOV);
   });
 
   test('move: a month wholly outside the mirror says so in words and lists nothing', () => {
     const september = model(answer('2026-09', []), { year: 2026, month: 8 });
     expect(september.gone).toEqual({
-      title: 'September is further back than the wall keeps',
-      body: 'The wall holds the calendar from 22 October to 20 January. Tap the month\'s name to come back to November.',
+      title: 'Septiembre está más atrás de lo que la pared guarda',
+      body: 'La pared guarda el calendario del 22 octubre al 20 enero. Toca el nombre del mes para volver a Noviembre.',
     });
     expect(cells(september).every((c) => c.chips.length === 0)).toBe(true);
-    expect(model(null, { year: 2027, month: 1 }).gone?.title).toBe('February is further ahead than the wall keeps');
+    expect(model(null, { year: 2027, month: 1 }).gone?.title).toBe('Febrero está más adelante de lo que la pared guarda');
   });
 
   test('move: a month half outside the mirror marks the days it does not keep, and says where the cut is', () => {
@@ -452,9 +452,9 @@ describe('move: the month before and after, and months outside the mirror (ISC-1
     expect(cells(october).find((c) => c.day === '2026-10-21')!.kept).toBe('before');
     expect(cells(october).find((c) => c.day === '2026-10-22')!.kept).toBe('kept');
     expect(october.gone).toBeNull();
-    expect(october.status).toEqual({ warn: true, text: 'Before 22 October is not kept on the wall' });
+    expect(october.status).toEqual({ warn: true, text: 'Antes del 22 octubre no se guarda en la pared' });
     const january = model(answer('2027-01', [], { grid: { from: '2026-12-27', to: '2027-02-06' } }), { year: 2027, month: 0 });
-    expect(january.status).toEqual({ warn: true, text: 'After 20 January is not on the wall yet' });
+    expect(january.status).toEqual({ warn: true, text: 'Después del 20 enero aún no está en la pared' });
     expect(cells(january).find((c) => c.day === '2027-01-21')!.kept).toBe('after');
   });
 
@@ -470,24 +470,24 @@ describe('move: the month before and after, and months outside the mirror (ISC-1
 describe('day: a tap opens the day large and one tap closes it (ISC-105)', () => {
   test('day: the card lists every event of the day in order, marks Dad\'s work, the next one and what is over', () => {
     const card = dayCard('2026-11-21', answer('2026-11', [...NOVEMBER, ev('k', '2026-11-21', '10:00', 'Edit review', 'work')]), null, NOW, false);
-    expect(card.title).toBe('Saturday 21 November');
+    expect(card.title).toBe('Sábado 21 de noviembre');
     expect(card.today).toBe(true);
-    expect(card.sub).toBe('4 things · 1 on Dad\'s work calendar');
+    expect(card.sub).toBe('4 cosas · 1 en calendario de trabajo de Dad');
     expect(card.rows.map((row) => [row.time, row.title, row.work, row.done, row.next])).toEqual([
       ['8:30 AM', 'Pancake breakfast', false, true, false],
       ['10 AM', 'Edit review', true, true, false],
       ['11 AM', 'Soccer games', false, true, false],
       ['4 PM', 'Gingerbread houses', false, false, true],
     ]);
-    expect(dayCard('2026-11-28', answer('2026-11', NOVEMBER), null, NOW, false).rows.map((row) => [row.time, row.nth])).toEqual([['Fri–Sun', 'Day 2 of 3']]);
-    expect(dayCard('2026-11-04', answer('2026-11', NOVEMBER), null, NOW, false).sub).toBe('2 things · 1 on Dad\'s work calendar · already past');
+    expect(dayCard('2026-11-28', answer('2026-11', NOVEMBER), null, NOW, false).rows.map((row) => [row.time, row.nth])).toEqual([['vie–dom', 'Día 2 de 3']]);
+    expect(dayCard('2026-11-04', answer('2026-11', NOVEMBER), null, NOW, false).sub).toBe('2 cosas · 1 en calendario de trabajo de Dad · ya pasó');
   });
 
   test('day: an empty day, a day outside the mirror and a day under a stale calendar say which they are', () => {
-    expect(dayCard('2026-11-12', answer('2026-11', NOVEMBER), null, NOW, false).none).toBe('Nothing on the calendar this day.');
-    expect(dayCard('2026-09-12', answer('2026-11', NOVEMBER), null, NOW, false).none).toBe('The wall keeps the calendar from 22 October to 20 January. This day is outside it.');
+    expect(dayCard('2026-11-12', answer('2026-11', NOVEMBER), null, NOW, false).none).toBe('Nada en el calendario este día.');
+    expect(dayCard('2026-09-12', answer('2026-11', NOVEMBER), null, NOW, false).none).toBe('La pared guarda el calendario del 22 octubre al 20 enero. Este día queda fuera.');
     expect(dayCard('2026-11-12', answer('2026-11', NOVEMBER, { feeds: feeds('connected', true), stale: true }), null, NOW, false).none)
-      .toBe('Not sure what is on: family calendar last checked 8:40 AM · Dad · work calendar last checked 8:40 AM.');
+      .toBe('No estoy seguro de qué hay: El calendario Family se revisó por última vez 8:40 a.m. · El calendario Dad · work se revisó por última vez 8:40 a.m..');
   });
 
   test('day: the card is a dialog with one CLOSE button and a scrim, each closing it in one tap', () => {
@@ -496,7 +496,7 @@ describe('day: a tap opens the day large and one tap closes it (ISC-105)', () =>
     const card = dayCard('2026-11-25', answer('2026-11', NOVEMBER), null, NOW, false);
     const html = renderToStaticMarkup(createElement(WallDaySheet, { card, mark: 'DAD', onClose }));
     expect(html).toContain('role="dialog"');
-    expect(html).toContain('Wednesday 25 November');
+    expect(html).toContain('Miércoles 25 de noviembre');
     expect(html.match(/<button[^>]*data-month-close=""/g) ?? []).toHaveLength(1);
     expect(html.match(/<button[^>]*data-month-scrim=""/g) ?? []).toHaveLength(1);
     expect(html).toContain('<span class="wall-month-tag">DAD</span>Team standup');
@@ -560,7 +560,7 @@ describe('day: a tap opens the day large and one tap closes it (ISC-105)', () =>
     expect((html.match(/data-month-row=""/g) ?? []).length).toBe(27);
     expect(html).toContain('>Thing 27</b>');
     expect(html).not.toContain('>Thing 28</b>');
-    expect(html).toMatch(/<button type="button" class="wall-pane-more" data-month-page="">More · page 1 of 2<\/button>/);
+    expect(html).toMatch(/<button type="button" class="wall-pane-more" data-month-page="">Más · página 1 de 2<\/button>/);
     expect(html).not.toContain('too many');
 
     const { planSheet, sheetPage } = await import('../client/src/wall/views/day-sheet.ts');
@@ -731,15 +731,15 @@ describe('marks: today, the past, several days and the two calendars, never by c
   test('marks: today carries the word TODAY and a filled circle, its weekday is underlined, and its label says today', () => {
     expect(cells(m).find((c) => c.today)!.day).toBe('2026-11-21');
     expect(m.todayColumn).toBe(6);
-    expect(html).toContain('<i class="wall-month-today-word">TODAY</i>');
-    expect(html).toContain('aria-label="Saturday 21 November, today: 3 things"');
-    expect(html).toContain('<span class="is-now">SAT</span>');
+    expect(html).toContain('<i class="wall-month-today-word">HOY</i>');
+    expect(html).toContain('aria-label="Sábado 21 de noviembre, hoy: 3 cosas"');
+    expect(html).toContain('<span class="is-now">SÁB</span>');
     expect(CSS()).toMatch(/\.wall-month-num\.is-today > b \{[^}]*border-radius: 50%/);
     expect(CSS()).toMatch(/\.wall-month-dow span\.is-now \{[^}]*text-decoration: underline/);
   });
 
   test('marks: today is the house day the wall\'s header names, whatever zone the read reports', () => {
-    // 9 PM on Saturday 21 November in the house is already Sunday 22 in UTC.
+    // 9 PM on Sábado 21 de noviembre in the house is already Sunday 22 in UTC.
     const late = Date.parse('2026-11-22T03:00:00Z');
     expect(houseDay(new Date(late))).toBe('2026-11-21');
     for (const zone of [ZONE, 'UTC', 'Asia/Tokyo']) {
@@ -747,7 +747,7 @@ describe('marks: today, the past, several days and the two calendars, never by c
       expect(cells(m2).filter((c) => c.today).map((c) => c.day), zone).toEqual(['2026-11-21']);
       expect(dayCard('2026-11-21', answer('2026-11', NOVEMBER, { tz: zone }), null, late, false).today, zone).toBe(true);
     }
-    // 9 PM on 30 November in the house is 1 December in UTC: the month is still November.
+    // 9 PM on 30 noviembre in the house is 1 December in UTC: the month is still noviembre.
     expect(thisMonthCursor(Date.parse('2026-12-01T03:00:00Z'))).toEqual(NOV);
   });
 
@@ -758,7 +758,7 @@ describe('marks: today, the past, several days and the two calendars, never by c
     expect(msToHouseDayTurn(Date.parse('2026-11-22T05:50:00Z'))).toBe(10 * 60_000);
     expect(msToHouseDayTurn(turn - 1)).toBe(1);
     expect(msToHouseDayTurn(turn)).toBe(24 * 3_600_000);
-    // Spring forward (14 March 2027) and fall back (7 November 2027) are 23- and 25-hour house days.
+    // Spring forward (14 March 2027) and fall back (7 noviembre 2027) are 23- and 25-hour house days.
     expect(msToHouseDayTurn(Date.parse('2027-03-14T06:00:00Z'))).toBe(23 * 3_600_000);
     expect(msToHouseDayTurn(Date.parse('2027-11-07T05:00:00Z'))).toBe(25 * 3_600_000);
     // The page's clock ticks at the turn itself, not up to a tick later.
@@ -794,54 +794,54 @@ describe('marks: today, the past, several days and the two calendars, never by c
     const december = model(answer('2026-12', [span('x', ['2026-12-04', '2026-12-05', '2026-12-06', '2026-12-07'], 'Cousins visit')],
       { grid: { from: '2026-11-29', to: '2027-01-02' } }), { year: 2026, month: 11 });
     expect(december.weeks.flatMap((w) => w.bars).map((b) => [b.from, b.to, b.startsHere, b.endsHere, b.range]))
-      .toEqual([[5, 6, true, false, 'Fri–Mon'], [0, 1, false, true, null]]);
+      .toEqual([[5, 6, true, false, 'vie–lun'], [0, 1, false, true, null]]);
     const markup = renderToStaticMarkup(createElement(WallMonth, { model: december, data: null, kept: null, failed: false, now: NOW, visible: false }));
     expect(markup).toContain('wall-month-bar is-family runs-on');
     expect(markup).toContain('wall-month-bar is-family runs-in');
   });
 
   test('marks: an event a week or longer names both dates on its bar and in the day\'s list, never two weekdays (ISC-199)', () => {
-    // Monday 2 November to Wednesday 11 November: ten days, so 'Mon–Wed' would read as one working week.
+    // Monday 2 noviembre to Wednesday 11 noviembre: ten days, so 'Mon–Wed' would read as one working week.
     const days = Array.from({ length: 10 }, (_, i) => addDays('2026-11-02', i));
     const data = answer('2026-11', [span('trip', days, 'Grandma trip')]);
     const bars = model(data).weeks.flatMap((w) => w.bars);
-    expect(bars.map((bar) => [bar.startsHere, bar.range])).toEqual([[true, '2–11 Nov'], [false, '2–11 Nov']]);
+    expect(bars.map((bar) => [bar.startsHere, bar.range])).toEqual([[true, '2–11 nov'], [false, '2–11 nov']]);
     // When a 7+ day event overflows MONTH_BAR_LANES or is reduced by capLanes, its chip still carries its date range.
     const crowded = model(answer('2026-11', [
       span('a1', ['2026-11-01', '2026-11-02', '2026-11-03'], 'First'),
       span('a2', ['2026-11-01', '2026-11-02'], 'Second'),
       span('trip', days, 'Grandma trip'),
     ]));
-    expect(crowded.weeks[0]!.days[1]!.chips.find((c) => c.title === 'Grandma trip')).toMatchObject({ time: 'All day', dates: '2–11 Nov' });
+    expect(crowded.weeks[0]!.days[1]!.chips.find((c) => c.title === 'Grandma trip')).toMatchObject({ time: 'Todo el día', dates: '2–11 nov' });
     const singleLong = model(answer('2026-11', [span('trip', days, 'Grandma trip')]));
     const capped = capLanes(singleLong.weeks[1]!, 0);
-    expect(capped.days[0]!.chips.find((c) => c.title === 'Grandma trip')).toMatchObject({ time: 'All day', dates: '2–11 Nov' });
+    expect(capped.days[0]!.chips.find((c) => c.title === 'Grandma trip')).toMatchObject({ time: 'Todo el día', dates: '2–11 nov' });
     // In the day's list the dates sit on the line above the title, with the day's place in the event; the time column says All day.
-    expect(dayCard('2026-11-06', data, null, NOW, false).rows.map((row) => [row.time, row.nth, row.span])).toEqual([['All day', 'Day 5 of 10', '2–11 Nov']]);
+    expect(dayCard('2026-11-06', data, null, NOW, false).rows.map((row) => [row.time, row.nth, row.span])).toEqual([['Todo el día', 'Día 5 de 10', '2–11 nov']]);
     const sheet = renderToStaticMarkup(createElement(WallDaySheet, { card: dayCard('2026-11-06', data, null, NOW, false), mark: 'DAD', onClose: () => undefined }));
-    expect(sheet).toContain('<small>Day 5 of 10 · 2–11 Nov</small>');
+    expect(sheet).toContain('<small>Día 5 de 10 · 2–11 nov</small>');
     // Across a month's end the month comes with each date; Monday to Monday is eight days, not 'Mon–Mon'.
     const over = Array.from({ length: 8 }, (_, i) => addDays('2026-11-30', i));
     const crossing = answer('2026-11', [span('c', over, 'Cabin')]);
-    expect(dayCard('2026-12-02', crossing, null, NOW, false).rows.map((row) => row.span)).toEqual(['30 Nov–7 Dec']);
+    expect(dayCard('2026-12-02', crossing, null, NOW, false).rows.map((row) => row.span)).toEqual(['30 nov–7 dic']);
   });
 
   test('marks: a timed event over several days reads its start on the first day, all day between, and its end on the last', () => {
-    // Monday 23 November at 6 PM until Wednesday 25 November at 9 AM.
+    // Monday 23 noviembre at 6 PM until Miércoles 25 de noviembre at 9 AM.
     const retreat = { ...ev('r', '2026-11-23', '18:00', 'Retreat', 'family', 39), days: ['2026-11-23', '2026-11-24', '2026-11-25'] };
     expect(retreat.end_label).toBe('9:00 AM');
     const data = answer('2026-11', [retreat]);
     const chip = (day: string) => cells(model(data)).find((c) => c.day === day)!.chips.map((c) => c.time);
     const row = (day: string) => dayCard(day, data, null, NOW, false).rows.map((r) => r.time);
-    expect([chip('2026-11-23'), chip('2026-11-24'), chip('2026-11-25')]).toEqual([['6 PM'], ['All day'], ['till 9 AM']]);
-    expect([row('2026-11-23'), row('2026-11-24'), row('2026-11-25')]).toEqual([['6 PM'], ['All day'], ['till 9 AM']]);
+    expect([chip('2026-11-23'), chip('2026-11-24'), chip('2026-11-25')]).toEqual([['6 PM'], ['Todo el día'], ['hasta 9 AM']]);
+    expect([row('2026-11-23'), row('2026-11-24'), row('2026-11-25')]).toEqual([['6 PM'], ['Todo el día'], ['hasta 9 AM']]);
   });
 
   test('marks: Dad\'s work carries a briefcase on its lines, the DAD mark on its bars, and the key says so in words', () => {
-    expect(html).toMatch(/<div class="wall-month-chip is-work" data-month-chip=""><span><time>1 PM<\/time><svg class="wall-month-case"[^>]*role="img"[^>]*aria-label="Dad&#x27;s work"/);
-    expect(html).toContain('Dad’s work</span>');
-    expect(html).toContain('>Family</span>');
-    expect(html).toContain('All day, or several days');
+    expect(html).toMatch(/<div class="wall-month-chip is-work" data-month-chip=""><span><time>1 PM<\/time><svg class="wall-month-case"[^>]*role="img"[^>]*aria-label="trabajo de Dad"/);
+    expect(html).toContain('trabajo de Dad</span>');
+    expect(html).toContain('>Familia</span>');
+    expect(html).toContain('Todo el día, o varios días');
     const bars = model(answer('2026-11', [span('w', ['2026-11-23', '2026-11-24'], 'Studio closed', 'work')]));
     expect(renderToStaticMarkup(createElement(WallMonth, { model: bars, data: null, kept: null, failed: false, now: NOW, visible: false })))
       .toContain('<b class="wall-month-tag">DAD</b>');
@@ -854,7 +854,7 @@ describe('marks: today, the past, several days and the two calendars, never by c
     const week = busy.weeks[3]!;
     expect(week.lanes).toBe(2);
     expect(week.bars.map((b) => b.title)).toEqual(['One', 'Two']);
-    expect(week.days[2]!.chips.map((c) => [c.time, c.title])).toEqual([['All day', 'Three']]);
+    expect(week.days[2]!.chips.map((c) => [c.time, c.title])).toEqual([['Todo el día', 'Three']]);
   });
 });
 
@@ -867,10 +867,10 @@ describe('fit: what a tile lists is measured, then "+N more" (ISC-103)', () => {
   });
 
   test('fit: the more line counts what is folded, and says when only today\'s finished ones are folded', () => {
-    expect(moreWords(6, 2, false)).toBe('+4 more');
-    expect(moreWords(3, 1, true)).toBe('+2 done earlier');
-    expect(moreWords(2, 0, false)).toBe('2 things');
-    expect(moreWords(1, 0, false)).toBe('1 thing');
+    expect(moreWords(6, 2, false)).toBe('+4 más');
+    expect(moreWords(3, 1, true)).toBe('+2 ya pasaron');
+    expect(moreWords(2, 0, false)).toBe('2 cosas');
+    expect(moreWords(1, 0, false)).toBe('1 cosa');
     expect(moreWords(3, 3, false)).toBe('');
   });
 
@@ -928,12 +928,12 @@ describe('fit: what a tile lists is measured, then "+N more" (ISC-103)', () => {
     const drawnOrCounted = (w: typeof week) => {
       for (const c of w.days) expect(w.bars.filter((b) => b.from <= c.column && b.to >= c.column).length + c.chips.length, c.day).toBe(c.count);
     };
-    // One lane: the bar in the second lane is an "All day" line at the head of each day it covered, and those days list under one bar.
+    // One lane: the bar in the second lane is an "Todo el día" line at the head of each day it covered, and those days list under one bar.
     const one = capLanes(week, 1);
     expect(one.lanes).toBe(1);
     expect(one.bars.map((b) => [b.title, b.lane])).toEqual([[`${long} again`, 0]]);
     const day = (w: typeof week, d: string) => w.days.find((c) => c.day === d)!;
-    expect(day(one, '2027-01-14').chips.map((c) => [c.time, c.title, c.work])).toEqual([['All day', long, false], ['5 PM', 'Piano lessons', false]]);
+    expect(day(one, '2027-01-14').chips.map((c) => [c.time, c.title, c.work])).toEqual([['Todo el día', long, false], ['5 PM', 'Piano lessons', false]]);
     expect(day(one, '2027-01-14').listRow).toBe(1);
     expect(day(one, '2027-01-13').chips).toEqual([]);
     drawnOrCounted(one);
@@ -941,7 +941,7 @@ describe('fit: what a tile lists is measured, then "+N more" (ISC-103)', () => {
     const none = capLanes(week, 0);
     expect(none.bars).toEqual([]);
     expect(none.days.map((c) => c.listRow)).toEqual([0, 0, 0, 0, 0, 0, 0]);
-    expect(day(none, '2027-01-13').chips.map((c) => [c.time, c.title, c.work])).toEqual([['All day', `${long} again`, true]]);
+    expect(day(none, '2027-01-13').chips.map((c) => [c.time, c.title, c.work])).toEqual([['Todo el día', `${long} again`, true]]);
     drawnOrCounted(none);
     // A week already within the cap is drawn as built.
     expect(capLanes(week, 2)).toBe(week);
@@ -954,71 +954,71 @@ describe('fit: what a tile lists is measured, then "+N more" (ISC-103)', () => {
 describe('state: a calendar the wall cannot vouch for says so, never an empty month (ISC-90 on this page)', () => {
   test('state: not connected covers the grid in words; stale and fresh say so in the key', () => {
     const blind = model(answer('2026-11', [], { feeds: feeds('not_connected'), synced_at: null, stale: true }));
-    expect(blind.blind?.title).toBe('The calendar is not connected yet');
-    expect(blind.status).toEqual({ warn: true, text: 'The calendar is not connected yet' });
-    expect(blind.quietWords).not.toContain('nothing on the calendar');
+    expect(blind.blind?.title).toBe('El calendario aún no está conectado');
+    expect(blind.status).toEqual({ warn: true, text: 'El calendario aún no está conectado' });
+    expect(blind.quietWords).not.toContain('nada the calendar');
     const blindHtml = renderToStaticMarkup(createElement(WallMonth, { model: blind, data: null, kept: null, failed: false, now: NOW, visible: false }));
-    expect(blindHtml).toContain('<b>The calendar is not connected yet</b>');
+    expect(blindHtml).toContain('<b>El calendario aún no está conectado</b>');
     expect(blindHtml).not.toContain('wall-month-quiet');
     const stale = model(answer('2026-11', NOVEMBER, { feeds: feeds('connected', true), stale: true }));
-    expect(stale.status).toEqual({ warn: true, text: 'Family calendar last checked 8:40 AM · Dad · work calendar last checked 8:40 AM' });
+    expect(stale.status).toEqual({ warn: true, text: 'El calendario Family se revisó por última vez 8:40 a.m. · El calendario Dad · work se revisó por última vez 8:40 a.m.' });
     expect(stale.blind).toBeNull();
     const fresh = model(answer('2026-11', NOVEMBER));
-    expect(fresh.status).toEqual({ warn: false, text: 'Both calendars up to date · 2:31 PM' });
+    expect(fresh.status).toEqual({ warn: false, text: 'Ambos calendarios al día · 2:31 p.m.' });
     expect(fresh.weeks[1]!.quiet).toBe(true);
-    expect(fresh.quietWords).toBe('A quiet week: nothing on the calendar');
-    expect(calendarHealth(feeds('disconnected'), ZONE).notices).toEqual(['Family calendar is not connected', 'Dad · work calendar is not connected']);
+    expect(fresh.quietWords).toBe('Semana tranquila: nada en el calendario');
+    expect(calendarHealth(feeds('disconnected'), ZONE).notices).toEqual(['El calendario Family no está conectado', 'El calendario Dad · work no está conectado']);
   });
 
   test('state: an empty week or day under a failed read or a disconnected feed says the wall cannot tell, never that nothing is on', () => {
     // A fresh month with an empty week, then the next read fails: the week and its day still hold the last answer.
     const fresh = answer('2026-11', NOVEMBER);
     const lost = model(fresh, NOV, true);
-    expect(lost.status.text).toStartWith('Lost the house');
+    expect(lost.status.text).toStartWith('Sin la casa');
     expect(lost.weeks[1]!.quiet).toBe(true);
-    expect(lost.quietWords).toBe('Not sure about this week: the wall cannot tell what is on');
+    expect(lost.quietWords).toBe('No estoy seguro de esta semana: la pared no puede decir qué hay');
     const lostDay = dayCard('2026-11-12', fresh, null, NOW, true);
-    expect([lostDay.sub, lostDay.none]).toEqual(['Not sure what is on · already past', 'Not sure what is on: the wall lost the house.']);
+    expect([lostDay.sub, lostDay.none]).toEqual(['No estoy seguro de qué hay · ya pasó', 'No estoy seguro de qué hay: la pared perdió la casa.']);
     // A disconnected feed, read just now.
     const cut = answer('2026-11', NOVEMBER, { feeds: feeds('disconnected') });
-    expect(model(cut).quietWords).toBe('Not sure about this week: the wall cannot tell what is on');
+    expect(model(cut).quietWords).toBe('No estoy seguro de esta semana: la pared no puede decir qué hay');
     const cutDay = dayCard('2026-11-12', cut, null, NOW, false);
     expect([cutDay.sub, cutDay.none]).toEqual([
-      'Not sure what is on · already past',
-      'Not sure what is on: family calendar is not connected · Dad · work calendar is not connected.',
+      'No estoy seguro de qué hay · ya pasó',
+      'No estoy seguro de qué hay: El calendario Family no está conectado · El calendario Dad · work no está conectado.',
     ]);
     // The tile's own spoken label follows the same rule: an empty day under a failed read is not called empty.
     const tile = (m: ReturnType<typeof model>, failed: boolean) => renderToStaticMarkup(createElement(WallMonth, { model: m, data: fresh, kept: null, failed, now: NOW, visible: false }));
-    expect(tile(lost, true)).toContain(': not sure what is on"');
-    expect(tile(lost, true)).not.toContain(': nothing on"');
-    expect(tile(model(fresh), false)).toContain(': nothing on"');
+    expect(tile(lost, true)).toContain(': no estoy seguro de qué hay"');
+    expect(tile(lost, true)).not.toContain(': nada"');
+    expect(tile(model(fresh), false)).toContain(': nada"');
     // Only a successful read of connected, fresh feeds may say nothing is on.
-    expect(model(fresh).quietWords).toBe('A quiet week: nothing on the calendar');
+    expect(model(fresh).quietWords).toBe('Semana tranquila: nada en el calendario');
     expect([dayCard('2026-11-12', fresh, null, NOW, false).sub, dayCard('2026-11-12', fresh, null, NOW, false).none])
-      .toEqual(['Nothing on · already past', 'Nothing on the calendar this day.']);
+      .toEqual(['Nada · ya pasó', 'Nada en el calendario este día.']);
   });
 
   test('state: a month the wall has never read says over its grid that it cannot tell, and the key never says "Work’s work"', () => {
     // Every read failing from the first load: no week and no day may look known-empty.
     const never = model(null, NOV, true);
     expect(never.blind).toEqual({
-      title: 'Not sure what is on in November',
-      body: 'The wall could not read this month from the house, so an empty day here does not mean a free one. It keeps trying.',
+      title: 'No estoy seguro de qué hay en Noviembre',
+      body: 'La pared no pudo leer este mes desde la casa; un día vacío aquí no significa que esté libre. Sigue intentando.',
     });
-    expect(never.status).toEqual({ warn: true, text: 'Could not read November from the house · trying again' });
+    expect(never.status).toEqual({ warn: true, text: 'No pude leer Noviembre desde la casa · intentando de nuevo' });
     const html = renderToStaticMarkup(createElement(WallMonth, { model: never, data: null, kept: null, failed: true, now: NOW, visible: false }));
-    expect(html).toContain('<b>Not sure what is on in November</b>');
-    expect(html).not.toContain(': nothing on"');
+    expect(html).toContain('<b>No estoy seguro de qué hay en Noviembre</b>');
+    expect(html).not.toContain(': nada"');
     // The first read still on its way is not a failure: the key says it is reading, with no words over the grid.
     expect(model(null, NOV, false).blind).toBeNull();
     // With no person to name (no answer yet, or the server's own last resort, the word "Work"), the key says "Work".
     expect(html).not.toContain('Work’s work');
-    expect(html).toMatch(/<i class="wall-month-key-work" aria-hidden="true"><\/i><svg[^>]*>[\s\S]*?<\/svg>Work<\/span>/);
+    expect(html).toMatch(/<i class="wall-month-key-work" aria-hidden="true"><\/i><svg[^>]*>[\s\S]*?<\/svg>Trabajo<\/span>/);
     const unnamed = answer('2026-11', [ev('u', '2026-11-25', '09:00', 'Standup', 'work')], { work_label: 'Work' });
     const plain = renderToStaticMarkup(createElement(WallMonth, { model: model(unnamed), data: unnamed, kept: null, failed: false, now: NOW, visible: false }));
     expect(plain).not.toMatch(/Work(’|&#x27;|')s work/);
-    expect(plain).toContain('aria-label="Work"');
-    expect(dayCard('2026-11-25', unnamed, null, NOW, false).sub).toBe('1 thing · 1 on the work calendar');
+    expect(plain).toContain('aria-label="Trabajo"');
+    expect(dayCard('2026-11-25', unnamed, null, NOW, false).sub).toBe('1 cosa · 1 en calendario de trabajo');
   });
 });
 
@@ -1089,9 +1089,9 @@ describe('read: the page reads again on the wall\'s cadence and survives a faile
     expect(applied).toEqual(['2026-11']);
     expect(failed).toEqual(['2026-11', '2026-11', '2026-11']);
     // A month on screen through a failure keeps its events and says so, with the time it was read.
-    expect(model(answer('2026-11', NOVEMBER), NOV, true).status).toEqual({ warn: true, text: 'Lost the house · showing November as it was at 2:34 PM' });
+    expect(model(answer('2026-11', NOVEMBER), NOV, true).status).toEqual({ warn: true, text: 'Sin la casa · mostrando Noviembre como estaba a las 2:34 p.m.' });
     expect(cells(model(answer('2026-11', NOVEMBER), NOV, true)).some((c) => c.chips.length > 0)).toBe(true);
-    expect(model(null, NOV, true).status).toEqual({ warn: true, text: 'Could not read November from the house · trying again' });
+    expect(model(null, NOV, true).status).toEqual({ warn: true, text: 'No pude leer Noviembre desde la casa · intentando de nuevo' });
   });
 
   test('read: a day opened before the first read answers says the read failed once it has, and shows the events once a read succeeds', async () => {
@@ -1115,26 +1115,26 @@ describe('read: the page reads again on the wall\'s cadence and survives a faile
     };
     // Opened while the first read is on its way: it is reading.
     const first = reader.read('2026-11');
-    expect(sheet()).toContain('Reading the calendar…');
+    expect(sheet()).toContain('Leyendo el calendario…');
     // The read fails, and every retry fails, by refusal and by time: the card says so in the month's own words.
     release();
     await first;
     for (const next of ['throw', 'hang'] as const) {
-      expect(sheet()).not.toContain('Reading the calendar');
-      expect(sheet()).not.toContain('still reading');
-      expect(sheet()).toContain('<p>Not sure what is on</p>');
-      expect(sheet()).toContain('The wall could not read this month from the house, so it cannot tell what is on this day. It keeps trying.');
+      expect(sheet()).not.toContain('Leyendo el calendario');
+      expect(sheet()).not.toContain('aún está leyendo');
+      expect(sheet()).toContain('<p>No estoy seguro de qué hay</p>');
+      expect(sheet()).toContain('La pared no pudo leer este mes desde la casa; no puede decir qué hay este día. Sigue intentando.');
       mode = next;
       await reader.read('2026-11');
     }
-    expect(sheet()).toContain('<p>Not sure what is on</p>');
+    expect(sheet()).toContain('<p>No estoy seguro de qué hay</p>');
     // The next good read: the same open card lists the day's events.
     mode = 'ok';
     await reader.read('2026-11');
     expect(sheet()).toContain('Team standup');
-    expect(sheet()).toContain('<p>2 things · 1 on Dad&#x27;s work calendar</p>');
+    expect(sheet()).toContain('<p>2 cosas · 1 en calendario de trabajo de Dad</p>');
     // The words follow the month overlay's never-read line.
-    expect(model(null, NOV, true).blind!.body.startsWith('The wall could not read this month from the house')).toBe(true);
+    expect(model(null, NOV, true).blind!.body.startsWith('La pared no pudo leer este mes desde la casa')).toBe(true);
     // Every caller passes the failure through: the door from useWallMonth, WallMonth into the card.
     const page = readFileSync(join(ROOT, 'client/src/wall/views/WallMonth.tsx'), 'utf8');
     expect(page).toContain("return { data: store.answers[key] ?? null, failed: store.failed[key] === true, kept: store.kept };");
@@ -1164,7 +1164,7 @@ describe('read: the page reads again on the wall\'s cadence and survives a faile
 
   test('read: two quick month changes never put an older read\'s answer on screen, the mirror\'s window included', async () => {
     // Every month's answer carries the mirror's window, which the page keeps for months not yet read.
-    // A read of November asked before midnight lands after December's, asked after it: December's window stays.
+    // A read of noviembre asked before midnight lands after December's, asked after it: December's window stays.
     const before = { from: '2026-10-22', to: '2027-01-20' };
     const after = { from: '2026-10-23', to: '2027-01-21' };
     const pending = new Map<string, (data: WallCalendarMonth) => void>();
@@ -1206,8 +1206,8 @@ describe('door: THE DAY opens on Month with Today one tap away (Alex, 2026-11-21
   test('door: Month shows first, Today is a page button saying "tap to show", and Today\'s panes are still on the door', () => {
     expect(WALL_DAY_PAGES.map((p) => p.id)).toEqual(['today', 'month']);
     const html = dayDoor();
-    expect(html).toMatch(/aria-pressed="true"[^>]*data-wall-page="month"[^>]*><span>Month<\/span><small>showing<\/small>/);
-    expect(html).toMatch(/aria-pressed="false"[^>]*data-wall-page="today"[^>]*><span>Today<\/span><small>tap to show<\/small>/);
+    expect(html).toMatch(/aria-pressed="true"[^>]*data-wall-page="month"[^>]*><span>Mes<\/span><small>en pantalla<\/small>/);
+    expect(html).toMatch(/aria-pressed="false"[^>]*data-wall-page="today"[^>]*><span>Hoy<\/span><small>toca para ver<\/small>/);
     expect(html).toMatch(/<div class="wall-view-body wall-month-body"><div class="wall-month"/);
     expect(html).toMatch(/<div class="wall-view-body" hidden=""><div class="wall-day">/);
     expect(html.match(/data-wall-home=""/g) ?? []).toHaveLength(1);
@@ -1224,7 +1224,7 @@ describe('door: THE DAY opens on Month with Today one tap away (Alex, 2026-11-21
 });
 
 test('window: a month held from an earlier read never outranks the newest window the wall has been told', () => {
-  // October was read while 22 October was still inside the mirror. A later read, of another month, moved the window on a day.
+  // octubre was read while 22 octubre was still inside the mirror. A later read, of another month, moved the window on a day.
   const OCT = { year: 2026, month: 9 };
   const held = answer('2026-10', [ev('old', '2026-10-22', '10:00', 'Dentist')], {
     grid: { from: '2026-09-27', to: '2026-10-31' }, kept: { from: '2026-10-22', to: '2027-01-20' },
@@ -1232,10 +1232,10 @@ test('window: a month held from an earlier read never outranks the newest window
   const newest = { from: '2026-10-23', to: '2027-01-21' };
   const cellOf = (kept: typeof newest | null) => buildMonth({ cursor: OCT, data: held, kept, now: NOW, failed: false })
     .weeks.flatMap((week) => week.days).find((cell) => cell.day === '2026-10-22')!;
-  // Back on October with its own refresh slow or failed: the 22nd is outside what the wall keeps now, and lists nothing.
+  // Back on octubre with its own refresh slow or failed: the 22nd is outside what the wall keeps now, and lists nothing.
   expect(cellOf(newest).kept).toBe('before');
   expect(cellOf(newest).count).toBe(0);
-  expect(dayCard('2026-10-22', held, newest, NOW, false).sub).toBe('Not kept on the wall');
+  expect(dayCard('2026-10-22', held, newest, NOW, false).sub).toBe('No se guarda en la pared');
   expect(dayCard('2026-10-22', held, newest, NOW, false).rows).toEqual([]);
   // With no window told yet, the held month's own is the only one there is.
   expect(cellOf(null).kept).toBe('kept');
@@ -1243,8 +1243,8 @@ test('window: a month held from an earlier read never outranks the newest window
 });
 
 test('window: a day inside the newest window but past what the held month\'s own read covered says nothing until that month\'s read answers', () => {
-  // January was read on 22 November, when the mirror ran to 21 January. After midnight a November poll moved the
-  // window on to 22 January. Back on January, its own refresh not yet answered: the 22nd is one the wall has not read.
+  // enero was read on 22 noviembre, when the mirror ran to 21 enero. After midnight a noviembre poll moved the
+  // window on to 22 enero. Back on enero, its own refresh not yet answered: the 22nd is one the wall has not read.
   const JAN = { year: 2027, month: 0 };
   const afterMidnight = Date.parse('2026-11-23T08:00:00Z');
   const grid = { from: '2026-12-27', to: '2027-02-06' };
@@ -1260,22 +1260,22 @@ test('window: a day inside the newest window but past what the held month\'s own
   expect(cellOf(january, '2027-01-23').kept).toBe('after');
   // Nothing on the page calls the 22nd free: its week is not quiet, the key names the unread day, the tile says "not sure".
   expect(january.weeks.find((week) => week.days.some((cell) => cell.day === '2027-01-22'))!.quiet).toBe(false);
-  expect(january.status).toEqual({ warn: true, text: '22 January not read yet · reading January again' });
+  expect(january.status).toEqual({ warn: true, text: '22 enero aún no leído · leyendo Enero otra vez' });
   expect(january.gone).toBeNull();
   const tile = renderToStaticMarkup(createElement(WallMonth, { model: january, data: held, kept: newest, failed: false, now: afterMidnight, visible: false }));
   expect(tile).toContain('class="wall-month-cell is-unread" data-month-day="2027-01-22"');
-  expect(tile).toContain('aria-label="Friday 22 January: not sure what is on"');
-  expect(tile).toContain('<em>not sure</em>');
+  expect(tile).toContain('aria-label="Viernes 22 de enero: no estoy seguro de qué hay"');
+  expect(tile).toContain('<em>sin certeza</em>');
   // The day opened says the wall has not read it, never "Nothing on"; a failed refresh says it keeps trying.
   const card = dayCard('2027-01-22', held, newest, afterMidnight, false);
-  expect([card.sub, card.rows, card.none]).toEqual(['Not sure what is on', [], 'The wall has not read this day yet. It is reading this month from the house again.']);
-  expect(dayCard('2027-01-22', held, newest, afterMidnight, true).none).toBe('The wall could not read this day from the house yet, so it cannot tell what is on. It keeps trying.');
-  expect(build(held, true).status.text).toStartWith('Lost the house');
+  expect([card.sub, card.rows, card.none]).toEqual(['No estoy seguro de qué hay', [], 'La pared aún no ha leído este día. Está leyendo este mes desde la casa otra vez.']);
+  expect(dayCard('2027-01-22', held, newest, afterMidnight, true).none).toBe('La pared aún no pudo leer este día desde la casa; no puede decir qué hay. Sigue intentando.');
+  expect(build(held, true).status.text).toStartWith('Sin la casa');
   // A month whose only kept day is one the held read never covered is not "further ahead than the wall keeps".
   const february = buildMonth({ cursor: { year: 2027, month: 1 }, data: answer('2027-02', [], { kept: held.kept }), kept: { from: '2026-11-03', to: '2027-02-01' }, now: afterMidnight, failed: false });
   expect(february.gone).toBeNull();
-  expect(february.status).toEqual({ warn: true, text: '1 February not read yet · reading February again' });
-  // January's own read answers with the new window: the 22nd is read, and its appointment is drawn and listed.
+  expect(february.status).toEqual({ warn: true, text: '1 febrero aún no leído · leyendo Febrero otra vez' });
+  // enero's own read answers with the new window: the 22nd is read, and its appointment is drawn and listed.
   const fresh = answer('2027-01', [ev('dr', '2027-01-21', '09:00', 'Dentist'), ev('ap', '2027-01-22', '10:00', 'Appointment')], { today: '2026-11-23', grid, kept: newest });
   expect([cellOf(build(fresh), '2027-01-22').kept, cellOf(build(fresh), '2027-01-22').count]).toEqual(['kept', 1]);
   expect(dayCard('2027-01-22', fresh, newest, afterMidnight, false).rows.map((row) => row.title)).toEqual(['Appointment']);
@@ -1287,38 +1287,38 @@ test('range: an event a year or longer names both years, so it never reads as th
     for (let day = from; day <= to; day = addDays(day, 1)) days.push(day);
     return span('y', days, 'Long one');
   };
-  expect(rangeWords(run('2026-11-20', '2027-11-25'))).toBe('20 Nov 2026–25 Nov 2027');
-  expect(rangeWords(run('2026-11-25', '2027-11-20'))).toBe('25 Nov 2026–20 Nov 2027');
-  expect(rangeWords(run('2026-12-28', '2028-01-04'))).toBe('28 Dec 2026–4 Jan 2028');
+  expect(rangeWords(run('2026-11-20', '2027-11-25'))).toBe('20 nov 2026–25 nov 2027');
+  expect(rangeWords(run('2026-11-25', '2027-11-20'))).toBe('25 nov 2026–20 nov 2027');
+  expect(rangeWords(run('2026-12-28', '2028-01-04'))).toBe('28 dic 2026–4 ene 2028');
   // Under a year the dates alone are the only span they can mean: across New Year, a month's end, or within one month.
-  expect(rangeWords(run('2026-12-28', '2027-01-04'))).toBe('28 Dec–4 Jan');
-  expect(rangeWords(run('2026-11-30', '2026-12-07'))).toBe('30 Nov–7 Dec');
-  expect(rangeWords(run('2026-11-02', '2026-11-11'))).toBe('2–11 Nov');
-  expect(rangeWords(run('2026-11-27', '2026-11-29'))).toBe('Fri–Sun');
+  expect(rangeWords(run('2026-12-28', '2027-01-04'))).toBe('28 dic–4 ene');
+  expect(rangeWords(run('2026-11-30', '2026-12-07'))).toBe('30 nov–7 dic');
+  expect(rangeWords(run('2026-11-02', '2026-11-11'))).toBe('2–11 nov');
+  expect(rangeWords(run('2026-11-27', '2026-11-29'))).toBe('vie–dom');
 });
 
 test('range: a timed event a week or longer names both its dates on its tile and in the open day, keeping its start and end times (ISC-199)', () => {
-  // Wednesday 25 November at 6 PM until Thursday 3 December at 9 AM.
+  // Miércoles 25 de noviembre at 6 PM until Thursday 3 December at 9 AM.
   const days = Array.from({ length: 9 }, (_, i) => addDays('2026-11-25', i));
   const camp = { ...ev('camp', '2026-11-25', '18:00', 'Camp', 'family', 207), days };
   expect(camp.end_label).toBe('9:00 AM');
   const data = answer('2026-11', [camp]);
   const chip = (day: string) => cells(model(data)).find((c) => c.day === day)!.chips.map((c) => [c.time, c.dates]);
   expect([chip('2026-11-25'), chip('2026-11-29'), chip('2026-12-03')]).toEqual([
-    [['6 PM', '25 Nov–3 Dec']], [['25 Nov–3 Dec', null]], [['till 9 AM', '25 Nov–3 Dec']],
+    [['6 PM', '25 nov–3 dic']], [['25 nov–3 dic', null]], [['hasta 9 AM', '25 nov–3 dic']],
   ]);
   const row = (day: string) => dayCard(day, data, null, NOW, false).rows.map((r) => [r.time, r.nth, r.span]);
   expect([row('2026-11-25'), row('2026-11-29'), row('2026-12-03')]).toEqual([
-    [['6 PM', 'Day 1 of 9', '25 Nov–3 Dec']], [['All day', 'Day 5 of 9', '25 Nov–3 Dec']], [['till 9 AM', 'Day 9 of 9', '25 Nov–3 Dec']],
+    [['6 PM', 'Día 1 de 9', '25 nov–3 dic']], [['Todo el día', 'Día 5 de 9', '25 nov–3 dic']], [['hasta 9 AM', 'Día 9 de 9', '25 nov–3 dic']],
   ]);
   // The tile and the card draw the dates beside the day's own time, and the card keeps them when the event is next up.
   const tile = renderToStaticMarkup(createElement(WallMonth, { model: model(data), data, kept: null, failed: false, now: NOW, visible: false }));
-  expect(tile).toContain('<div class="wall-month-chip has-dates" data-month-chip=""><span><time>6 PM</time> <time class="wall-month-dates">25 Nov–3 Dec</time> Camp</span>');
-  expect(tile).toContain('<time>25 Nov–3 Dec</time>Camp');
+  expect(tile).toContain('<div class="wall-month-chip has-dates" data-month-chip=""><span><time>6 PM</time> <time class="wall-month-dates">25 nov–3 dic</time> Camp</span>');
+  expect(tile).toContain('<time>25 nov–3 dic</time>Camp');
   const first = dayCard('2026-11-25', data, null, Date.parse('2026-11-25T18:00:00Z'), false);
   expect(first.rows[0]!.next).toBe(true);
   const sheet = renderToStaticMarkup(createElement(WallDaySheet, { card: first, mark: 'DAD', onClose: () => undefined }));
-  expect(sheet).toContain('<small>Next up · 25 Nov–3 Dec</small>');
+  expect(sheet).toContain('<small>Siguiente · 25 nov–3 dic</small>');
   // On a tile it is listed after the day's own events on every day it covers, so its wider line folds first and
   // never pushes one of them out; the day's own keep their start-time order. The open day lists it by its start.
   const busy = answer('2026-11', [camp, ev('m', '2026-12-03', '08:00', 'Piano lessons'), ev('n', '2026-11-29', '07:00', 'Grocery run'), ev('o', '2026-11-25', '19:00', 'Small group')]);
@@ -1328,8 +1328,8 @@ test('range: a timed event a week or longer names both its dates on its tile and
   // Shorter than a week, a timed event reads exactly as before: no dates anywhere.
   const short = { ...ev('r', '2026-11-23', '18:00', 'Retreat', 'family', 39), days: ['2026-11-23', '2026-11-24', '2026-11-25'] };
   const shortData = answer('2026-11', [short]);
-  expect(cells(model(shortData)).filter((c) => c.chips.length).map((c) => [c.chips[0]!.time, c.chips[0]!.dates])).toEqual([['6 PM', null], ['All day', null], ['till 9 AM', null]]);
-  expect(dayCard('2026-11-24', shortData, null, NOW, false).rows.map((r) => [r.time, r.nth, r.span])).toEqual([['All day', 'Day 2 of 3', null]]);
+  expect(cells(model(shortData)).filter((c) => c.chips.length).map((c) => [c.chips[0]!.time, c.chips[0]!.dates])).toEqual([['6 PM', null], ['Todo el día', null], ['hasta 9 AM', null]]);
+  expect(dayCard('2026-11-24', shortData, null, NOW, false).rows.map((r) => [r.time, r.nth, r.span])).toEqual([['Todo el día', 'Día 2 de 3', null]]);
 });
 
 test('contract: the client and server month shapes are the same in both directions', () => {

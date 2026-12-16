@@ -305,15 +305,15 @@ describe('the time picker, as drawn', () => {
     expect(html).toMatch(/class="wall-kit-hour is-on"[^>]*data-hour="6" aria-pressed="true"/);
     expect(count(html, /data-hour="\d+" aria-pressed="true"/g)).toBe(1);
     expect(html).toMatch(/data-minute="30" aria-pressed="true"><svg[^>]*>.*?<\/svg><span>:30<\/span>/);
-    expect(html).toMatch(/data-half="PM" aria-pressed="true"><svg[^>]*>.*?<\/svg><span>PM<small>afternoon, evening<\/small>/);
-    expect(html).toMatch(/data-length="60" aria-pressed="true"><svg[^>]*>.*?<\/svg><span>1 hour<\/span>/);
-    expect(html).toContain('6:30 – 7:30 PM · 1 hour');
+    expect(html).toMatch(/data-half="PM" aria-pressed="true"><svg[^>]*>.*?<\/svg><span>PM<small>tarde, noche<\/small>/);
+    expect(html).toMatch(/data-length="60" aria-pressed="true"><svg[^>]*>.*?<\/svg><span>1 hora<\/span>/);
+    expect(html).toContain('6:30 – 7:30 p.m. · 1 hora');
     expect(html).toContain('style="rotate:195deg"');
   });
 
   test('all day sets the clock aside: its controls are off and it says so in words', () => {
     const html = time({ ...DEFAULT_TIME, allDay: true });
-    expect(html).toContain('All day: the clock is not needed.');
+    expect(html).toContain('Todo el día: no hace falta el reloj.');
     expect(count(html, /class="wall-kit-hour[^"]*"[^>]*disabled=""/g)).toBe(12);
     expect(html).toMatch(/class="wall-kit-all-day is-on" aria-pressed="true"/);
     expect(html).not.toMatch(/class="wall-kit-all-day[^"]*"[^>]*disabled/);
@@ -321,16 +321,16 @@ describe('the time picker, as drawn', () => {
 
   test('a holder can leave out How long or All day', () => {
     const html = time(DEFAULT_TIME, { lengths: [], allDay: false });
-    expect(html).not.toContain('How long');
+    expect(html).not.toContain('Cuánto dura');
     expect(html).not.toContain('wall-kit-all-day');
-    expect(html).toContain('Starts 6:30 PM');
+    expect(html).toContain('Empieza 6:30 p.m.');
   });
 
   test('ISC-5: allDay={false} never disables clock controls even if value.allDay is true, and invalid start marks nothing pressed', () => {
     const enabled = time({ ...DEFAULT_TIME, allDay: true }, { allDay: false });
     expect(enabled).not.toContain('disabled=""');
     expect(enabled).not.toContain('is-all-day');
-    expect(enabled).toContain('6:30 – 7:30 PM · 1 hour');
+    expect(enabled).toContain('6:30 – 7:30 p.m. · 1 hora');
     const invalid = time({ allDay: false, start: Number.NaN, length: 60 });
     expect(count(invalid, /data-hour="\d+" aria-pressed="true"/g)).toBe(0);
     expect(count(invalid, /data-minute="\d+" aria-pressed="true"/g)).toBe(0);

@@ -13,7 +13,7 @@ import { dayAfter, dayWords, timeWords, DEFAULT_TIME, type WallTime } from '../.
 /** The four steps of the approved mockup, in order. */
 export const STEPS = ['who', 'what', 'day', 'time'] as const;
 export type Step = (typeof STEPS)[number];
-export const STEP_NAMES: Readonly<Record<Step, string>> = { who: 'Who', what: 'What', day: 'Day', time: 'Time' };
+export const STEP_NAMES: Readonly<Record<Step, string>> = { who: 'Quién', what: 'Qué', day: 'Día', time: 'Hora' };
 
 /** The wall adds up to sixty days ahead: the mirror's far edge, the server's own limit. */
 export const DAYS_AHEAD = 60;
@@ -42,14 +42,14 @@ export function timeFits(time: WallTime): boolean {
 /** Why the sheet cannot go on from a step, in words, or null. */
 export function blocked(step: Step, draft: Draft, today: string): string | null {
   if (step === 'what') {
-    if (draft.title.trim() === '') return 'Type what it is first.';
-    if (Array.from(draft.title.trim()).length > TITLE_MAX) return `A title is at most ${TITLE_MAX} letters.`;
+    if (draft.title.trim() === '') return 'Primero escribe de qué se trata.';
+    if (Array.from(draft.title.trim()).length > TITLE_MAX) return `El título tiene como máximo ${TITLE_MAX} letras.`;
   }
   if (step === 'day') {
-    if (!draft.day) return 'Pick a day first.';
-    if (draft.day < today || draft.day > dayAfter(today, DAYS_AHEAD)) return `Pick today or a day up to ${DAYS_AHEAD} days ahead.`;
+    if (!draft.day) return 'Primero elige un día.';
+    if (draft.day < today || draft.day > dayAfter(today, DAYS_AHEAD)) return `Elige hoy o un día hasta ${DAYS_AHEAD} días adelante.`;
   }
-  if (step === 'time' && !timeFits(draft.time)) return 'That ends after midnight. Pick an earlier time or a shorter length.';
+  if (step === 'time' && !timeFits(draft.time)) return 'Eso termina después de medianoche. Elige una hora más temprana o menos duración.';
   return null;
 }
 
@@ -64,8 +64,8 @@ export function eventBody(draft: Draft): { title: string; day: string; all_day: 
 
 /** "Saturday 28 November · 6:30 – 7:30 PM", or the part not chosen yet in words. */
 export function whenWords(draft: Draft, step: Step): string {
-  if (!draft.day) return 'Which day and what time? · not yet';
-  const time = STEPS.indexOf(step) < STEPS.indexOf('time') ? 'time not yet' : timeWords(draft.time);
+  if (!draft.day) return '¿Qué día y a qué hora? · aún no';
+  const time = STEPS.indexOf(step) < STEPS.indexOf('time') ? 'hora aún no' : timeWords(draft.time);
   return `${dayWords(draft.day)} · ${time}`;
 }
 
@@ -117,18 +117,18 @@ export function failureOf(error: unknown): Answer | { pin: string } | { words: s
   const answer = readAnswer(failed?.body);
   if (answer) return answer;
   if (failed?.status === 403) {
-    const message = typeof failed.message === 'string' && failed.message ? failed.message : 'Enter your PIN again.';
-    return { pin: /PIN/.test(message) ? 'Your PIN timed out. Enter it again.' : `${message[0]!.toUpperCase()}${message.slice(1)}.` };
+    const message = typeof failed.message === 'string' && failed.message ? failed.message : 'Vuelve a poner tu PIN.';
+    return { pin: /PIN/i.test(message) ? 'Tu PIN expiró. Vuelve a ponerlo.' : `${message[0]!.toUpperCase()}${message.slice(1)}.` };
   }
   if (typeof failed?.status !== 'number' || failed.status >= 500) return { lost: true };
-  return { words: 'The wall could not reach the Burrow. Nothing changed.' };
+  return { words: 'La pared no pudo llegar a Burrow. Nada cambió.' };
 }
 
 /** A lost answer's words: it may have happened, so it is never told as fact, and Check again sends the same one. */
 export const LOST_WORDS: Readonly<Record<'add' | 'change' | 'remove', string>> = {
-  add: "The wall lost the Burrow's answer, so it may be on the calendar. Check again: it is never added twice.",
-  change: "The wall lost the Burrow's answer, so it may have changed. Check again.",
-  remove: "The wall lost the Burrow's answer, so it may be off the calendar. Check again.",
+  add: 'La pared perdió la respuesta de Burrow; puede que ya esté en el calendario. Revisa otra vez: nunca se agrega dos veces.',
+  change: 'La pared perdió la respuesta de Burrow; puede que ya haya cambiado. Revisa otra vez.',
+  remove: 'La pared perdió la respuesta de Burrow; puede que ya no esté en el calendario. Revisa otra vez.',
 };
 
 /** Which kind of screen an answer ends on. */
@@ -140,14 +140,14 @@ export function outcomeOf(state: SaveState): 'good' | 'unsure' | 'refused' {
 
 /** The big line of a result screen, in words. */
 export const HEADLINES: Readonly<Record<SaveState, string>> = {
-  saved: 'Added',
-  changed: 'Changed',
-  removed: 'Removed',
-  gone: 'Already gone',
-  not_sure: 'Not sure yet',
-  not_saved: 'Not saved',
-  not_changed: 'Not changed',
-  not_removed: 'Not removed',
+  saved: 'Agregado',
+  changed: 'Cambiado',
+  removed: 'Quitado',
+  gone: 'Ya no estaba',
+  not_sure: 'Aún no estoy seguro',
+  not_saved: 'No guardado',
+  not_changed: 'Sin cambios',
+  not_removed: 'No quitado',
 };
 
 /** "6:30 PM" to minutes after midnight, or null. */
@@ -173,6 +173,6 @@ export function draftOf(event: WallEvent): Draft {
 export function eventWhen(event: WallEvent): string {
   const first = event.all_day ? event.start_date : event.days[0];
   const day = first ? dayWords(first) : '';
-  if (event.all_day) return `${day} · all day`;
+  if (event.all_day) return `${day} · todo el día`;
   return `${day} · ${event.start_label ?? ''}${event.end_label ? ` – ${event.end_label}` : ''}`;
 }

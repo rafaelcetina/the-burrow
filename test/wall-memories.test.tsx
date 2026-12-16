@@ -311,8 +311,8 @@ describe('F2 · going through the photos (ISC-5 to ISC-10, ISC-32, ISC-35)', () 
     const many = view(daySet(day(twenty.map((year, at) => [year, [at + 1]]))), id(10));
     expect(count(many, '<button type="button" class="wall-mem-year')).toBe(8);
     // The tenth of twenty years shows: seven newer and seven older are off the rail, each a full rail page away.
-    expect(many).toContain('data-mem-years="newer"><b>Later</b><span>7 more years</span>');
-    expect(many).toContain('data-mem-years="older"><b>Earlier</b><span>7 more years</span>');
+    expect(many).toContain('data-mem-years="newer"><b>Más tarde</b><span>7 años más</span>');
+    expect(many).toContain('data-mem-years="older"><b>Más temprano</b><span>7 años más</span>');
   });
 
   test('thumbnails: the year\'s photos, one tap each, the one showing told by a mark as well as its ring', () => {
@@ -404,7 +404,7 @@ describe('the set the viewer holds (ISC-9, ISC-17)', () => {
   test('fails: a photo that will not load shows words, a thumbnail its number, and a day read with nothing to draw leaves the slides', () => {
     const set = daySet(DAY);
     const broken = view(set, id(1), { failed: new Set([`photo:${id(1)}`, `thumb:${id(2)}`]) });
-    expect(broken).toMatch(/<figure class="wall-mem-frame"[^>]*data-mem-ready="true"><div class="wall-mem-broken" data-mem-fallback="">.*That photo would not open\./s);
+    expect(broken).toMatch(/<figure class="wall-mem-frame"[^>]*data-mem-ready="true"><div class="wall-mem-broken" data-mem-fallback="">.*Esa foto no abrió\./s);
     expect(broken).not.toMatch(/<figure class="wall-mem-frame"[^>]*><img/);
     expect(broken).toContain('<span class="wall-mem-thumb-none">2</span>');
     expect(broken).not.toContain(`src="${src(2, 'thumb')}"`);

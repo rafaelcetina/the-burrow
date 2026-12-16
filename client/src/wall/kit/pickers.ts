@@ -6,13 +6,16 @@
  * house's today in (`wallToday`), so a picker never reads a clock of its own.
  */
 
+import { LOCALE, MONTHS_LONG, MONTHS_SHORT, WEEKDAYS_LONG, WEEKDAYS_SHORT, capitalize } from '../../../../shared/locale.ts';
+import { COMMON } from '../../../../shared/ui-es.ts';
+
 // ---------------------------------------------------------------- days
 
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WEEKDAYS = WEEKDAYS_LONG;
+const MONTHS = MONTHS_LONG;
 
 /** The column heads, Sunday first, as the wall's month does. */
-export const WEEK_HEADS = WEEKDAYS.map((name) => name.slice(0, 3).toUpperCase());
+export const WEEK_HEADS = WEEKDAYS_SHORT.map((name) => name.toUpperCase());
 
 /** A page of the day picker is two weeks: fourteen tiles, the mockup's grid. */
 export const DAY_PAGE_DAYS = 14;
@@ -34,13 +37,13 @@ export function dayAfter(day: string, count: number): string {
 /** The Sunday on or before a day: where its week's row starts. */
 export const weekStart = (day: string): string => dayAfter(day, -noon(day).getUTCDay());
 
-/** "Saturday 28 November": a day in words, as the event card writes it. */
+/** A day in words, as the event card writes it. */
 export function dayWords(day: string): string {
   const at = noon(day);
-  return `${WEEKDAYS[at.getUTCDay()]} ${at.getUTCDate()} ${MONTHS[at.getUTCMonth()]}`;
+  return `${capitalize(WEEKDAYS[at.getUTCDay()]!)} ${at.getUTCDate()} de ${MONTHS[at.getUTCMonth()]}`;
 }
 
-const shortWords = (day: string): string => `${noon(day).getUTCDate()} ${MONTHS[noon(day).getUTCMonth()]}`;
+const shortWords = (day: string): string => `${noon(day).getUTCDate()} ${MONTHS_SHORT[noon(day).getUTCMonth()]!}`;
 
 /** Whole days from one day to another. */
 export const daysBetween = (from: string, to: string): number => Math.round((noon(to).getTime() - noon(from).getTime()) / 86_400_000);
@@ -52,7 +55,7 @@ export type DayTile = {
   day: string;
   /** The date's number, the tile's big figure. */
   date: number;
-  /** TODAY, TOMORROW, or the month's first three letters on the 1st and on a page's first tile; else empty. */
+  /** HOY, MAÑANA, or the month's first three letters on the 1st and on a page's first tile; else empty. */
   top: string;
   shut: DayShut;
   /** The whole day in words, for a person who cannot see the tile. */
@@ -63,7 +66,7 @@ export type DayPage = {
   /** The page's number: 0 holds this week and next. */
   page: number;
   tiles: DayTile[];
-  /** "22 November to 5 December". */
+  /** "22 noviembre al 5 diciembre". */
   range: string;
   earlier: boolean;
   later: boolean;
@@ -85,11 +88,23 @@ export function dayPage(today: string, page: number, last?: string): DayPage {
     const day = dayAfter(from, index);
     const date = noon(day).getUTCDate();
     const ahead = daysBetween(today, day);
-    const top = ahead === 0 ? 'TODAY' : ahead === 1 ? 'TOMORROW' : date === 1 || index === 0 ? MONTHS[noon(day).getUTCMonth()]!.slice(0, 3).toUpperCase() : '';
+    const top = ahead === 0 ? COMMON.today.toUpperCase() : ahead === 1 ? COMMON.tomorrow.toUpperCase() : date === 1 || index === 0 ? MONTHS_SHORT[noon(day).getUTCMonth()]!.toUpperCase() : '';
     const shut: DayShut = ahead < 0 ? 'past' : last && day > last ? 'too far' : null;
-    return { day, date, top, shut, words: `${ahead === 0 ? 'Today, ' : ahead === 1 ? 'Tomorrow, ' : ''}${dayWords(day)}` };
+    return {
+      day,
+      date,
+      top,
+      shut,
+      words: `${ahead === 0 ? `${COMMON.today}, ` : ahead === 1 ? `${COMMON.tomorrow}, ` : ''}${dayWords(day)}`,
+    };
   });
-  return { page: at, tiles, range: `${shortWords(from)} to ${shortWords(dayAfter(from, DAY_PAGE_DAYS - 1))}`, earlier: at > 0, later: at < final };
+  return {
+    page: at,
+    tiles,
+    range: `${shortWords(from)} al ${shortWords(dayAfter(from, DAY_PAGE_DAYS - 1))}`,
+    earlier: at > 0,
+    later: at < final,
+  };
 }
 
 // ---------------------------------------------------------------- times
@@ -113,6 +128,8 @@ export const DEFAULT_TIME: WallTime = { allDay: false, start: 18 * 60 + 30, leng
 
 const DAY_MINUTES = 24 * 60;
 const wrap = (minutes: number): number => ((minutes % DAY_MINUTES) + DAY_MINUTES) % DAY_MINUTES;
+
+const halfLabel = (half: DayHalf): string => (half === 'AM' ? 'a.m.' : 'p.m.');
 
 /** The clock face's reading of a start: an hour from 1 to 12, its minutes, and which half of the day. */
 export function timeParts(start: number): { hour: number; minute: number; half: DayHalf } {
@@ -138,34 +155,32 @@ export function withHalf(time: WallTime, half: DayHalf): WallTime {
   return { ...time, start: startOf(hour, minute, half) };
 }
 
-/** "6:30 PM". */
+/** "6:30 p.m." */
 export function clockWords(minutes: number): string {
   const { hour, minute, half } = timeParts(minutes);
-  return `${hour}:${String(minute).padStart(2, '0')} ${half}`;
+  return `${hour}:${String(minute).padStart(2, '0')} ${halfLabel(half)}`;
 }
 
-/** "30 min", "1 hour", "1½ hours", "2 hours", "2 hours 15 min". */
+/** "30 min", "1 hora", "1½ horas", etc. */
 export function lengthWords(minutes: number): string {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
   if (hours === 0) return `${rest} min`;
-  if (rest === 30) return `${hours}½ hours`;
-  const whole = `${hours} hour${hours === 1 ? '' : 's'}`;
+  if (rest === 30) return `${hours}½ horas`;
+  const whole = hours === 1 ? '1 hora' : `${hours} horas`;
   return rest ? `${whole} ${rest} min` : whole;
 }
 
 /**
- * The time in words, as the event card writes it: "6:30 – 7:30 PM" when both
- * ends share a half of the day, "10:30 AM – 12:00 PM" when they do not, "the
- * next day" when it ends after midnight, and "all day".
+ * The time in words, as the event card writes it.
  */
 export function timeWords(time: WallTime): string {
-  if (time.allDay) return 'all day';
+  if (time.allDay) return 'todo el día';
   const start = timeParts(time.start);
   const endAt = time.start + time.length;
   const end = timeParts(endAt);
-  const first = clockWords(time.start).replace(start.half === end.half && endAt < DAY_MINUTES ? ` ${start.half}` : '', '');
-  return `${first} – ${clockWords(endAt)}${endAt >= DAY_MINUTES ? ' the next day' : ''}`;
+  const first = clockWords(time.start).replace(start.half === end.half && endAt < DAY_MINUTES ? ` ${halfLabel(start.half)}` : '', '');
+  return `${first} – ${clockWords(endAt)}${endAt >= DAY_MINUTES ? ' al día siguiente' : ''}`;
 }
 
 /** The two hands' angles in degrees from twelve, for the dial. */
@@ -178,4 +193,9 @@ export function handAngles(start: number): { hour: number; minute: number } {
 export function hourSpot(hour: number, radius: number): { x: number; y: number } {
   const angle = (((hour % 12) * 30 - 90) * Math.PI) / 180;
   return { x: Math.round(Math.cos(angle) * radius), y: Math.round(Math.sin(angle) * radius) };
+}
+
+/** Fold for chip matching. */
+export function foldPickerText(text: string): string {
+  return text.normalize('NFC').toLocaleLowerCase(LOCALE);
 }

@@ -20,8 +20,8 @@ import { WallViewBar, type WallPage } from './WallViewBar.tsx';
 import type { WallAutoView } from './auto-view.ts';
 
 export const FAMILY_PAGES: readonly WallPage[] = [
-  { id: 'tasks', label: 'Tasks' },
-  { id: 'more', label: 'Verses · typing · TV' },
+  { id: 'tasks', label: 'Tareas' },
+  { id: 'more', label: 'Versículos · teclado · TV' },
 ];
 
 /**
@@ -42,24 +42,24 @@ function useWallZone() {
 
 function due(p: PanelProgress) {
   if ('mode' in p) {
-    return <div className="meta">{p.due === null ? ('state' in p.status && p.status.state === 'switching' ? 'moving to Anki' : 'Anki not connected') : `${p.due} due in Anki`}</div>;
+    return <div className="meta">{p.due === null ? ('state' in p.status && p.status.state === 'switching' ? 'pasando a Anki' : 'Anki no conectado') : `${p.due} pendientes en Anki`}</div>;
   }
-  return p.due === 0 ? <div className="pill done">✓ done</div> : <div className="num">{p.due} <small>due</small></div>;
+  return p.due === 0 ? <div className="pill done">✓ listo</div> : <div className="num">{p.due} <small>pend.</small></div>;
 }
 
 /** The Remembrall counts the old wall carried: due now, studied today, known by heart, one row per person. */
 export function WallRemembrall({ people }: { people: readonly PanelProgress[] }) {
-  if (people.length === 0) return <p className="wall-pane-empty">Nobody has verses on the wall yet.</p>;
+  if (people.length === 0) return <p className="wall-pane-empty">Nadie tiene versículos en la pared todavía.</p>;
   return (
-    <section className="wall-remembrall" aria-label="The Remembrall">
-      <p className="label">The Remembrall</p>
-      <div className="wall-remembrall-head" aria-hidden="true"><span /><span>due</span><span>studied today</span><span>by heart</span></div>
+    <section className="wall-remembrall" aria-label="Remembrall">
+      <p className="label">Remembrall</p>
+      <div className="wall-remembrall-head" aria-hidden="true"><span /><span>pend.</span><span>estudiado hoy</span><span>de memoria</span></div>
       {people.map((p) => (
         <div className="wall-remembrall-row" key={p.id}>
           <div className="wall-remembrall-who"><PersonMark shape="avatar" id={p.id} glyph={p.glyph} /><span className="name">{p.name}</span></div>
           {due(p)}
-          <div className="meta">{'mode' in p ? 'See Anki' : formatStudiedToday(p.studied_today)}</div>
-          <div className="meta">{'mode' in p ? 'See Anki' : p.mastered}</div>
+          <div className="meta">{'mode' in p ? 'Ver Anki' : formatStudiedToday(p.studied_today)}</div>
+          <div className="meta">{'mode' in p ? 'Ver Anki' : p.mastered}</div>
         </div>
       ))}
     </section>

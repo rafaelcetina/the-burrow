@@ -40,7 +40,7 @@ export function PhotoCard({ block, index, onOpen }: {
     setFailures((current) => withFailure(current, src, at));
   };
   return (
-    <section className="wall-card wall-photo" data-wall-card="photo" aria-label="A family photo">
+    <section className="wall-card wall-photo" data-wall-card="photo" aria-label="Una foto de la familia">
       {showing ? (
         // One photo per address: a new address is a new image, which has not loaded yet.
         <Photo key={view.src} view={view} onOpen={onOpen} onError={() => failed(view.src)} />
@@ -48,9 +48,9 @@ export function PhotoCard({ block, index, onOpen }: {
         <>
           <div className="wall-pic wall-pic-none" data-photo-fallback="">
             <span className="wall-pic-seal" aria-hidden="true" />
-            <p>{view.kind === 'empty' ? view.line : 'That photo would not open.'}</p>
+            <p>{view.kind === 'empty' ? view.line : 'Esa foto no se abrió.'}</p>
           </div>
-          <div className="wall-cap"><b>The Burrow</b><span>on this day</span></div>
+          <div className="wall-cap"><b>The Burrow</b><span>en este día</span></div>
         </>
       )}
     </section>

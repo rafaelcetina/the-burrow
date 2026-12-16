@@ -10,7 +10,10 @@
  * grows or is replaced under the viewer keeps the photo that is showing.
  */
 import type { PensieveSlide, PensieveWallDay, PensieveWallYearDay } from '../../api.ts';
+import { MONTHS_LONG } from '../../../../shared/locale.ts';
 import { pensieveSrc } from '../../pensieve.ts';
+
+const MONTHS = MONTHS_LONG;
 
 export type MemoryPhoto = {
   id: string;
@@ -230,7 +233,6 @@ export function fitPhoto(width: number, height: number): { width: number; height
   return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) };
 }
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 /** "November 22" from the stored set's own date key (`2026-11-22`); null for anything else. */
 export function dayWords(date: string | null): string | null {
   const match = date ? /^\d{4}-(\d{2})-(\d{2})$/.exec(date) : null;
@@ -262,11 +264,11 @@ export function whoWords(people: readonly string[], lines: 2 | 3 | 4 = 2): strin
   const names = [...new Set(people.map((name) => name.trim()).filter(Boolean))];
   const room = lines * 2;
   if (names.length <= 1) return names[0] ?? '';
-  if (names.length <= room) return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
-  return `${names.slice(0, room - 1).join(', ')} and ${names.length - (room - 1)} more`;
+  if (names.length <= room) return `${names.slice(0, -1).join(', ')} y ${names.at(-1)}`;
+  return `${names.slice(0, room - 1).join(', ')} y ${names.length - (room - 1)} más`;
 }
 
 /** "3 photos", "1 photo". */
 export function photosWords(count: number): string {
-  return `${count} ${count === 1 ? 'photo' : 'photos'}`;
+  return `${count} ${count === 1 ? 'foto' : 'fotos'}`;
 }
