@@ -58,12 +58,12 @@ export function degrees(value: number | null): string | null {
   return `${Object.is(whole, -0) ? 0 : whole}°`;
 }
 
-/** How old a reading is, in words: "40 minutes old", "3 hours old". */
+/** How old a reading is, in words: "hace 40 minutos", "hace 3 horas". */
 export function ageWords(ms: number): string {
   const minutes = Math.max(1, Math.floor(ms / 60_000));
-  if (minutes < 60) return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} old`;
+  if (minutes < 60) return minutes === 1 ? 'hace 1 minuto' : `hace ${minutes} minutos`;
   const hours = Math.floor(minutes / 60);
-  return `${hours} ${hours === 1 ? 'hour' : 'hours'} old`;
+  return hours === 1 ? 'hace 1 hora' : `hace ${hours} horas`;
 }
 
 /**
@@ -117,7 +117,7 @@ export function forecastFor(weather: MapWeather | undefined, day: string, now: D
   const high = degrees(entry.high);
   const low = degrees(entry.low);
   if (!word && !high && !low) return null;
-  const label = [word, high ? `high ${high.slice(0, -1)} degrees` : null, low ? `low ${low.slice(0, -1)} degrees` : null]
+  const label = [word, high ? `máx ${high.slice(0, -1)} grados` : null, low ? `mín ${low.slice(0, -1)} grados` : null]
     .filter(Boolean).join(', ');
   return { day, word, mark: skyMark(entry.condition), high, low, label };
 }
