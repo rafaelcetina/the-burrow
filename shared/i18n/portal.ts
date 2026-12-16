@@ -22,11 +22,11 @@ const tree = {
     aWhileAgo: ['a little while ago', 'hace un rato'],
     earlierFailed: [
       "The Burrow can't be reached right now. This is an earlier copy from {when}.",
-      'No se puede alcanzar La Madriguera ahora. Esta es una copia anterior de las {when}.',
+      'No se puede alcanzar La Madriguera ahora. Esta es una copia anterior de las {when}',
     ],
     earlierSlow: [
       'Still checking with the Burrow. This is an earlier copy from {when}.',
-      'Todavía estamos consultando La Madriguera. Esta es una copia anterior de las {when}.',
+      'Todavía estamos consultando La Madriguera. Esta es una copia anterior de las {when}',
     ],
   },
   signIn: {
