@@ -41,11 +41,13 @@ import { dayOf, daySpan, shiftDay, tz } from './time.ts';
 import type { CalendarCountdown } from './types.ts';
 import { eventsBetween, toEvent, validDay } from './view.ts';
 import { isCalendarDemo } from '../../demo/index.ts';
+import { holidayLabel, holidayMonthDay, isSpanish, locale, MX_HOLIDAYS, t } from '../../../shared/i18n/index.ts';
 
 export const READY: boolean = true;
 
 export const MIGRATIONS: Migration[] = [
   { name: 'calendar/003_countdowns.sql', sql: readFileSync(join(import.meta.dir, '003_countdowns.sql'), 'utf8') },
+  { name: 'calendar/004_holidays.sql', sql: readFileSync(join(import.meta.dir, '004_holidays.sql'), 'utf8') },
 ];
 
 const FILE = 'calendar/countdowns.json';
@@ -66,9 +68,9 @@ export const NAME_MAX = 40;
 
 /** The time left in words (ISC-37). */
 export function countdownWords(daysLeft: number): string {
-  if (daysLeft <= 0) return 'Today!';
-  if (daysLeft === 1) return 'Tomorrow';
-  return `${daysLeft} days`;
+  if (daysLeft <= 0) return t('countdown.today');
+  if (daysLeft === 1) return t('countdown.tomorrow');
+  return t('countdown.nDays', { n: daysLeft });
 }
 
 /** Whole house days from `today` to `date`, both YYYY-MM-DD: 0 is today (ISC-39). */
@@ -84,14 +86,14 @@ export function houseDay(at: number): string {
 const fold = (text: string) => text.normalize('NFC').toLocaleLowerCase('en-US');
 const squash = (text: string) => text.normalize('NFC').replace(/\s+/g, ' ').trim();
 
-/** "birthday", "birthdays", "bday", "b-day" or "b day", as a whole word in any case (ISC-34). */
-const BIRTHDAY_WORD = /(?<![\p{L}\p{M}\p{N}])(?:birthdays?|b-?days?|b days?)(?![\p{L}\p{M}\p{N}])/iu;
+/** "birthday" / "cumpleaños" (and short forms) as a whole word in any case (ISC-34). */
+const BIRTHDAY_WORD = /(?<![\p{L}\p{M}\p{N}])(?:birthdays?|b-?days?|b days?|cumplea[nñ]os)(?![\p{L}\p{M}\p{N}])/iu;
 
 export function isBirthdayTitle(title: string): boolean {
   return BIRTHDAY_WORD.test(title);
 }
 
-const birthdayOf = (name: string) => `${name}'s birthday`;
+const birthdayOf = (name: string) => t('countdown.birthdayOf', { name });
 
 const NUMBER_WORDS = [
   'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen',
@@ -116,7 +118,7 @@ const AGE_TOKEN = new RegExp(
  */
 export function withoutAge(title: string): string {
   const out = squash(title.replace(AGE_TOKEN, ' ').replace(/\(\s*\)/g, ' ').replace(/\s+([,.!?:;'’])/g, '$1'));
-  return out.replace(/^[\s,.:;!?-]+|[\s,:;-]+$/g, '') || 'A birthday';
+  return out.replace(/^[\s,.:;!?-]+|[\s,:;-]+$/g, '') || t('countdown.aBirthday');
 }
 
 /** No emoji on the wall: the Pi has no font to draw one. */
@@ -169,7 +171,7 @@ function family(db: DB, at: number): Member[] {
 
 // ── what counts down ────────────────────────────────────────────────────────
 
-type Source = 'christmas' | 'birthday' | 'event' | 'date';
+type Source = 'christmas' | 'birthday' | 'holiday' | 'event' | 'date';
 
 /** One countdown before its words, with what the parents' page needs to say about it. */
 type Item = {
@@ -179,6 +181,8 @@ type Item = {
   source: Source;
   /** A birthday's person; null otherwise. */
   person: string | null;
+  /** Stable holiday key when source is holiday; null otherwise. */
+  holidayKey: string | null;
   added_by: string | null;
   via: 'phone' | 'voice' | null;
   event: string | null;
@@ -197,17 +201,40 @@ export function nextYearly(today: string, monthDay: string): string {
 
 const birthdayId = (person: string, date: string) => `birthday:${person}:${date}`;
 const christmasId = (date: string) => `christmas:${date}`;
+const holidayId = (key: string, date: string) => `holiday:${key}:${date}`;
 
 /** The countdowns that come by themselves, hidden ones included, within AUTO_HORIZON_DAYS of `today`. */
 function autoItems(db: DB, today: string, people: readonly Member[]): Item[] {
   const last = shiftDay(today, AUTO_HORIZON_DAYS);
   const out: Item[] = [];
-  const auto = (source: 'christmas' | 'birthday', id: string, label: string, date: string, person: string | null) => {
+  const auto = (
+    source: 'christmas' | 'birthday' | 'holiday',
+    id: string,
+    label: string,
+    date: string,
+    person: string | null,
+    holidayKey: string | null = null,
+  ) => {
     if (date < today || date > last || out.some((item) => item.id === id)) return;
-    out.push({ id, label, date, source, person, added_by: null, via: null, event: null });
+    out.push({ id, label, date, source, person, holidayKey, added_by: null, via: null, event: null });
   };
-  const christmas = nextYearly(today, '12-25');
-  auto('christmas', christmasId(christmas), 'Christmas', christmas, null);
+  const spanish = isSpanish(locale());
+  const lang = spanish ? 'es' : 'en';
+  // English keeps the historic Christmas-only auto list (tests + US demo).
+  // Spanish houses get the Mexican holiday calendar.
+  const holidays = spanish ? MX_HOLIDAYS : MX_HOLIDAYS.filter((h) => h.key === 'navidad');
+  for (const holiday of holidays) {
+    const year = Number(today.slice(0, 4));
+    const monthDay = holidayMonthDay(holiday, year);
+    const date = nextYearly(today, monthDay);
+    const label = holidayLabel(holiday, lang);
+    // Navidad keeps the legacy christmas: id so existing hides still match.
+    if (holiday.key === 'navidad') {
+      auto('christmas', christmasId(date), label, date, null);
+    } else {
+      auto('holiday', holidayId(holiday.key, date), label, date, null, holiday.key);
+    }
+  }
   for (const member of people) {
     if (!member.birthday || !isDay(member.birthday)) continue;
     const date = nextYearly(today, member.birthday.slice(5));
@@ -226,11 +253,15 @@ function autoItems(db: DB, today: string, people: readonly Member[]): Item[] {
   return out;
 }
 
-type HiddenRow = { kind: 'birthday' | 'christmas'; person_id: string | null; day: string };
+type HiddenRow = { kind: 'birthday' | 'christmas' | 'holiday'; person_id: string | null; holiday_key: string | null; day: string };
 
 function hiddenIds(db: DB): Set<string> {
-  const rows = db.query<HiddenRow, []>('SELECT kind, person_id, day FROM calendar_countdown_hidden').all();
-  return new Set(rows.map((row) => (row.kind === 'christmas' ? christmasId(row.day) : birthdayId(row.person_id!, row.day))));
+  const rows = db.query<HiddenRow, []>('SELECT kind, person_id, holiday_key, day FROM calendar_countdown_hidden').all();
+  return new Set(rows.map((row) => {
+    if (row.kind === 'christmas') return christmasId(row.day);
+    if (row.kind === 'holiday') return holidayId(row.holiday_key!, row.day);
+    return birthdayId(row.person_id!, row.day);
+  }));
 }
 
 type CountdownRow = { id: string; kind: 'event' | 'date'; event_id: string | null; name: string | null; day: string; added_by: string; via: 'phone' | 'voice' };
@@ -262,6 +293,7 @@ function addedItems(db: DB, today: string, people: readonly Member[]): Item[] {
         date: shiftDay(today, 14),
         source: 'date',
         person: null,
+        holidayKey: null,
         added_by: people[0]?.id ?? null,
         via: 'phone',
         event: null,
@@ -270,7 +302,7 @@ function addedItems(db: DB, today: string, people: readonly Member[]): Item[] {
   }
   const out: Item[] = [];
   for (const row of rows) {
-    const base = { id: row.id, person: null, added_by: row.added_by, via: row.via, event: row.event_id };
+    const base = { id: row.id, person: null, holidayKey: null, added_by: row.added_by, via: row.via, event: row.event_id };
     if (row.kind === 'date') {
       // A name typed or said reads by the same rule as an event's title, so a birthday never shows the age it was given.
       if (row.day >= today) out.push({ ...base, label: eventLabel(row.name!, people), date: row.day, source: 'date' });
@@ -316,7 +348,14 @@ function coming(db: DB, at: number): { today: string; people: Member[]; list: Co
 
 function toCountdown(item: Item, today: string): CalendarCountdown {
   const left = daysLeft(today, item.date);
-  return { id: item.id, label: item.label, date: item.date, days_left: left, words: countdownWords(left), auto: item.source === 'christmas' || item.source === 'birthday' };
+  return {
+    id: item.id,
+    label: item.label,
+    date: item.date,
+    days_left: left,
+    words: countdownWords(left),
+    auto: item.source === 'christmas' || item.source === 'birthday' || item.source === 'holiday',
+  };
 }
 
 /** The wall panel's `countdowns`: every one still coming and not hidden, nearest first (ISC-37, ISC-38). */
@@ -498,7 +537,11 @@ function voicePlan(db: DB, name: string, day: unknown, at: number): { write: Wha
   const partialEvent = upcoming.find(({ event }) => means(name, event.title));
   if (partialEvent) return { write: { event: partialEvent.event.id, day: partialEvent.first } };
 
-  if (plain(name) === 'christmas' || plain(name) === 'christmas day') return { write: { name: 'Christmas', day: nextYearly(today, '12-25') } };
+  const spoken = plain(name);
+  if (spoken === 'christmas' || spoken === 'christmas day' || spoken === 'navidad') {
+    const label = holidayLabel(MX_HOLIDAYS.find((h) => h.key === 'navidad')!, isSpanish(locale()) ? 'es' : 'en');
+    return { write: { name: label, day: nextYearly(today, '12-25') } };
+  }
   throw new HttpError(404, `I couldn't find ${name} on the calendar. Say the day too, or add it on a phone.`, 'not_found');
 }
 
@@ -552,8 +595,8 @@ export const ROUTES: Route[] = [
       ctx.db.transaction(() => {
         const item = autoTarget(ctx.db, ctx.params.id ?? '', at);
         prune(ctx.db, houseDay(at));
-        ctx.db.query('INSERT OR IGNORE INTO calendar_countdown_hidden (kind, person_id, day, hidden_by) VALUES (?, ?, ?, ?)')
-          .run(item.source, item.person, item.date, parent);
+        ctx.db.query('INSERT OR IGNORE INTO calendar_countdown_hidden (kind, person_id, holiday_key, day, hidden_by) VALUES (?, ?, ?, ?, ?)')
+          .run(item.source, item.person, item.holidayKey, item.date, parent);
         // The audit row names what kind it hid, never whose birthday or its day.
         audit(ctx.db, ctx.actor, 'calendar.countdown.hide', null, { kind: item.source });
       }).immediate();
@@ -567,8 +610,8 @@ export const ROUTES: Route[] = [
       const at = Date.now();
       ctx.db.transaction(() => {
         const item = autoTarget(ctx.db, ctx.params.id ?? '', at);
-        ctx.db.query("DELETE FROM calendar_countdown_hidden WHERE kind = ? AND COALESCE(person_id, '') = ? AND day = ?")
-          .run(item.source, item.person ?? '', item.date);
+        ctx.db.query("DELETE FROM calendar_countdown_hidden WHERE kind = ? AND COALESCE(person_id, '') = ? AND COALESCE(holiday_key, '') = ? AND day = ?")
+          .run(item.source, item.person ?? '', item.holidayKey ?? '', item.date);
         audit(ctx.db, ctx.actor, 'calendar.countdown.show', null, { kind: item.source });
       }).immediate();
       return countdownsPage(ctx.db, parent, at);
@@ -598,7 +641,13 @@ export const ROUTES: Route[] = [
 // ── the export ──────────────────────────────────────────────────────────────
 
 type ExportCountdown = { id: string; kind: 'event' | 'date'; event: string | null; name: string | null; day: string; added_by: string; via: 'phone' | 'voice' };
-type ExportHidden = { kind: 'birthday' | 'christmas'; person: string | null; day: string; hidden_by: string };
+type ExportHidden = {
+  kind: 'birthday' | 'christmas' | 'holiday';
+  person: string | null;
+  holiday_key: string | null;
+  day: string;
+  hidden_by: string;
+};
 
 /**
  * `calendar/countdowns.json`: the countdowns a parent or Pat added (an event
@@ -616,9 +665,9 @@ export function exportCountdowns(db: DB, text?: TextNormalization): ExportFile[]
   }));
   const hidden = db.query<ExportHidden, []>(
     // guests: export/restore/migration: a row names its person by username
-    `SELECT h.kind, COALESCE(p.username, p.name) AS person, h.day, COALESCE(b.username, b.name) AS hidden_by
+    `SELECT h.kind, COALESCE(p.username, p.name) AS person, h.holiday_key, h.day, COALESCE(b.username, b.name) AS hidden_by
        FROM calendar_countdown_hidden h JOIN users b ON b.id = h.hidden_by LEFT JOIN users p ON p.id = h.person_id
-      ORDER BY h.day, h.kind, person`,
+      ORDER BY h.day, h.kind, person, h.holiday_key`,
   ).all();
   if (!countdowns.length && !hidden.length) return [];
   return [{ path: FILE, content: `${JSON.stringify({ countdowns, hidden }, null, 2)}\n` }];
@@ -678,22 +727,36 @@ export function restoreCountdowns(db: DB, files: readonly ExportFile[], people: 
     const where = `${FILE} hide ${index}`;
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error(`${where} is malformed`);
     const row = raw as Record<string, unknown>;
-    if (!exactKeys(row, ['kind', 'person', 'day', 'hidden_by'])) throw new Error(`${where} is malformed`);
+    // holiday_key is optional for older exports that only had birthday/christmas hides.
+    const shapeOk = exactKeys(row, ['kind', 'person', 'day', 'hidden_by'])
+      || exactKeys(row, ['kind', 'person', 'holiday_key', 'day', 'hidden_by']);
+    if (!shapeOk) throw new Error(`${where} is malformed`);
     if (!isDay(row.day)) throw new Error(`${where} has no day`);
     const by = personOf(people, row.hidden_by);
     if (!by) throw new Error(`${where} names no parent who hid it`);
     let person: string | null = null;
+    let holidayKey: string | null = null;
     if (row.kind === 'birthday') {
       person = personOf(people, row.person) ?? null;
-      if (!person) throw new Error(`${where} names no one in the family`);
-    } else if (row.kind !== 'christmas' || row.person !== null) {
+      if (!person || row.person === null) throw new Error(`${where} names no one in the family`);
+      if (row.holiday_key != null) throw new Error(`${where} hides nothing that comes by itself`);
+    } else if (row.kind === 'christmas') {
+      if (row.person !== null || (typeof row.holiday_key === 'string' && row.holiday_key)) {
+        throw new Error(`${where} hides nothing that comes by itself`);
+      }
+    } else if (row.kind === 'holiday') {
+      if (row.person !== null || typeof row.holiday_key !== 'string' || !row.holiday_key.trim()) {
+        throw new Error(`${where} hides nothing that comes by itself`);
+      }
+      holidayKey = row.holiday_key.trim();
+    } else {
       throw new Error(`${where} hides nothing that comes by itself`);
     }
-    const key = `${row.kind}|${person ?? ''}|${row.day}`;
+    const key = `${row.kind}|${person ?? ''}|${holidayKey ?? ''}|${row.day}`;
     if (keys.has(key)) throw new Error(`${where} repeats a hide`);
     keys.add(key);
-    return [row.kind, person, row.day, by] as const;
+    return [row.kind, person, holidayKey, row.day, by] as const;
   });
   for (const row of rows) db.query('INSERT INTO calendar_countdowns (id, kind, event_id, name, day, added_by, via) VALUES (?, ?, ?, ?, ?, ?, ?)').run(...row);
-  for (const row of hides) db.query('INSERT INTO calendar_countdown_hidden (kind, person_id, day, hidden_by) VALUES (?, ?, ?, ?)').run(...row);
+  for (const row of hides) db.query('INSERT INTO calendar_countdown_hidden (kind, person_id, holiday_key, day, hidden_by) VALUES (?, ?, ?, ?, ?)').run(...row);
 }

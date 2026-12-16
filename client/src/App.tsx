@@ -15,13 +15,14 @@ import { identify, currentVisit, onRefusedCopy } from './kept.ts';
 import { install, push, popped, ownReturn, back, restamp, showingAlready } from './navigation.ts';
 import { regionRef, PageMark, EarlierCopyLine } from './page-region.tsx';
 import {
-  BAR_LABELS,
+  barLabels,
   MOBILE_PINNED_HREFS,
   groupNavigation,
   navIcon,
   navLabel,
   type NavGroup,
 } from './nav.ts';
+import { t } from '../../shared/i18n/index.ts';
 import { SignIn } from './screens/SignIn.tsx';
 import { Home } from './screens/Home.tsx';
 import { Owlery } from './screens/Owlery.tsx';
@@ -112,7 +113,7 @@ export function mobileNavigationModel(nav: NavItem[]) {
   const pinned = MOBILE_PINNED_HREFS.flatMap((href) => {
     const item = byHref.get(href);
     if (!item) return [];
-    return [{ ...item, barLabel: BAR_LABELS[href] }];
+    return [{ ...item, barLabel: barLabels()[href] }];
   });
   const pinnedHrefSet = new globalThis.Set<string>(MOBILE_PINNED_HREFS);
   return {
@@ -462,7 +463,7 @@ export function App() {
     </HomeDoor>
   );
   const screenKey = `${me.id}|${impersonating?.real.id ?? '-'}|${impersonating?.as.id ?? '-'}|${me.role}|${screenGen}`;
-  const houseName = branding?.houseName ?? 'The Burrow';
+  const houseName = branding?.houseName ?? t('brand.theBurrow');
 
   return (
     <div className="app">
@@ -473,7 +474,9 @@ export function App() {
       <div className="shell">
         <aside className="side desk-only">
           <p className="wordmark">
-            {houseName === 'The Burrow' ? <>The <span className="drop">Burrow</span></> : houseName}
+            {houseName === 'The Burrow' ? <>The <span className="drop">Burrow</span></>
+              : houseName === 'La Madriguera' ? <>La <span className="drop">Madriguera</span></>
+              : houseName}
           </p>
           <nav aria-label={houseName} ref={sideDoors}>
             {navGroups.map((group) => (
@@ -489,7 +492,7 @@ export function App() {
           />
           <div className="side-foot">
             {keeperNav ? (
-              <nav aria-label="For the Keepers">
+              <nav aria-label={t('portal.forKeepers')}>
                 <SideLink item={keeperNav} active={active} go={go} />
               </nav>
             ) : null}
@@ -497,7 +500,7 @@ export function App() {
               <span className="side-me" aria-hidden="true">{me.name.slice(0, 1).toLocaleUpperCase()}</span>
               <div className="grow">
                 <div className="side-name">{me.name}</div>
-                <button className="signout" type="button" onClick={signOut}>Sign out</button>
+                <button className="signout" type="button" onClick={signOut}>{t('portal.signOut')}</button>
               </div>
             </div>
           </div>
@@ -526,7 +529,7 @@ export function App() {
         }}
       />
       <EarlierCopyLine />
-      {signOutFailed ? <p className="signout-failed" role="alert">The Burrow couldn't sign you out. You're still signed in.</p> : null}
+      {signOutFailed ? <p className="signout-failed" role="alert">{t('portal.signOutFailed')}</p> : null}
     </div>
   );
 }
@@ -563,7 +566,7 @@ export function SideGroup({
   go: (href: string) => void;
 }) {
   return (
-    <div className="navgroup" role="group" aria-label={group.title ?? 'Today'}>
+    <div className="navgroup" role="group" aria-label={group.title ?? t('nav.today')}>
       {group.title ? <p className="navgroup-title" aria-hidden="true">{group.title}</p> : null}
       {group.items.map((item) => (
         <SideLink key={item.href} item={item} active={active} go={go} />
@@ -664,7 +667,7 @@ export function MobileNavigation({
           onClick={() => onOpenChange(!open)}
         >
           <Icon name="menu" className="i ico" />
-          <span className="nm">More</span>
+          <span className="nm">{t('portal.more')}</span>
         </button>
       </nav>
 
@@ -674,7 +677,7 @@ export function MobileNavigation({
             className="family-more-backdrop"
             type="button"
             tabIndex={-1}
-            aria-label="Close the More menu"
+            aria-label={t('portal.closeMore')}
             onClick={() => onOpenChange(false)}
           />
           <section
@@ -690,7 +693,7 @@ export function MobileNavigation({
             <button
               className="family-more-handle"
               type="button"
-              aria-label="Swipe down or tap to close the More menu"
+              aria-label={t('portal.swipeCloseMore')}
               onClick={() => onOpenChange(false)}
               onPointerDown={startSwipe}
               onPointerUp={finishSwipe}
@@ -698,9 +701,9 @@ export function MobileNavigation({
             >
               <span aria-hidden="true" />
             </button>
-            <h2 id="family-more-title">All around The Burrow</h2>
-            <nav className="family-more-nav" aria-label="Every place in The Burrow">
-              {[...sheet.groups, ...(sheet.keeper ? [{ id: 'keeper', title: 'Keeper', items: [sheet.keeper] }] : [])].map((group) => (
+            <h2 id="family-more-title">{t('portal.allAround')}</h2>
+            <nav className="family-more-nav" aria-label={t('portal.everyPlace')}>
+              {[...sheet.groups, ...(sheet.keeper ? [{ id: 'keeper', title: t('nav.keeper'), items: [sheet.keeper] }] : [])].map((group) => (
                 <div className="family-more-group" key={group.id}>
                   {group.title ? <p className="family-more-group-title">{group.title}</p> : null}
                   <div className="family-more-list">

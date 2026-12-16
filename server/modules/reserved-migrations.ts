@@ -15,6 +15,7 @@
 export const RESERVED_MIGRATIONS = {
   'calendar/002_wall_events.sql': "lane H: the wall's own events and the adding switch (F7)",
   'calendar/003_countdowns.sql': 'lane D4: countdowns (F4)',
+  'calendar/004_holidays.sql': 'Mexican holiday auto-countdowns and hide kind',
   'pensieve/002_faces.sql': 'lane C: faces and the names a parent lists (F1)',
   'pensieve/003_front.sql': "lane F: the Daily Burrow's night hours (F5)",
   'pensieve/004_motion.sql': "lane F: the kept Live Photo clips, if they need a table (F5)",

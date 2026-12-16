@@ -1,6 +1,7 @@
 import type { DB } from '../db.ts';
 import type { BurrowModule } from '../module.ts';
 import { habitsFrom } from '../daily-habits.ts';
+import { t } from '../../shared/i18n/index.ts';
 import { scriptorium } from './scriptorium/index.ts';
 import { owlery } from './owlery/index.ts';
 import { grocery } from './grocery/index.ts';
@@ -54,15 +55,15 @@ export function navigation(
       )
     : mods;
   return [
-    { label: 'Home', glyph: '🏠', href: '/', order: 10 },
+    { label: t('nav.home'), glyph: '🏠', href: '/', order: 10 },
     ...visibleModules.filter(m => !m.parentsOnly || viewer?.admin === true).map((m) => m.nav),
     ...(viewer?.family === false
       ? []
-      : [{ label: 'Family', glyph: '🃏', href: '/family', order: 90 }]),
+      : [{ label: t('nav.family'), glyph: '🃏', href: '/family', order: 90 }]),
     ...(viewer?.admin
       ? [
-          { label: 'The kitchen wall', glyph: '🖼', href: '/wall-settings', order: 79, adminOnly: true },
-          { label: 'Keeper', glyph: '🗝', href: '/admin', order: 95 },
+          { label: t('nav.kitchenWall'), glyph: '🖼', href: '/wall-settings', order: 79, adminOnly: true },
+          { label: t('nav.keeper'), glyph: '🗝', href: '/admin', order: 95 },
         ]
       : []),
   ].sort((a, b) => a.order - b.order);

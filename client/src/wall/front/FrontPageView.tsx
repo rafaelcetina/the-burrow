@@ -24,6 +24,7 @@
  */
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import type { CalendarCountdown } from '../../api.ts';
+import { t } from '../../../../shared/i18n/index.ts';
 import type { WallPanel } from '../contract.ts';
 import { houseDay } from '../home/header.ts';
 import { taskRings, tasksPartLine } from '../home/tasks.ts';
@@ -329,7 +330,7 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
                         {ahead.rows.map((row) => (
                           <div key={row.id} className="wall-front-e" data-front-event={row.kind}>
                             <div className="wall-front-etop">
-                              <time>{row.time}{row.kind === 'next' ? <span className="wall-front-soon">{row.flag === 'Happening now' ? 'now' : 'next'}</span> : null}</time>
+                              <time>{row.time}{row.kind === 'next' ? <span className="wall-front-soon">{row.flag === t('common.happeningNow') ? 'now' : 'next'}</span> : null}</time>
                               <EventPeople title={row.title} past={false} work={workOf(calendar, row.id)} />
                             </div>
                             <Fitted className="wall-front-et" sizes={TITLE_SIZES} text={row.title} />

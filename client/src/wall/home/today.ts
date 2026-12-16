@@ -1,4 +1,5 @@
 import type { CalendarDayView, CalendarEvent, CalendarFeed } from '../../api.ts';
+import { formatClock, joinList, t } from '../../../../shared/i18n/index.ts';
 import { HOUSE_TZ, houseDay } from './header.ts';
 
 /**
@@ -54,8 +55,6 @@ export const TODAY_NOTICES_PAD_PX = 8;
 /** The card's height less its padding and its label: 400 - 2 x 26 - 26. */
 export const TODAY_BUDGET = 322;
 
-const CLOCK = new Intl.DateTimeFormat('en-US', { timeZone: HOUSE_TZ, hour: 'numeric', minute: '2-digit' });
-
 function instant(value: string | null): number | null {
   if (!value) return null;
   const at = Date.parse(value);
@@ -70,11 +69,13 @@ function isPast(event: CalendarEvent, now: number): boolean {
 
 function feedNotice(feed: CalendarFeed): string | null {
   if (feed.state === 'not_connected') return null;
-  if (feed.state === 'disconnected') return `${feed.label} calendar is not connected`;
-  if (feed.state === 'paused') return `${feed.label} calendar is paused`;
+  if (feed.state === 'disconnected') return t('wall.feedNotConnected', { label: feed.label });
+  if (feed.state === 'paused') return t('wall.feedPaused', { label: feed.label });
   if (!feed.stale) return null;
   const at = instant(feed.last_synced_at);
-  return at === null ? `${feed.label} calendar has not synced yet` : `${feed.label} calendar last checked ${CLOCK.format(at)}`;
+  return at === null
+    ? t('wall.feedNotSynced', { label: feed.label })
+    : t('wall.feedLastChecked', { label: feed.label, at: formatClock(new Date(at), HOUSE_TZ) });
 }
 
 function fresh(feed: CalendarFeed): boolean {
@@ -85,9 +86,9 @@ function fresh(feed: CalendarFeed): boolean {
 function emptyLine(feeds: readonly CalendarFeed[]): string {
   const wired = feeds.filter((feed) => feed.state !== 'not_connected');
   const good = wired.filter(fresh);
-  if (good.length === 0) return 'Not sure what is on today';
-  if (good.length === wired.length) return 'Nothing on the calendar today';
-  return `Nothing on the ${good.map((feed) => feed.label).join(' or ')} calendar today`;
+  if (good.length === 0) return t('wall.notSureToday');
+  if (good.length === wired.length) return t('wall.nothingOnCalendar');
+  return t('wall.nothingOnFeeds', { feeds: joinList(good.map((feed) => feed.label)) });
 }
 
 /**
@@ -105,13 +106,13 @@ export function todayCard(
   const feeds = view.feeds ?? [];
   const notices = feeds.some((feed) => feed.state !== 'not_connected')
     ? feeds.map(feedNotice).filter((line): line is string => line !== null)
-    : ['The calendar is not connected yet'];
+    : [t('wall.calendarNotConnected')];
   const noticePx = notices.length === 0 ? 0 : TODAY_NOTICES_PAD_PX + notices.length * TODAY_NOTICE_PX;
 
   // A calendar held from another house day (the wall lost the house overnight)
   // never lists that day's events under the header's date.
   if (view.date !== houseDay(now)) {
-    return { rows: [], hidden: 0, more: null, count: '', empty: 'Not sure what is on today', notices, usedPx: noticePx };
+    return { rows: [], hidden: 0, more: null, count: '', empty: t('wall.notSureToday'), notices, usedPx: noticePx };
   }
 
   const allDay = view.events.filter((event) => event.all_day);
@@ -125,11 +126,11 @@ export function todayCard(
   const nextIndex = futureIndex >= 0 ? futureIndex : timed.findIndex((event) => !isPast(event, at));
   const row = (event: CalendarEvent, kind: TodayRowKind): TodayRow => {
     const started = (instant(event.start) ?? at) <= at;
-    const flag = kind === 'next' ? (started ? 'Happening now' : 'Next up') : null;
+    const flag = kind === 'next' ? (started ? t('common.happeningNow') : t('common.nextUp')) : null;
     return {
       id: event.id,
       kind,
-      time: kind === 'allday' ? 'All day' : kind === 'later' && started ? 'Now' : event.start_label ?? '',
+      time: kind === 'allday' ? t('common.allDay') : kind === 'later' && started ? t('common.now') : event.start_label ?? '',
       title: event.title,
       flag,
     };
@@ -163,15 +164,15 @@ export function todayCard(
   const hidden = total - kept.size;
   if (hidden > 0) used += TODAY_MORE_PX;
   const more = hidden === 0 ? null : hiddenEarlier > 0 && hiddenEarlier < hidden
-    ? `+${hidden} more (${hiddenEarlier} earlier)`
-    : hiddenEarlier === hidden ? `+${hidden} earlier` : `+${hidden} more`;
+    ? t('wall.nMoreEarlier', { n: hidden, earlier: hiddenEarlier })
+    : hiddenEarlier === hidden ? t('wall.nEarlier', { n: hidden }) : t('wall.nMore', { n: hidden });
   const rows = [...allDayRows, ...timedRows].filter((entry) => kept.has(entry));
 
   return {
     rows,
     hidden,
     more,
-    count: total === 0 ? '' : total === 1 ? '1 thing' : `${total} things`,
+    count: total === 0 ? '' : total === 1 ? t('wall.oneThing') : t('wall.nThings', { n: total }),
     empty: total === 0 ? emptyLine(feeds) : null,
     notices,
     usedPx: used + noticePx,

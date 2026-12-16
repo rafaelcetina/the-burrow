@@ -177,7 +177,7 @@ describe('the calendar seams, while their lanes are off', () => {
   test('lane D4 is on (beats/countdowns, joined): its two tables\' migration, its six routes, its one file, and countdowns on the panel', () => {
     // test/countdowns.test.ts holds the lane whole; this holds what it adds to the seams.
     expect(countdowns.READY).toBe(true);
-    expect(countdowns.MIGRATIONS.map(({ name }) => name)).toEqual(['calendar/003_countdowns.sql']);
+    expect(countdowns.MIGRATIONS.map(({ name }) => name)).toEqual(['calendar/003_countdowns.sql', 'calendar/004_holidays.sql']);
     expect(countdowns.ROUTES.map(({ method, path, admin }) => `${method} ${path} ${admin === true}`)).toEqual([
       'GET /countdowns true', 'POST /countdowns true', 'DELETE /countdowns/:id true',
       'PUT /countdowns/hidden/:id true', 'DELETE /countdowns/hidden/:id true', 'POST /countdowns/voice false',

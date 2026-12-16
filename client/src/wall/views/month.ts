@@ -16,6 +16,7 @@ import { createAnswerOrder } from '../../answer-order.ts';
 import { houseDay } from '../home/header.ts';
 import { workOf } from '../people/match.ts';
 import { PANEL_POLL_MS, PANEL_READ_TIMEOUT_MS } from '../home/reader.ts';
+import { t } from '../../../../shared/i18n/index.ts';
 
 // ── days as YYYY-MM-DD, at noon UTC (the same arithmetic as screens/Calendar.tsx) ──
 
@@ -147,20 +148,20 @@ function byStart(left: WallMonthEvent, right: WallMonthEvent): number {
 function timedPart(event: WallMonthEvent, day: string): string {
   if (event.days[0] === day) return compactClock(event.start_label);
   if (event.days[event.days.length - 1] === day) return `till ${compactClock(event.end_label)}`;
-  return 'All day';
+  return t('common.allDay');
 }
 
 /**
  * What a timed event's line on a tile says for one day. A week or longer, it names its dates on every day it
  * lists (ISC-199): beside its start time on its first day and its end time on its last, and in place of
- * 'All day' on the days between; the tile lists it after the day's own events (buildMonth). Shorter, it
+ * All day on the days between; the tile lists it after the day's own events (buildMonth). Shorter, it
  * reads as `timedPart` alone.
  */
 function chipTime(event: WallMonthEvent, day: string): { time: string; dates: string | null } {
   const time = timedPart(event, day);
   const dates = longDates(event);
   if (!dates) return { time, dates: null };
-  return time === 'All day' ? { time: dates, dates: null } : { time, dates };
+  return time === t('common.allDay') ? { time: dates, dates: null } : { time, dates };
 }
 
 /** An event of this many days or more is said by its dates wherever the wall lists it (ISC-199). */
@@ -254,7 +255,7 @@ export type MonthChip = {
   id: string;
   title: string;
   /**
-   * '9 AM', 'till 2 AM' on an event's last day, 'All day' on the days between or for an all-day event that
+   * '9 AM', 'till 2 AM' on an event's last day, All day on the days between or for an all-day event that
    * has no lane left; on the days between of a timed event a week or longer, its dates ('25 Nov–3 Dec').
    */
   time: string;
@@ -432,7 +433,7 @@ export function buildMonth({ cursor, data, kept, now, failed }: MonthInput): Mon
       const state = stateOf(day);
       const onDay = state === 'kept' ? events.filter((event) => event.days.includes(day)) : [];
       const isToday = day === today;
-      // A timed event a week or longer comes after the day's own: its dates make its line wider than 'All day'
+      // A timed event a week or longer comes after the day's own: its dates make its line wider than All day
       // (measured: no date wording fits inside it), so listed last it folds first and never pushes another out.
       const ownTimed = onDay.filter((event) => !event.all_day);
       const timed = [...ownTimed.filter((event) => !longDates(event)), ...ownTimed.filter((event) => longDates(event))].map((event): MonthChip => ({
@@ -445,7 +446,7 @@ export function buildMonth({ cursor, data, kept, now, failed }: MonthInput): Mon
       // Today lists what is still to come first; what is over goes last, struck, and folds first.
       if (isToday) timed.sort((a, b) => Number(a.done) - Number(b.done));
       const spilled = (overflow.get(day) ?? []).map((event): MonthChip => ({
-        id: event.id, title: event.title, time: 'All day', dates: longDates(event), work: event.feed === 'work', done: false,
+        id: event.id, title: event.title, time: t('common.allDay'), dates: longDates(event), work: event.feed === 'work', done: false,
       }));
       const top = bars.reduce((lane, bar) => (bar.from <= column && bar.to >= column ? Math.max(lane, bar.lane) : lane), -1);
       return {
@@ -669,7 +670,7 @@ export function capLanes(week: MonthWeek, lanes: number): MonthWeek {
     days: week.days.map((cell) => ({
       ...cell,
       chips: [
-        ...moved.filter((bar) => covers(bar, cell.column)).map((bar): MonthChip => ({ id: bar.id, title: bar.title, time: 'All day', dates: bar.dates ?? null, work: bar.work, done: false })),
+        ...moved.filter((bar) => covers(bar, cell.column)).map((bar): MonthChip => ({ id: bar.id, title: bar.title, time: t('common.allDay'), dates: bar.dates ?? null, work: bar.work, done: false })),
         ...cell.chips,
       ],
       listRow: bars.reduce((row, bar) => (covers(bar, cell.column) ? Math.max(row, bar.lane + 1) : row), 0),
@@ -689,7 +690,7 @@ export function moreWords(total: number, shown: number, foldedAllDone: boolean):
 
 export type DayRow = {
   id: string;
-  /** '8 AM', 'All day', or 'Fri–Sun' for an all-day event over two to six days. */
+  /** '8 AM', t('common.allDay'), or 'Fri–Sun' for an all-day event over two to six days. */
   time: string;
   title: string;
   work: boolean;
@@ -769,7 +770,7 @@ export function dayCard(day: string, data: WallCalendarMonth | null, kept: KeptW
     // An event a week or longer keeps its dates on the line above its title (`span`), where a span with years
     // has the title's width; the time column keeps the day's own part of it.
     time: event.all_day
-      ? (event.days.length > 1 && !longDates(event) ? rangeWords(event) : 'All day')
+      ? (event.days.length > 1 && !longDates(event) ? rangeWords(event) : t('common.allDay'))
       : timedPart(event, day),
     title: event.title,
     work: event.feed === 'work',

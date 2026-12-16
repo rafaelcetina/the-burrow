@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n/index.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { agentPerson } from '../../actor.ts';
@@ -405,8 +406,8 @@ function restoreGrocery(db: DB, files: readonly ExportFile[], people: RestorePeo
 
 export const grocery: BurrowModule = {
   id: 'grocery',
-  title: 'Groceries',
-  nav: { label: 'Groceries', glyph: '🧺', href: '/grocery', order: 74 },
+  title: t('nav.groceries'),
+  nav: { label: t('nav.groceries'), glyph: '🧺', href: '/grocery', order: 74 },
   migrations: [
     {
       name: 'grocery/001_schema.sql',

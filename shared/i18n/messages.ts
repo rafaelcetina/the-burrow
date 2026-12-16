@@ -92,7 +92,8 @@ export type Messages = {
     nThings: string; // {n} things
     oneThing: string;
     nMore: string; // +{n} more
-    nMoreEarlier: string;
+    nMoreEarlier: string; // +{n} more ({earlier} earlier)
+    nEarlier: string; // +{n} earlier
     photoOnThisDay: string;
     musicPlaying: string;
     musicPaused: string;
@@ -167,6 +168,21 @@ export type Messages = {
     seconds: string;
     change: string;
     changes: string;
+  };
+  portal: {
+    signOut: string;
+    signOutFailed: string;
+    forKeepers: string;
+    more: string;
+    closeMore: string;
+    swipeCloseMore: string;
+    everyPlace: string;
+    allAround: string;
+    signInSub: string;
+    username: string;
+    password: string;
+    reload: string;
+    thatDidNotWork: string;
   };
 };
 
@@ -257,7 +273,8 @@ export const en: Messages = {
     nThings: '{n} things',
     oneThing: '1 thing',
     nMore: '+{n} more',
-    nMoreEarlier: '+{n} more earlier',
+    nMoreEarlier: '+{n} more ({earlier} earlier)',
+    nEarlier: '+{n} earlier',
     photoOnThisDay: 'on this day',
     musicPlaying: 'Playing',
     musicPaused: 'Paused',
@@ -332,6 +349,21 @@ export const en: Messages = {
     seconds: 'seconds',
     change: 'change',
     changes: 'changes',
+  },
+  portal: {
+    signOut: 'Sign out',
+    signOutFailed: "The Burrow couldn't sign you out. You're still signed in.",
+    forKeepers: 'For the Keepers',
+    more: 'More',
+    closeMore: 'Close the More menu',
+    swipeCloseMore: 'Swipe down or tap to close the More menu',
+    everyPlace: 'Every place in The Burrow',
+    allAround: 'All around The Burrow',
+    signInSub: 'sign in',
+    username: 'Username',
+    password: 'Password',
+    reload: 'Reload',
+    thatDidNotWork: 'that did not work',
   },
 };
 
@@ -422,7 +454,8 @@ export const es: Messages = {
     nThings: '{n} cosas',
     oneThing: '1 cosa',
     nMore: '+{n} más',
-    nMoreEarlier: '+{n} más de antes',
+    nMoreEarlier: '+{n} más ({earlier} de antes)',
+    nEarlier: '+{n} de antes',
     photoOnThisDay: 'un día como hoy',
     musicPlaying: 'Sonando',
     musicPaused: 'En pausa',
@@ -497,5 +530,20 @@ export const es: Messages = {
     seconds: 'segundos',
     change: 'cambio',
     changes: 'cambios',
+  },
+  portal: {
+    signOut: 'Salir',
+    signOutFailed: 'No se pudo cerrar la sesión. Sigues dentro.',
+    forKeepers: 'Para los guardianes',
+    more: 'Más',
+    closeMore: 'Cerrar el menú Más',
+    swipeCloseMore: 'Desliza hacia abajo o toca para cerrar Más',
+    everyPlace: 'Todos los rincones de La Madriguera',
+    allAround: 'Por toda La Madriguera',
+    signInSub: 'entrar',
+    username: 'Usuario',
+    password: 'Contraseña',
+    reload: 'Recargar',
+    thatDidNotWork: 'eso no funcionó',
   },
 };

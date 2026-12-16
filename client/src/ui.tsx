@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { formatLongDate, formatShortDate, t } from '../../shared/i18n/index.ts';
 
 /** The four printed corner ornaments. Chrome only — never on a work surface. */
 export function Corners() {
@@ -25,7 +26,8 @@ export function Masthead({ title, sub, small }: { title?: ReactNode; sub?: strin
       <p className="wordmark" style={small ? { fontSize: 15 } : undefined}>
         {title ?? (
           <>
-            The <span className="drop">Burrow</span>
+            {t('brand.theBurrow') === 'The Burrow' ? <>The <span className="drop">Burrow</span></>
+              : <>La <span className="drop">Madriguera</span></>}
           </>
         )}
       </p>
@@ -92,8 +94,6 @@ export function Flourish() {
 /** "1 day", not "1 days". A wall panel is read by children learning to read. */
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-export const LONG_DATE = (d: Date) =>
-  d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+export const LONG_DATE = (d: Date) => formatLongDate(d);
 
-export const SHORT_DATE = (d: Date) =>
-  d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' });
+export const SHORT_DATE = (d: Date) => formatShortDate(d);

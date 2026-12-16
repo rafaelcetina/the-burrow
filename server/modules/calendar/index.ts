@@ -30,6 +30,7 @@
  * only calendar files an export may ever hold are the ones those lanes name.
  */
 
+import { t } from '../../../shared/i18n/index.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { audit } from '../../audit.ts';
@@ -217,8 +218,8 @@ function restoreCalendar(db: DB, files: readonly ExportFile[], people: RestorePe
 
 export const calendar: BurrowModule = {
   id: 'calendar',
-  title: 'The Calendar',
-  nav: { label: 'The Calendar', glyph: '🗓', href: '/calendar', order: 18 },
+  title: t('nav.calendar'),
+  nav: { label: t('nav.calendar'), glyph: '🗓', href: '/calendar', order: 18 },
   migrations: [
     {
       name: 'calendar/001_schema.sql',

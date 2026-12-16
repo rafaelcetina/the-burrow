@@ -11,6 +11,9 @@
  * stand in a different zone without a fresh process.
  */
 
+import { intlLocale } from '../../../shared/i18n/locale.ts';
+
+
 /** The configurable house timezone: `BURROW_TZ`, then the local system timezone, then `'America/Chicago'`. */
 export function houseTimeZone(): string {
   return (
@@ -45,15 +48,16 @@ function dayFormatter(zone: string): Intl.DateTimeFormat {
 }
 
 function clockFormatter(zone: string): Intl.DateTimeFormat {
-  let fmt = clockFormatters.get(zone);
+  const key = `${intlLocale()}|${zone}`;
+  let fmt = clockFormatters.get(key);
   if (!fmt) {
-    fmt = new Intl.DateTimeFormat('en-US', {
+    fmt = new Intl.DateTimeFormat(intlLocale(), {
       timeZone: zone,
       hour: 'numeric',
       minute: '2-digit',
       hour12: true,
     });
-    clockFormatters.set(zone, fmt);
+    clockFormatters.set(key, fmt);
   }
   return fmt;
 }

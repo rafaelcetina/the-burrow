@@ -116,7 +116,7 @@ describe('the lane is on, through the seams the foundation cut', () => {
   test('its migration takes the name held for it, and the panel carries countdowns', async () => {
     const h = house();
     expect(countdowns.READY).toBe(true);
-    expect(countdowns.MIGRATIONS.map((m) => m.name)).toEqual(['calendar/003_countdowns.sql']);
+    expect(countdowns.MIGRATIONS.map((m) => m.name)).toEqual(['calendar/003_countdowns.sql', 'calendar/004_holidays.sql']);
     expect(Object.keys(RESERVED_MIGRATIONS)).toContain('calendar/003_countdowns.sql');
     expect(calendar.migrations.map((m) => m.name)).toContain('calendar/003_countdowns.sql');
     const res = await h.app.fetch(new Request('http://burrow.local/api/panel'), '192.0.2.42');

@@ -1,3 +1,4 @@
+import { t } from '../../../shared/i18n/index.ts';
 import { agentPerson, getUser, keeperPerson } from '../../actor.ts';
 import { audit } from '../../audit.ts';
 import { forbidden, badRequest } from '../../lib/http.ts';
@@ -18,7 +19,7 @@ export function musicPerson(ctx: Ctx): string {
   return id;
 }
 export const music: BurrowModule = {
-  id: 'music', title: 'Music', nav: { label: 'Music', glyph: '♫', href: '/music', order: 61 }, migrations,
+  id: 'music', title: t('nav.music'), nav: { label: t('nav.music'), glyph: '♫', href: '/music', order: 61 }, migrations,
   routes: [
     { method: 'GET', path: '/search', scope: 'music:read', handler: async ctx => {
       const { sections, message } = await searchCatalogue(musicPerson(ctx), ctx.url.searchParams.get('q') ?? '', ctx.req.signal); return { sections, message };

@@ -432,7 +432,7 @@ const CARRIED_COLUMNS: Record<string, readonly string[]> = {
   pensieve_front: ['rest_from', 'wake_at', 'set_by', 'set_at'],
   // Countdowns (wall beats Skylight F4): calendar/countdowns.json carries every column, its people by username.
   calendar_countdowns: ['id', 'kind', 'event_id', 'name', 'day', 'added_by', 'via'],
-  calendar_countdown_hidden: ['kind', 'person_id', 'day', 'hidden_by'],
+  calendar_countdown_hidden: ['kind', 'person_id', 'holiday_key', 'day', 'hidden_by'],
   // The wall's own events and the adding switch (wall beats F7): every column is in calendar/wall-events.json.
   ...CALENDAR_WALL_CARRIED,
   ...STUDY_CARRIED,

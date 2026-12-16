@@ -15,6 +15,7 @@ import type {
   TellyState,
 } from './api.ts';
 import type { IconName } from './icons.tsx';
+import { formatHomeDateLine, joinList, t, weekdayName } from '../../shared/i18n/index.ts';
 
 /**
  * THE DAY PLAN — what the home page says, worked out with no React in sight.
@@ -424,7 +425,7 @@ export function doneLine(done: readonly HomeItem[]): string {
   if (done.length === 0) return '';
   const named = done.map((item) => DONE_WORDS[item.key] ?? { words: item.title.toLocaleLowerCase(), plural: false });
   const plural = named.length > 1 || named[0]!.plural;
-  const sentence = `${joinWords(named.map((n) => n.words))} ${plural ? 'are' : 'is'} done.`;
+  const sentence = `${joinList(named.map((n) => n.words))} ${plural ? t('home.areDone') : t('home.isDone')}`;
   return sentence[0]!.toLocaleUpperCase() + sentence.slice(1);
 }
 
@@ -461,24 +462,16 @@ export function isYoungReader(person: { role: Person['role']; birthday?: string 
   return age === null || age < 11;
 }
 
-const WEEKDAY = new Intl.DateTimeFormat('en-GB', { weekday: 'long' });
-const DAY_MONTH = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
-
 /** "Saturday · 26 September" */
 export function homeDateLine(now: Date, timeZone?: string): string {
-  if (timeZone) {
-    const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone });
-    const dayMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone });
-    return `${weekday.format(now)} · ${dayMonth.format(now)}`;
-  }
-  return `${WEEKDAY.format(now)} · ${DAY_MONTH.format(now)}`;
+  return formatHomeDateLine(now, timeZone);
 }
 
 export function greeting(now: Date): string {
   const h = now.getHours();
-  if (h >= 5 && h < 12) return 'Good morning';
-  if (h >= 12 && h < 17) return 'Good afternoon';
-  return 'Good evening';
+  if (h >= 5 && h < 12) return t('greet.morning');
+  if (h >= 12 && h < 17) return t('greet.afternoon');
+  return t('greet.evening');
 }
 
 /**
@@ -503,14 +496,16 @@ export function birthdayLine(
     .sort((a, b) => a.days - b.days)[0];
   if (!soon || soon.days > 30) return null;
   const when = soon.days === 0
-    ? 'today'
+    ? t('home.whenToday')
     : soon.days === 1
-      ? 'tomorrow'
+      ? t('home.whenTomorrow')
       : soon.days < 7
-        ? `on ${WEEKDAY.format(soon.next)}`
-        : `in ${soon.days} days`;
+        ? t('home.whenOnWeekday', { weekday: weekdayName(soon.next) })
+        : t('home.whenInDays', { n: soon.days });
   if (soon.person.id === meId) {
-    return soon.days === 0 ? `Happy birthday! You are ${soon.age} today.` : `You turn ${soon.age} ${when}.`;
+    return soon.days === 0
+      ? t('home.happyBirthdayAge', { age: soon.age })
+      : t('home.youTurn', { age: soon.age, when });
   }
-  return `${soon.person.name} turns ${soon.age} ${when}.`;
+  return t('home.turns', { name: soon.person.name, age: soon.age, when });
 }
