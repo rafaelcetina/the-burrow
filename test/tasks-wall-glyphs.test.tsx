@@ -253,7 +253,7 @@ describe('2. the shared screens, as the wall draws them', () => {
     for (const g of GIRLS) expect(running.match(new RegExp(`data-person="${g.id}"`, 'g'))?.length).toBeGreaterThanOrEqual(2);
     // The parents' doors read "Mommy" and "Daddy" (drawn and spoken); their ids stay mum and dad.
     expect(running).toContain('<button class="zw-face" type="button" aria-label="Abrir con Mommy"><span class="tasks-person-mark" data-person="mum" data-size="56" role="img" aria-label="Mommy"><i>M</i></span><span class="zw-face-name">Mommy</span></button>');
-    expect(running).toContain('<button class="zw-face" type="button" aria-label="Open with Daddy’s PIN"><span class="tasks-person-mark" data-person="dad" data-size="56" role="img" aria-label="Daddy"><i>D</i></span><span class="zw-face-name">Daddy</span></button>');
+    expect(running).toContain('<button class="zw-face" type="button" aria-label="Abrir con Daddy"><span class="tasks-person-mark" data-person="dad" data-size="56" role="img" aria-label="Daddy"><i>D</i></span><span class="zw-face-name">Daddy</span></button>');
     expect(running).not.toMatch(/>(Mum|Dad)</);
     expect(running).toContain('<span class="zw-star" aria-hidden="true"></span>Halftime · 15 minutes left<span class="zw-star" aria-hidden="true"></span>');
     // The house: a drawn tick and cross beside the words; the waiting and off states keep "…" and "–", which P052 draws.

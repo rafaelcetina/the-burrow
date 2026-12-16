@@ -183,7 +183,7 @@ describe('ISC-17 · Browse, the screen (P8b)', () => {
       await s.press('Dejar de estudiar Recitation');
       expect((await h.call(NORA, 'GET', '/study/decks')).body.decks).toEqual([]);
       expect(textOf(s.html())).not.toContain('Estudiando');
-      await s.press('Decks');
+      await s.press('Mazos');
       expect(went).toEqual(['/remembrall']);
     } finally {
       h.restore();
@@ -201,10 +201,10 @@ describe('ISC-17 · Browse, the screen (P8b)', () => {
       return s;
     };
     try {
-      expect(controlsOf((await open(MAYA)).html())).toEqual(['a:Decks', 'a:Add', 'button:Dejar de estudiar', 'a:Agregar versículo', 'button:Dejar de estudiar']);
+      expect(controlsOf((await open(MAYA)).html())).toEqual(['a:Mazos', 'a:Agregar', 'button:Dejar de estudiar', 'a:Agregar versículo', 'button:Dejar de estudiar']);
       const parent = (await open(ALEX)).html();
       expect(controlsOf(parent)).toEqual([
-        'a:Decks',
+        'a:Mazos',
         'a:Opciones', 'a:Agregar', 'button:Empezar a estudiar',
         'a:Opciones', 'a:Orden de versículos', 'a:Agregar versículo', 'a:Esperando a un adulto', 'button:Empezar a estudiar',
       ]);

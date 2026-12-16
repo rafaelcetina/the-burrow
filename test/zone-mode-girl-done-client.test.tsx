@@ -94,7 +94,7 @@ describe('C47 who gets a Done', () => {
   });
   test('the words', () => {
     expect(zoneDoneLabel('Eli')).toBe('Marcar todas las zonas de Eli como listas');
-    expect(zoneGirlDoneLine('Eli')).toBe('Eli’s zones are marked done.');
+    expect(zoneGirlDoneLine('Eli')).toBe('Las zonas de Eli quedaron marcadas como listas.');
   });
 });
 
