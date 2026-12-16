@@ -414,7 +414,7 @@ describe('the week view', () => {
     expect(selected).toContain('class="cal-detail-backdrop touch-only"');
     expect(offline.match(/class="cal-wk-day"/g) ?? []).toHaveLength(7);
     expect(offline).toContain('data-cal-state="not-connected"');
-    expect(offline).toContain('The Calendar isn&#x27;t connected yet');
+    expect(offline).toContain('El calendario aún no está conectado');
   });
 
   test('month and week obey the same today prop without consulting a clock in CalendarView', () => {

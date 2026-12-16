@@ -65,25 +65,25 @@ describe('the family clock survives both DST boundaries', () => {
     expect(new Date(startOfDay('2026-03-09')).toISOString()).toBe('2026-03-09T05:00:00.000Z');
   });
 
-  test('a 2pm event reads 2:00 PM on both boundary days, in ASCII', () => {
+  test('a 2pm event reads 2:00 p.m. on both boundary days, in ASCII', () => {
     const fall = clockLabel(iso('2026-11-01T20:00:00Z')); // 2pm CST
     const spring = clockLabel(iso('2026-03-08T19:00:00Z')); // 2pm CDT
-    expect(fall).toBe('2:00 PM');
-    expect(spring).toBe('2:00 PM');
+    expect(fall).toBe('2:00 p.m.');
+    expect(spring).toBe('2:00 p.m.');
     // ICU puts U+202F before the meridiem in recent versions. A label that
     // LOOKS right and compares unequal is the drift this normalisation exists
     // for, so the bytes are asserted, not just the appearance.
-    expect([...fall].map((c) => c.codePointAt(0))).toEqual([50, 58, 48, 48, 32, 80, 77]);
+    expect([...fall].map((c) => c.codePointAt(0))).toEqual([50, 58, 48, 48, 32, 112, 46, 109, 46]);
     expect(fall).not.toContain(' ');
     expect(fall).not.toContain(' ');
-    // 18:05Z is after the 07:00Z switch, so it is CST: 12:05 PM.
-    expect(clockLabel(iso('2026-11-01T18:05:00Z'))).toBe('12:05 PM');
+    // 18:05Z is after the 07:00Z switch, so it is CST: 12:05 p.m.
+    expect(clockLabel(iso('2026-11-01T18:05:00Z'))).toBe('12:05 p.m.');
     // Midnight that STARTS the fall-back day is still CDT, at 05:00Z. (06:00Z
-    // on that date is 1:00 AM, not midnight — the hour has not repeated yet.)
-    expect(clockLabel(iso('2026-11-01T05:00:00Z'))).toBe('12:00 AM');
-    expect(clockLabel(iso('2026-11-01T06:00:00Z'))).toBe('1:00 AM');
+    // on that date is 1:00 a.m., not midnight — the hour has not repeated yet.)
+    expect(clockLabel(iso('2026-11-01T05:00:00Z'))).toBe('12:00 a.m.');
+    expect(clockLabel(iso('2026-11-01T06:00:00Z'))).toBe('1:00 a.m.');
     // …and the same wall-clock hour again, an hour later, now on CST.
-    expect(clockLabel(iso('2026-11-01T07:00:00Z'))).toBe('1:00 AM');
+    expect(clockLabel(iso('2026-11-01T07:00:00Z'))).toBe('1:00 a.m.');
   });
 
   test('an all-day event lands on the date Google shows, end_date being EXCLUSIVE', () => {
@@ -133,8 +133,8 @@ describe('the family clock survives both DST boundaries', () => {
     // one hour of calendar, entirely inside the same local day.
     const event = toEvent(timedRow('repeated', '2026-11-01T05:30:00Z', '2026-11-01T07:30:00Z'));
     expect(event.days).toEqual([FALL_BACK]);
-    expect(event.start_label).toBe('12:30 AM');
-    expect(event.end_label).toBe('1:30 AM');
+    expect(event.start_label).toBe('12:30 a.m.');
+    expect(event.end_label).toBe('1:30 a.m.');
   });
 
   test('calendar-date arithmetic is pure, and day enumeration is capped', () => {

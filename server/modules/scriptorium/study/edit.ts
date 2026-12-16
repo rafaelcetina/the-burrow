@@ -103,7 +103,7 @@ export function readFields(db: DB, kind: NoteKind, value: unknown): { fields: St
   if (kind === 'cloze') {
     const text = fieldNodes(db, o.text, 'Text', kind);
     const numbers = clozeNumbers(text);
-    if (numbers.length === 0) throw badRequest('a Cloze card needs al menos one {{c1::...}} blank in Text');
+    if (numbers.length === 0) throw badRequest('una tarjeta Cloze necesita al menos un espacio {{c1::...}} en Text');
     if (numbers.length > MAX_CLOZES || numbers.at(-1)! > MAX_CLOZES) throw badRequest(`a Cloze card has at most ${MAX_CLOZES} blanks`);
     fields = { text, extra: fieldNodes(db, o.extra, 'Extra', kind) };
   } else {

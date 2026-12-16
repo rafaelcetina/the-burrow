@@ -123,6 +123,6 @@ describe('the build route proposes and writes nothing', () => {
     const h = routeHouse();
     const { status, body } = await h.call(ALEX, 'POST', '/study/piles/build', { reference: 'John 11:35', text: 'Wept.' });
     expect(status).toBe(400);
-    expect(body.message).toBe('a verse needs at least two words');
+    expect(body.message).toBe('un versículo necesita al menos dos palabras');
   });
 });

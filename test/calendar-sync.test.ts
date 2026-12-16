@@ -286,9 +286,9 @@ describe('a sync replaces one feed\'s window, atomically', () => {
       ['family:evt_soccer', 'Soccer practice'], // 1:00 PM
       ['work:evt_standup', 'Morning standup'], // 1:30 PM
     ]);
-    expect(today[1]!.start_label).toBe('1:00 PM');
-    expect(today[1]!.end_label).toBe('2:30 PM');
-    expect(today[2]!.start_label).toBe('1:30 PM');
+    expect(today[1]!.start_label).toBe('1:00 p.m.');
+    expect(today[1]!.end_label).toBe('2:30 p.m.');
+    expect(today[2]!.start_label).toBe('1:30 p.m.');
     expect(today[0]!.days).toEqual(['2026-08-29', '2026-08-30', '2026-08-31']);
 
     // A weekly recurrence is one row per instance, each on its own day.
