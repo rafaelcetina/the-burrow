@@ -16,6 +16,7 @@
  */
 import type { MapWeather, MapWeatherDay } from '../../api.ts';
 import { houseDay } from '../home/header.ts';
+import { t, type MessageKey } from '../../../../shared/i18n/index.ts';
 
 /** Weather older than this is not current (ISC-32): the server's rule, applied again on the wall's clock. */
 export const WEATHER_MAX_AGE_MS = 2 * 60 * 60 * 1_000;
@@ -43,7 +44,7 @@ export const SKY: Readonly<Record<string, { word: string; mark: string }>> = {
 
 /** The sky's word, or null for a sky the wall does not know (it then names no sky). */
 export function skyWord(condition: string): string | null {
-  return Object.hasOwn(SKY, condition) ? SKY[condition]!.word : null;
+  return Object.hasOwn(SKY, condition) ? t(`wallUi.sky.${condition}` as MessageKey) : null;
 }
 
 /** The kit mark for a sky, or null. */
@@ -52,6 +53,11 @@ export function skyMark(condition: string): string | null {
 }
 
 /** A temperature as the wall prints it: whole degrees and the degree sign. */
+/** A temperature said for a screen reader: "54 degrees". */
+export function degreesWords(shown: string): string {
+  return t('wallUi.weather.degrees', { n: shown.slice(0, -1) });
+}
+
 export function degrees(value: number | null): string | null {
   if (value === null || !Number.isFinite(value)) return null;
   const whole = Math.round(value);
@@ -61,9 +67,9 @@ export function degrees(value: number | null): string | null {
 /** How old a reading is, in words: "40 minutes old", "3 hours old". */
 export function ageWords(ms: number): string {
   const minutes = Math.max(1, Math.floor(ms / 60_000));
-  if (minutes < 60) return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'} old`;
+  if (minutes < 60) return t(minutes === 1 ? 'wallUi.weather.minOld' : 'wallUi.weather.minsOld', { n: minutes });
   const hours = Math.floor(minutes / 60);
-  return `${hours} ${hours === 1 ? 'hour' : 'hours'} old`;
+  return t(hours === 1 ? 'wallUi.weather.hourOld' : 'wallUi.weather.hoursOld', { n: hours });
 }
 
 /**
@@ -117,7 +123,7 @@ export function forecastFor(weather: MapWeather | undefined, day: string, now: D
   const high = degrees(entry.high);
   const low = degrees(entry.low);
   if (!word && !high && !low) return null;
-  const label = [word, high ? `high ${high.slice(0, -1)} degrees` : null, low ? `low ${low.slice(0, -1)} degrees` : null]
+  const label = [word, high ? t('wallUi.weather.highDegrees', { n: high.slice(0, -1) }) : null, low ? t('wallUi.weather.lowDegrees', { n: low.slice(0, -1) }) : null]
     .filter(Boolean).join(', ');
   return { day, word, mark: skyMark(entry.condition), high, low, label };
 }

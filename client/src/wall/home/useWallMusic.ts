@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, type WallMusicResult, type WallMusicState } from '../../api.ts';
 import { wallMusicProblem, wallNextRead, wallTakeoverWords } from './music-live.ts';
+import { t } from '../../../../shared/i18n/index.ts';
 
 /** A question the wall asks before it replaces a family member's music (ISC-215). */
 export type WallMusicQuestion = { words: string; replace: () => void; keep: () => void };
@@ -69,7 +70,7 @@ export function useWallMusic(): WallMusic {
           setQuestion({ words: wallTakeoverWords(result), replace: () => { void send(token); }, keep: () => setQuestion(null) });
         } else setProblem(wallMusicProblem(result));
       } catch (error) {
-        if (alive.current) setProblem(error instanceof Error && error.message ? error.message : 'The speakers did not answer. Try again in a moment.');
+        if (alive.current) setProblem(error instanceof Error && error.message ? error.message : t('wallUi.musicLive.didNotAnswer'));
       } finally {
         settledAt.current = ++count.current;
         if (alive.current) {

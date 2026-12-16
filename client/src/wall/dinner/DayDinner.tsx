@@ -15,6 +15,7 @@ import { KitPicture } from '../kit/KitPicture.tsx';
 import type { KitLists } from '../kit/kit.ts';
 import { dinnerOn } from './dinner.ts';
 import './wall-dinner.css';
+import { t } from '../../../../shared/i18n/index.ts';
 
 export const READY: boolean = true;
 
@@ -27,7 +28,7 @@ export function DayDinner({ dinner, day, on, kit }: DayDinnerProps) {
   return (
     <span className="wall-day-dinner" data-on={on} data-dinner={day}>
       <span className="wall-day-dinner-mark" aria-hidden="true"><KitPicture place="mark" name="dinner" on={on} size={28} kit={kit} /></span>
-      <span className="wall-day-dinner-word">Dinner</span>
+      <span className="wall-day-dinner-word">{t('wallUi.dinner.word')}</span>
       <span className="wall-day-dinner-dish">{dish}</span>
     </span>
   );

@@ -170,6 +170,7 @@ html.wall-doc #root { height: 100%; overflow: hidden; }
 .wall-today-notice-line { display: flex; align-items: baseline; flex: 1; min-width: 0; white-space: nowrap; }
 .wall-today-notice-name { flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wall-today-notice-status { flex: none; white-space: pre; }
+.wall-today-notice-before { flex: none; white-space: pre; }
 /* A diamond, so the notice is told by its shape as well as its words. */
 .wall-today-notice::before {
   content: ""; flex: none; width: 13px; height: 13px; border: 2px solid currentColor; transform: rotate(45deg);

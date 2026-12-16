@@ -18,8 +18,9 @@
 import type { MapWeather } from '../../api.ts';
 import { KitPicture } from '../kit/KitPicture.tsx';
 import type { KitLists } from '../kit/kit.ts';
-import { currentWeather } from './sky.ts';
+import { currentWeather, degreesWords } from './sky.ts';
 import './wall-weather.css';
+import { t } from '../../../../shared/i18n/index.ts';
 
 export const READY: boolean = true;
 
@@ -29,9 +30,10 @@ export type HeaderWeatherProps = { weather: MapWeather | undefined; now: Date; k
 export function HeaderWeather({ weather, now, kit }: HeaderWeatherProps) {
   const sky = currentWeather(weather, now);
   if (!sky) return null;
+  const temp = sky.temperature ? `, ${degreesWords(sky.temperature)}` : '';
   const said = sky.kind === 'current'
-    ? `${sky.word}${sky.temperature ? `, ${sky.temperature.slice(0, -1)} degrees` : ''}`
-    : `Weather ${sky.age}: ${sky.word}${sky.temperature ? `, ${sky.temperature.slice(0, -1)} degrees` : ''}`;
+    ? `${sky.word}${temp}`
+    : t('wallUi.weather.oldSaid', { age: sky.age, word: sky.word, temp });
   return (
     <div className="wall-wx" data-wx={sky.kind} role="img" aria-label={said}>
       <span className="wall-wx-mark" data-mark={sky.mark} aria-hidden="true"><KitPicture place="wx" name={sky.mark} on="ground" size={64} kit={kit} /></span>

@@ -1,4 +1,5 @@
 import type { WallMusicList, WallMusicResult, WallMusicRoom, WallMusicState } from '../../api.ts';
+import { t } from '../../../../shared/i18n/index.ts';
 
 /**
  * The home board's Music card in pass 2 (run ISA burrow-wall-command-center
@@ -68,14 +69,14 @@ export function wallNowPlaying(state: WallMusicState, shown: string | null = nul
   const lead = leaders.sort((a, b) => rank(a) - rank(b) || state.rooms.indexOf(a) - state.rooms.indexOf(b))[0];
   if (!lead) return null;
   const others = Math.max(0, lead.members.length - 1);
-  const rooms = others === 0 ? lead.name : `${lead.name} + ${others} ${others === 1 ? 'room' : 'rooms'}`;
+  const rooms = others === 0 ? lead.name : (others === 1 ? t('wallUi.music.roomPlusOne', { name: lead.name }) : t('wallUi.music.roomPlusN', { name: lead.name, n: others }));
   const title = lead.title.trim();
   const status = lead.state === 'Playing' ? 'playing' : 'paused';
   return {
     room: lead.id,
     // A speaker with no title says which speaker and whether it plays, and invents no track (ISC-164).
     title: title || rooms,
-    by: lead.artist.trim() || (title ? lead.name : status === 'playing' ? 'Playing' : 'Paused'),
+    by: lead.artist.trim() || (title ? lead.name : status === 'playing' ? t('wall.musicPlaying') : t('wall.musicPaused')),
     rooms,
     state: status,
     members: lead.members,
@@ -113,13 +114,13 @@ export function wallToggleRoom(state: WallMusicState, chosen: readonly string[],
 /** The question asked before the wall replaces a family member's music (ISC-215), in words. */
 export function wallTakeoverWords(result: Extract<WallMusicResult, { outcome: 'takeover' }>): string {
   const people = result.question.people;
-  const whose = people.map((p) => (p.tv ? `The TV is playing in ${p.room}` : `${p.name}'s music is playing in ${p.room}`));
-  const lead = whose.length ? `${whose.join('. ')}.` : 'Music is playing there.';
-  return result.question.requested ? `${lead} Play ${result.question.requested} instead?` : `${lead} Move this music there?`;
+  const whose = people.map((p) => (p.tv ? t('wallUi.musicLive.tvPlaying', { room: p.room }) : t('wallUi.musicLive.musicPlaying', { name: p.name, room: p.room })));
+  const lead = whose.length ? `${whose.join('. ')}.` : t('wallUi.musicLive.playingThere');
+  return result.question.requested ? t('wallUi.musicLive.playInstead', { lead, requested: result.question.requested }) : t('wallUi.musicLive.moveHere', { lead });
 }
 
 /** What a finished command leaves on the card: nothing when it was confirmed, a plain line otherwise. */
 export function wallMusicProblem(result: WallMusicResult): string {
   if ('outcome' in result) return result.outcome === 'unknown' ? result.message : '';
-  return result.message ?? 'The speakers did not take that. Try again in a moment.';
+  return result.message ?? t('wallUi.musicLive.didNotTake');
 }
