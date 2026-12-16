@@ -164,17 +164,17 @@ export function MapMusicModal({ device, onClose }: { device: MapDevice; onClose:
       <button type="button" className="map-music-close" onClick={onClose} aria-label="Close music">×</button>
       <h2 id="map-music-title">Music · {current?.display_name ?? device.display_name}</h2>
       <p>These controls change the real house speakers.</p>
-      <p>{current?.extra?.title ?? 'No current song supplied'}{current?.extra?.artist ? ` · ${current.extra.artist}` : ''}</p>
+      <p>{current?.extra?.title ?? 'No hay canción actual'}{current?.extra?.artist ? ` · ${current.extra.artist}` : ''}</p>
       {current?.extra?.group_members && current.extra.group_members.length > 1 ? <p>Grouped with {current.extra.group_members.map(id => speakers.find(d => d.entity_id === id)?.display_name ?? 'another room').join(', ')}. A room action separates this speaker first.</p> : null}
       {!controls?.music.available ? <p role="status">{controls?.music.message ?? 'Checking the house…'}</p> : null}
       <div className="map-music-actions">
         <button type="button" disabled={!mayControl || pending} onClick={() => void command('play')}>Resume this room</button>
         <button type="button" disabled={!mayControl || pending} onClick={() => void command('pause')}>Pause this room</button>
       </div>
-      <label>Search Spotify songs and playlists<input value={query} maxLength={120} onChange={e => { setQuery(e.currentTarget.value); setOffset(0); }} placeholder="Leave blank for saved playlists" /></label>
+      <label>Buscar canciones y playlists en Spotify<input value={query} maxLength={120} onChange={e => { setQuery(e.currentTarget.value); setOffset(0); }} placeholder="Déjalo vacío para playlists guardadas" /></label>
       {loading ? <p role="status">Looking for music…</p> : null}
       {catalogueProblem ? <p role="alert">{catalogueProblem}</p> : null}
-      {!loading && !catalogueProblem && !items.length ? <p>No Spotify items found.</p> : null}
+      {!loading && !catalogueProblem && !items.length ? <p>No se encontró nada en Spotify.</p> : null}
       <ul className="map-music-results" aria-busy={loading}>{items.map(item => <li key={item.selection}><button type="button" aria-pressed={selected?.item.selection === item.selection} onClick={() => { rememberViewport(); setSelected(controls ? { item, topology: controls.music.topology } : null); }} disabled={pending || loading || !controls}>
         <strong>{item.title}</strong><span>{item.artist ? `${item.artist} · ` : ''}{item.type}</span>
       </button></li>)}</ul>

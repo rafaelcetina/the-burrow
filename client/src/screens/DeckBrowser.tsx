@@ -5,16 +5,17 @@ import { back, forgetOpened, initialOpened, useOpened } from '../navigation.ts';
 import { saysGone } from '../read-failure.ts';
 import { Masthead, plural } from '../ui.tsx';
 import { NoteEditor } from './NoteEditor.tsx';
+import { COMMON } from '../../../shared/ui-es.ts';
 
 /** The card editor's opened level (O19): the card's id, or the new-card marker. Never the card itself. */
 type DeckEditorLevel = string;
 const NEW_CARD = 'new';
 
 const KIND_LABEL: Record<NoteKind, string> = {
-  basic: 'Basic',
-  basic_reversed: 'Both ways',
-  cloze: 'Fill the blank',
-  verse: 'Verse',
+  basic: 'Básica',
+  basic_reversed: 'Los dos sentidos',
+  cloze: 'Completar espacio',
+  verse: 'Versículo',
 };
 
 type DeckPage = Awaited<ReturnType<typeof api.deckNotes>>;
@@ -148,7 +149,7 @@ export function DeckBrowser({
       return;
     }
     if (page === null && !saysGone(error)) {
-      setEditorProblem('That card could not be opened just now. Tap edit to try again.');
+      setEditorProblem('No se pudo abrir esa tarjeta ahora. Toca editar para intentar de nuevo.');
       return;
     }
     forgetOpened('deck:editor');
@@ -206,12 +207,12 @@ export function DeckBrowser({
 
   return (
     <div className="touch scripture-page db-page">
-      <Masthead title={deck?.name ?? 'Deck'} sub={cards ? `${plural(cards.length, 'card')}${answered ? ' found' : ''}` : undefined} />
+      <Masthead title={deck?.name ?? 'Mazo'} sub={cards ? `${plural(cards.length, 'tarjeta', 'tarjetas')}${answered ? ' encontradas' : ''}` : undefined} />
 
       <div className="pad stack">
-        <button className="back" onClick={() => back('/remembrall', go)}>Back to the shelf</button>
+        <button className="back" onClick={() => back('/remembrall', go)}>Volver al estante</button>
         <div className="db-actions">
-          <button className="cta" onClick={() => openEditor(NEW_CARD)}>＋ Add a card</button>
+          <button className="cta" onClick={() => openEditor(NEW_CARD)}>＋ Agregar tarjeta</button>
           {me.role === 'admin' ? (
             <a
               className="cta quiet"
@@ -221,23 +222,23 @@ export function DeckBrowser({
                 go('/illuminator');
               }}
             >
-              ✦ The Illuminator
+              ✦ El Illuminator
             </a>
           ) : null}
         </div>
 
         <input
           className="field"
-          placeholder="search this deck"
+          placeholder="buscar en este mazo"
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
 
         {editorProblem ? <p className="meta" role="status">{editorProblem}</p>
-          : editing !== null && editing !== NEW_CARD ? <p className="meta" role="status">Opening the card…</p> : null}
+          : editing !== null && editing !== NEW_CARD ? <p className="meta" role="status">Abriendo la tarjeta…</p> : null}
 
         {cards === null ? (
-          <p className="meta" role="status">{searchFailed ? 'That search did not finish. Change it to try again.' : 'Searching…'}</p>
+          <p className="meta" role="status">{searchFailed ? 'La búsqueda no terminó. Cambia las palabras e intenta de nuevo.' : 'Buscando…'}</p>
         ) : null}
 
         {(cards ?? []).map((n) => (
@@ -246,7 +247,7 @@ export function DeckBrowser({
               <div className="grow">
                 <div className="name">{summarise(n)}</div>
                 <div className="meta">
-                  {KIND_LABEL[n.kind] ?? n.kind} · {plural(n.cards, 'card')}
+                  {KIND_LABEL[n.kind] ?? n.kind} · {plural(n.cards, 'tarjeta', 'tarjetas')}
                   {n.tags ? ` · ${n.tags}` : ''}
                 </div>
               </div>
@@ -256,7 +257,7 @@ export function DeckBrowser({
                 <div className="divider" />
                 <div className="row">
                   {canChange ? <button className="pill btn btn-quiet" onClick={() => openEditor(n.id)}>
-                    edit
+                    {COMMON.edit.toLowerCase()}
                   </button> : null}
                   <NoteDeleteControl
                     allowed={n.kind === 'verse' ? canDeleteVerse : canChange}
@@ -276,7 +277,7 @@ export function DeckBrowser({
         {cards?.length === 0 ? (
           <div className="card">
             <p className="meta" style={{ textAlign: 'center', margin: 0 }}>
-              {answered ? 'Nothing matches that.' : 'This deck is empty. Add the first card.'}
+              {answered ? 'Nada coincide con eso.' : 'Este mazo está vacío. Agrega la primera tarjeta.'}
             </p>
           </div>
         ) : null}
@@ -290,13 +291,13 @@ export function NoteDeleteControl({allowed,confirming,deleteEverywhere=false,onC
   allowed:boolean; confirming:boolean; deleteEverywhere?:boolean; onConfirm:()=>void; onDelete:()=>void; onKeep:()=>void;
 }) {
   if (!allowed) return null;
-  if (!confirming) return <button className="pill btn btn-quiet btn-danger" onClick={onConfirm}>delete</button>;
+  if (!confirming) return <button className="pill btn btn-quiet btn-danger" onClick={onConfirm}>{COMMON.delete.toLowerCase()}</button>;
   const buttons=<>
-    <button className="pill btn btn-quiet btn-danger" onClick={onDelete}>really delete</button>
-    <button className="pill btn btn-quiet" onClick={onKeep}>keep it</button>
+    <button className="pill btn btn-quiet btn-danger" onClick={onDelete}>borrar de verdad</button>
+    <button className="pill btn btn-quiet" onClick={onKeep}>conservarla</button>
   </>;
   return deleteEverywhere ? <div className="stack">
-    <p className="meta" style={{margin:0}}>This removes the verse from the Burrow and erases everyone’s Burrow history for it. The verse will be removed from everyone’s Anki, phones included, on their next sync. Anki keeps its old answers only in its stats.</p>
+    <p className="meta" style={{margin:0}}>Esto quita el versículo de The Burrow y borra el historial de todos. El versículo se quitará del Anki de todos, teléfonos incluidos, en su próxima sincronización. Anki solo conserva las respuestas viejas en sus estadísticas.</p>
     <div className="row">{buttons}</div>
   </div> : buttons;
 }

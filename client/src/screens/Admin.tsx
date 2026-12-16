@@ -149,7 +149,7 @@ export function GuestAccessFields({
           disabled={pending}
           onClick={() => onStandingChange(!disabled)}
         >
-          {disabled ? 'Enable this guest' : 'Disable this guest'}
+          {disabled ? 'Activar a este invitado' : 'Desactivar a este invitado'}
         </button>
       </div>
     </>
@@ -205,7 +205,7 @@ export function LadderRungRow({
     <li className={presentation.className}>
       <span>{rung.label}</span>
       <small>
-        Level {rung.index} · {presentation.status}
+        Nivel {rung.index} · {presentation.status}
       </small>
     </li>
   );
@@ -222,8 +222,8 @@ export function LadderPassageRow({ passage }: { passage: LadderPassage }) {
         <strong>
           {passage.waiting_for ? waitingLine(passage.waiting_for) : (
             <>
-              Level {passage.level} of {passage.max_level}
-              {passage.level < passage.max_level ? ' · growing' : ' · complete'}
+              Nivel {passage.level} de {passage.max_level}
+              {passage.level < passage.max_level ? ' · creciendo' : ' · completo'}
             </>
           )}
         </strong>
@@ -943,7 +943,7 @@ function PeopleArea() {
           ) : null}
           <div className="ad-actions">
             <button className="ad-button ad-button-primary btn" type="submit" disabled={pending}>
-              {pending ? 'Saving…' : 'Save this person'}
+              {pending ? 'Guardando…' : 'Guardar a esta persona'}
             </button>
             <button
               className="ad-button btn btn-quiet"
@@ -1025,7 +1025,7 @@ function PeopleArea() {
                   {pending ? 'Making the card…' : `Yes, add ${adding.name}`}
                 </button>
                 <button className="ad-button btn btn-quiet" type="button" onClick={() => setAddConfirm(false)}>
-                  Go back
+                  Volver
                 </button>
               </div>
             </>
@@ -1204,7 +1204,7 @@ function SecretPanel({
             <button className="ad-button ad-button-primary btn" type="button" disabled={pending} onClick={onConfirm}>
               {pending ? 'Changing…' : 'Yes, change the password'}
             </button>
-            <button className="ad-button btn btn-quiet" type="button" onClick={onBack}>Go back</button>
+            <button className="ad-button btn btn-quiet" type="button" onClick={onBack}>Volver</button>
           </div>
         </>
       )}
@@ -1521,7 +1521,7 @@ function RemembrallArea() {
               disabled={saving}
               onClick={() => void changePrefs({ params_id: params.trim() || null }, paramsEdit)}
             >
-              Save scheduler set
+              Guardar ajustes del planificador
             </button>
           </div>
         </div>
@@ -1537,7 +1537,7 @@ function RemembrallArea() {
           </div>
           <div className="ad-ladder-list">
             {ladder.length === 0 ? (
-              <p className="ad-ladder-empty">No verse passages are on this shelf yet.</p>
+              <p className="ad-ladder-empty">Aún no hay pasajes de versículos en este estante.</p>
             ) : null}
             {ladder.map((passage) => (
               <LadderPassageRow passage={passage} key={passage.passage_key} />
@@ -1648,7 +1648,7 @@ function OverviewTable({ rows }: { rows: AdminOverview[] | null }) {
           </tbody>
         </table>
       </div>
-      {rows === null ? <p className="meta">Opening the family shelves…</p> : null}
+      {rows === null ? <p className="meta">Abriendo los estantes de la familia…</p> : null}
     </div>
   );
 }
@@ -1733,8 +1733,8 @@ function SessionsLogArea() {
               </button>
             </article>
           ))}
-          {sessions?.length === 0 ? <p className="meta ad-empty">No live sessions.</p> : null}
-          {sessions === null ? <p className="meta">Opening the session list…</p> : null}
+          {sessions?.length === 0 ? <p className="meta ad-empty">No hay sesiones activas.</p> : null}
+          {sessions === null ? <p className="meta">Abriendo la lista de sesiones…</p> : null}
         </div>
       </div>
 
@@ -1764,7 +1764,7 @@ function SessionsLogArea() {
             </article>
           ))}
           {rows?.length === 0 ? <p className="meta">Nothing matches those filters.</p> : null}
-          {rows === null ? <p className="meta">Opening the log…</p> : null}
+          {rows === null ? <p className="meta">Abriendo el registro…</p> : null}
         </div>
       </div>
     </section>
@@ -1869,7 +1869,7 @@ function IlluminatorAdminBlock() {
           </tbody>
         </table>
       </div>
-      {settings === null ? <p className="meta">Opening the painting ledger…</p> : null}
+      {settings === null ? <p className="meta">Abriendo el libro de pinturas…</p> : null}
       <p className="meta">
         Every generation and its prompt is in the audit trail below. Set the actions filter to <code>ai.</code>
       </p>
@@ -2103,8 +2103,8 @@ function AgentKeysArea() {
               )}
             </article>
           ))}
-          {tokens?.length === 0 ? <p className="meta ad-empty">No agent keys yet.</p> : null}
-          {tokens === null ? <p className="meta">Opening the key list…</p> : null}
+          {tokens?.length === 0 ? <p className="meta ad-empty">Aún no hay llaves de agente.</p> : null}
+          {tokens === null ? <p className="meta">Abriendo la lista de llaves…</p> : null}
         </div>
       </div>
 

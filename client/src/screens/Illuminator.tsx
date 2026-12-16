@@ -40,12 +40,12 @@ type GroupDefinition = {
 };
 
 const GROUPS: GroupDefinition[] = [
-  { label: 'Recite', kinds: ['recite'], note: 'reference and words, both ways' },
-  { label: 'The ladder', kinds: ['ladder'], note: 'built up blank by blank' },
-  { label: 'First letters', kinds: ['first-letters'], note: 'one guide per verse' },
-  { label: 'Chain & scramble', kinds: ['chain', 'scramble'], note: 'sequence and order' },
-  { label: 'The illumination', kinds: ['illumination'], note: 'look, then recite' },
-  { label: 'Good questions', kinds: ['question'], note: 'written by the model, yours to edit' },
+  { label: 'Recitar', kinds: ['recite'], note: 'referencia y palabras, en ambos sentidos' },
+  { label: 'La escalera', kinds: ['ladder'], note: 'espacio por espacio' },
+  { label: 'Primeras letras', kinds: ['first-letters'], note: 'una guía por versículo' },
+  { label: 'Cadena y mezcla', kinds: ['chain', 'scramble'], note: 'secuencia y orden' },
+  { label: 'La iluminación', kinds: ['illumination'], note: 'mira, luego recita' },
+  { label: 'Buenas preguntas', kinds: ['question'], note: 'escritas por el modelo, tuyas para editar' },
 ];
 
 export type IlluminatorGroup = GroupDefinition & {
@@ -136,7 +136,7 @@ export function Illuminator({
       setPhase('idle');
     } catch (error) {
       setPhase('idle');
-      setProblem(problemMessage(error, 'That reference did not resolve in the family Bible.'));
+      setProblem(problemMessage(error, 'Esa referencia no se resolvió en la Biblia de la familia.'));
     } finally {
       working.current = false;
     }
@@ -158,7 +158,7 @@ export function Illuminator({
       return next;
     } catch (error) {
       setPhase('idle');
-      setProblem(problemMessage(error, 'That change did not stay on the page.'));
+      setProblem(problemMessage(error, 'Ese cambio no se quedó en la página.'));
       return null;
     } finally {
       working.current = false;
@@ -183,7 +183,7 @@ export function Illuminator({
     if (!draft || working.current) return;
     const userIds = approvedLearnerIds(draft);
     if (!userIds.length) {
-      setProblem('Choose at least one child before approving the set.');
+      setProblem('Elige al menos un niño antes de aprobar el conjunto.');
       return;
     }
     working.current = true;
@@ -195,7 +195,7 @@ export function Illuminator({
       setPhase('approved');
     } catch (error) {
       setPhase('idle');
-      setProblem(problemMessage(error, 'The set did not reach the family deck.'));
+      setProblem(problemMessage(error, 'El conjunto no llegó al mazo familiar.'));
     } finally {
       working.current = false;
     }
@@ -205,7 +205,7 @@ export function Illuminator({
     <div className="il-page">
       <Masthead
         title="The Illuminator"
-        sub="Give it a passage. It sets the type; you approve the page."
+        sub="Dale un pasaje. Él elige el tipo; tú apruebas la página."
       />
       <IlluminatorView
         reference={reference}
@@ -315,13 +315,13 @@ export function IlluminatorView({
   const paintPromptField = (
     <label className="il-paint-prompt">
       <span className="il-paint-prompt-label">
-        Paint it your way — your words go to the painter exactly as written
+        Píntalo a tu manera — tus palabras van al pintor tal como las escribes
       </span>
       <input
         type="text"
         maxLength={300}
         value={paintPrompt}
-        placeholder="any picture that will make this verse stick — cartoon, photo, anything"
+        placeholder="cualquier imagen que haga pegar este versículo — caricatura, foto, lo que sea"
         disabled={busy || phase === 'approved'}
         onChange={(event) => onPaintPrompt(event.target.value)}
       />
@@ -340,7 +340,7 @@ export function IlluminatorView({
     <div className="il-desk">
       <form className="card il-reference" onSubmit={onGenerate}>
         <label className="il-cap" htmlFor="illuminator-reference">
-          The passage
+          El pasaje
         </label>
         <div className="il-reference-row">
           <input
@@ -357,10 +357,10 @@ export function IlluminatorView({
             disabled={busy || !reference.trim()}
           >
             {phase === 'resolving'
-              ? 'Finding the passage…'
+              ? 'Buscando el pasaje…'
               : phase === 'generating'
-                ? 'Setting the type…'
-                : 'Generate the set'}
+                ? 'Definiendo el tipo…'
+                : 'Generar el conjunto'}
           </button>
         </div>
 
@@ -374,22 +374,22 @@ export function IlluminatorView({
                 </span>
               ))}
             </p>
-            <p className="il-source">KJV · The family Bible</p>
+            <p className="il-source">RVR · La Biblia de la familia</p>
             <p className="il-passage-note">
               {displayedPassage.existing ? (
                 <>
-                  This passage already lives in The Remembrall as{' '}
+                  Este pasaje ya vive en Remembrall como{' '}
                   <strong>
                     {displayedPassage.existing.reference ??
                       displayedPassage.canonical}
                   </strong>
-                  . No duplicate set was made.
+                  . No se hizo un conjunto duplicado.
                 </>
               ) : (
                 <>
-                  ✦ This passage is new — no existing cards for{' '}
-                  <strong>{displayedPassage.canonical}</strong> under any
-                  spelling.
+                  ✦ Este pasaje es nuevo — no hay tarjetas existentes para{' '}
+                  <strong>{displayedPassage.canonical}</strong> con ninguna
+                  ortografía.
                 </>
               )}
             </p>
@@ -401,13 +401,13 @@ export function IlluminatorView({
 
       {draft ? (
         <>
-          <section className="il-summary" aria-label="Set summary">
+          <section className="il-summary" aria-label="Resumen del conjunto">
             <p className="il-count">
-              {plural(active.length, 'card')} · {plural(kinds, 'kind')}
+              {plural(active.length, 'tarjeta', 'tarjetas')} · {plural(kinds, 'tipo', 'tipos')}
             </p>
             <p className="il-provenance">
-              Scripture is word-perfect from the family Bible — the models only
-              wrote the questions and the picture.
+              La Escritura es palabra por palabra de la Biblia de la familia — los modelos solo
+              escribieron las preguntas y la imagen.
             </p>
             <button
               className="il-ground-action"
@@ -415,7 +415,7 @@ export function IlluminatorView({
               disabled={busy || phase === 'approved'}
               onClick={onRegenerate}
             >
-              ↻ Regenerate (keeps your edits)
+              ↻ Regenerar (conserva tus ediciones)
             </button>
           </section>
 
@@ -431,7 +431,7 @@ export function IlluminatorView({
                     <MissingSection
                       label={definition.label}
                       message={artNote(draft)}
-                      action="↻ paint again"
+                      action="↻ pintar otra vez"
                       disabled={busy || phase === 'approved'}
                       onAction={() => onRepaint(draft.payload.image_model)}
                     />
@@ -499,7 +499,7 @@ export function IlluminatorView({
           })}
 
           <section className="card il-approval">
-            <p className="il-cap">Who learns this passage?</p>
+            <p className="il-cap">¿Quién aprende este pasaje?</p>
             <div className="il-learners">
               {draft.payload.learners.map((learner) => (
                 <span className="il-learner-choice" key={learner.id}>
@@ -512,7 +512,7 @@ export function IlluminatorView({
                     aria-label={
                       learner.member
                         ? learner.name
-                        : `${learner.name}. Not studying this deck yet — she joins from her own shelf, not here`
+                        : `${learner.name}. Aún no estudia este mazo — se une desde su propio estante, no aquí`
                     }
                     disabled={!learner.member || busy || phase === 'approved'}
                     onClick={() => onToggleLearner(learner.id, !learner.checked)}
@@ -522,8 +522,8 @@ export function IlluminatorView({
                   </button>
                   {!learner.member ? (
                     <small className="il-learner-note">
-                      Not studying this deck yet — she joins from her own shelf,
-                      not here
+                      Aún no estudia este mazo — se une desde su propio estante,
+                      no aquí
                     </small>
                   ) : null}
                 </span>
@@ -542,10 +542,10 @@ export function IlluminatorView({
                 onClick={onApprove}
               >
                 {phase === 'approving'
-                  ? 'Sending to the family deck…'
+                  ? 'Enviando al mazo familiar…'
                   : approved
-                    ? `Approved ${plural(approved.cards, 'card')}`
-                    : `Approve ${plural(active.length, 'card')} → the family deck`}
+                    ? `Aprobadas ${plural(approved.cards, 'tarjeta', 'tarjetas')}`
+                    : `Aprobar ${plural(active.length, 'tarjeta', 'tarjetas')} → mazo familiar`}
               </button>
               {onKeepDraft && !approved ? (
                 <button
@@ -554,20 +554,20 @@ export function IlluminatorView({
                   disabled={busy}
                   onClick={onKeepDraft}
                 >
-                  Keep as draft
+                  Conservar como borrador
                 </button>
               ) : null}
             </div>
             <p className="il-approval-note">
               {approved
-                ? `${plural(approved.cards, 'card')} ${
-                    approved.cards === 1 ? 'is' : 'are'
-                  } now in the family deck for ${plural(
+                ? `${plural(approved.cards, 'tarjeta', 'tarjetas')} ${
+                    approved.cards === 1 ? 'está' : 'están'
+                  } ahora en el mazo familiar para ${plural(
                     approved.learners.length,
-                    'child',
-                    'children',
+                    'niño',
+                    'niños',
                   )}.`
-                : 'Nothing touches anyone’s schedule until you approve.'}
+                : 'Nada toca el horario de nadie hasta que apruebes.'}
             </p>
           </section>
         </>
@@ -653,7 +653,7 @@ function IlluminatorCard({
       {editing ? (
         <>
           <label className="il-edit-label">
-            Question
+            Pregunta
             <textarea
               className="il-editbox"
               name="question-prompt"
@@ -663,7 +663,7 @@ function IlluminatorCard({
             />
           </label>
           <label className="il-edit-label">
-            Answer
+            Respuesta
             <textarea
               className="il-editbox"
               name="question-answer"
@@ -708,7 +708,7 @@ function IlluminatorCard({
               disabled={busy || !editPrompt.trim() || !editAnswer.trim()}
               onClick={onSaveEdit}
             >
-              save
+              guardar
             </button>
             <button
               className="il-card-action"
@@ -716,7 +716,7 @@ function IlluminatorCard({
               disabled={busy}
               onClick={onCancelEdit}
             >
-              cancel
+              cancelar
             </button>
           </>
         ) : component.set_aside ? (

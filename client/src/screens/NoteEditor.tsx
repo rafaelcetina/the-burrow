@@ -13,12 +13,13 @@ import {
 } from '../api.ts';
 import { CardFace } from '../CardFace.tsx';
 import { Masthead } from '../ui.tsx';
+import { COMMON } from '../../../shared/ui-es.ts';
 
 const KINDS: { id: NoteKind; label: string; blurb: string }[] = [
-  { id: 'basic', label: 'Basic', blurb: 'a question on the front, an answer on the back' },
-  { id: 'basic_reversed', label: 'Both ways', blurb: 'asks it forwards and backwards — two cards' },
-  { id: 'cloze', label: 'Fill the blank', blurb: 'hide a word inside a sentence' },
-  { id: 'verse', label: 'Verse', blurb: 'scripture — reference, text, and blanks made for you' },
+  { id: 'basic', label: 'Básica', blurb: 'pregunta al frente, respuesta atrás' },
+  { id: 'basic_reversed', label: 'Los dos sentidos', blurb: 'pregunta en ambos sentidos — dos tarjetas' },
+  { id: 'cloze', label: 'Completar espacio', blurb: 'oculta una palabra dentro de una oración' },
+  { id: 'verse', label: 'Versículo', blurb: 'Escritura — referencia, texto y espacios hechos para ti' },
 ];
 
 type MediaFace = 'front' | 'back';
@@ -45,18 +46,18 @@ export function illustrationRequest(
 export function illustrationFailureMessage(outcome: AiImageOutcome): string {
   switch (outcome) {
     case 'unavailable':
-      return "The paints aren't out today.";
+      return 'Las pinturas no están disponibles hoy.';
     case 'cap':
-      return "That's enough painting for today — the dial is on the Keeper's Desk.";
+      return 'Ya pintaste suficiente por hoy — el dial está en el escritorio del Keeper.';
     case 'failed':
-      return "The paint didn't take — try a different prompt.";
+      return 'La pintura no pegó — prueba otro texto.';
   }
 }
 
 export function illustrationButtonState(phase: PaintPhase) {
   return phase === 'painting'
-    ? { disabled: true, label: 'painting…' }
-    : { disabled: false, label: 'Generate' };
+    ? { disabled: true, label: 'pintando…' }
+    : { disabled: false, label: 'Generar' };
 }
 
 export function previewDraft(
@@ -253,20 +254,20 @@ export function NoteEditor({
       setPreviewShown(false);
     } catch (err) {
       setProblem(
-        err instanceof Error ? err.message : 'that preview did not open',
+        err instanceof Error ? err.message : 'esa vista previa no abrió',
       );
     } finally {
       setBusy(false);
     }
   }
 
-  const frontLabel = kind === 'verse' ? 'Reference' : 'Front';
-  const backLabel = kind === 'cloze' ? 'The sentence' : kind === 'verse' ? 'The verse' : 'Back';
+  const frontLabel = kind === 'verse' ? 'Referencia' : 'Frente';
+  const backLabel = kind === 'cloze' ? 'La oración' : kind === 'verse' ? 'El versículo' : 'Atrás';
   const canGenerate = me.role === 'admin';
 
   return (
     <div className="touch">
-      <Masthead title={note ? 'Edit a card' : 'A new card'} sub={note ? 'everyone sees this change' : 'shared with the whole house'} />
+      <Masthead title={note ? 'Editar tarjeta' : 'Tarjeta nueva'} sub={note ? 'todos ven este cambio' : 'compartida con toda la casa'} />
 
       {previewCards?.length ? (
         <div className="pad">
@@ -289,7 +290,7 @@ export function NoteEditor({
       ) : (
       <div className="pad stack">
         <div className="card">
-          <p className="label">What kind?</p>
+          <p className="label">¿Qué tipo?</p>
           <div className="kinds">
             {KINDS.map((k) => (
               <button
@@ -314,12 +315,12 @@ export function NoteEditor({
                 style={{ marginTop: 0 }}
                 value={kind === 'verse' ? reference : prompt}
                 onChange={(e) => (kind === 'verse' ? setReference(e.target.value) : setPrompt(e.target.value))}
-                placeholder={kind === 'verse' ? 'Psalm 46:10' : 'the question'}
+                placeholder={kind === 'verse' ? 'Salmo 46:10' : 'la pregunta'}
               />
             </>
           ) : null}
 
-          {kind === 'cloze' ? <p className="label ng-front-label">Front media</p> : null}
+          {kind === 'cloze' ? <p className="label ng-front-label">Medios al frente</p> : null}
           <MediaRow
             side="front"
             media={media}
@@ -337,17 +338,17 @@ export function NoteEditor({
             rows={kind === 'cloze' || kind === 'verse' ? 5 : 3}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder={kind === 'cloze' ? 'Be still, and know that I am God.' : 'the answer'}
+            placeholder={kind === 'cloze' ? 'Estad quietos, y conoced que yo soy Dios.' : 'la respuesta'}
           />
 
           {kind === 'cloze' ? (
             <>
               <div style={{ height: 10 }} />
-              <button className="cta quiet" onClick={blankIt}>Make a blank of the selected words</button>
+              <button className="cta quiet" onClick={blankIt}>Hacer espacio con las palabras seleccionadas</button>
               <p className="meta" style={{ marginTop: 10 }}>
                 {ordinals.length
-                  ? `${ordinals.length} blank${ordinals.length === 1 ? '' : 's'} → ${ordinals.length} card${ordinals.length === 1 ? '' : 's'}`
-                  : 'select a word above, then tap the button'}
+                  ? `${ordinals.length} espacio${ordinals.length === 1 ? '' : 's'} → ${ordinals.length} tarjeta${ordinals.length === 1 ? '' : 's'}`
+                  : 'selecciona una palabra arriba y toca el botón'}
               </p>
             </>
           ) : null}
@@ -362,20 +363,20 @@ export function NoteEditor({
         </div>
 
         <div className="card">
-          <p className="label">Tags</p>
+          <p className="label">Etiquetas</p>
           <input
             className="field"
             style={{ marginTop: 0 }}
             value={tags}
             onChange={(e) => setTags(e.target.value)}
-            placeholder="optional — japanese food"
+            placeholder="opcional — comida japonesa"
           />
         </div>
 
         {problem ? <p className="notice">{problem}</p> : null}
 
         <div className="note-editor-actions">
-          <button className="cta" onClick={save} disabled={busy}>{note ? 'Save it' : 'Add it'}</button>
+          <button className="cta" onClick={save} disabled={busy}>{note ? COMMON.save : COMMON.add}</button>
           <button
             type="button"
             className="cta quiet"
@@ -383,10 +384,10 @@ export function NoteEditor({
             onClick={() => void preview()}
             disabled={busy}
           >
-            Preview
+            Vista previa
           </button>
         </div>
-        <button className="cta quiet" onClick={onCancel}>Never mind</button>
+        <button className="cta quiet" onClick={onCancel}>Mejor no</button>
       </div>
       )}
     </div>

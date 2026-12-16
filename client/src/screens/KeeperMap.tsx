@@ -23,6 +23,7 @@ import {
   type MapSpellZone,
 } from '../api.ts';
 import { edited, readSince, saveLanded, shown, type Edit } from '../draft.ts';
+import { COMMON } from '../../../shared/ui-es.ts';
 import { kept } from '../kept.ts';
 import { MapDeviceGlyph } from './Map.tsx';
 import { MapRoomFlapShell, roomDeviceCoords } from './Map.tsx';
@@ -509,7 +510,7 @@ function MapRename({
           disabled={!rename.value.trim() || busyEntity !== null}
           onClick={onSaveRename}
         >
-          Save name
+          Guardar nombre
         </button>
         <button
           className="ad-button btn btn-quiet"
@@ -1166,9 +1167,9 @@ export function KeeperMapEditor({
             );
           })}
           {mappedOnFloorAll.length === 0 ? (
-            <p className="meta">No marks belong to this floor yet.</p>
+            <p className="meta">Aún no hay marcas en este piso.</p>
           ) : mappedOnFloor.length === 0 ? (
-            <p className="meta">No marks on this floor match the filter.</p>
+            <p className="meta">Ninguna marca en este piso coincide con el filtro.</p>
           ) : null}
         </div>
       </div>
@@ -1271,7 +1272,7 @@ export function KeeperMapEditor({
           {unsortedAll.length === 0 ? (
             <p className="meta">Every imported mark has a room.</p>
           ) : unsorted.length === 0 ? (
-            <p className="meta">No waiting marks match the filter.</p>
+            <p className="meta">Ninguna marca en espera coincide con el filtro.</p>
           ) : null}
         </div>
       </div>
@@ -1431,7 +1432,7 @@ export function KeeperSpellsManager({
                   ↓
                 </button>
                 <button className="ad-button ad-button-primary btn" type="submit" disabled={busy}>
-                  Save
+                  {COMMON.save}
                 </button>
                 <button
                   className="ad-button btn btn-quiet btn-danger"
@@ -1457,7 +1458,7 @@ export function KeeperSpellsManager({
             <input
               type="search"
               value={query}
-              placeholder="Search the house…"
+              placeholder="Buscar en la casa…"
               onChange={(event) => onQueryChange(event.currentTarget.value)}
             />
           </label>
@@ -1483,7 +1484,7 @@ export function KeeperSpellsManager({
               <p className="meta">
                 {candidates.length === 0
                   ? 'Ask the house to reveal its available spells.'
-                  : 'No uncurated house spells match this search.'}
+                  : 'Ningún hechizo de la casa coincide con esta búsqueda.'}
               </p>
             ) : null}
           </div>
@@ -2087,7 +2088,7 @@ export function KeeperMapArea({
         {notice ? (
           <p className="ad-notice" role="alert">{notice}</p>
         ) : (
-          <p className="meta">Opening the map drawer…</p>
+          <p className="meta">Abriendo el cajón del mapa…</p>
         )}
       </section>
     );

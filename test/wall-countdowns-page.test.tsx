@@ -15,6 +15,7 @@ import { countdownsApi, dayTile, dayWords, fromWords, lastDay, type CountdownsPa
 import { WALL_SETTINGS_SECTIONS, wallSettingsPage } from '../client/src/screens/wall-settings/sections.ts';
 import type { CountdownsPage as ServerCountdownsPage } from '../server/modules/calendar/countdowns.ts';
 import { element, mounted } from './fixtures/prayer-session-harness.ts';
+import { countdownWords } from '../shared/ui-es.ts';
 
 const ROOT = join(import.meta.dir, '..');
 const source = (path: string) => readFileSync(join(ROOT, path), 'utf8');
@@ -25,10 +26,10 @@ const SAME: true = true satisfies Exact<CountdownsPage, ServerCountdownsPage>;
 const PAGE: CountdownsPage = {
   today: '2026-11-22',
   countdowns: [
-    { id: 'cd_0000000000000000000a', label: 'Lake trip', date: '2026-11-26', days_left: 4, words: '4 days', auto: false, hidden: false, added_by: 'Ada', via: 'phone' },
-    { id: 'birthday:u-dell:2026-12-09', label: "Dell's birthday", date: '2026-12-09', days_left: 17, words: '17 days', auto: true, hidden: false, added_by: null, via: null },
-    { id: 'cd_0000000000000000000b', label: 'Ice skating', date: '2026-12-12', days_left: 20, words: '20 days', auto: false, hidden: false, added_by: 'Pat House', via: 'voice' },
-    { id: 'christmas:2026-12-25', label: 'Christmas', date: '2026-12-25', days_left: 33, words: '33 days', auto: true, hidden: true, added_by: null, via: null },
+    { id: 'cd_0000000000000000000a', label: 'Lake trip', date: '2026-11-26', days_left: 4, words: '4 días', auto: false, hidden: false, added_by: 'Ada', via: 'phone' },
+    { id: 'birthday:u-dell:2026-12-09', label: "Dell's birthday", date: '2026-12-09', days_left: 17, words: '17 días', auto: true, hidden: false, added_by: null, via: null },
+    { id: 'cd_0000000000000000000b', label: 'Ice skating', date: '2026-12-12', days_left: 20, words: '20 días', auto: false, hidden: false, added_by: 'Pat House', via: 'voice' },
+    { id: 'christmas:2026-12-25', label: 'Christmas', date: '2026-12-25', days_left: 33, words: '33 días', auto: true, hidden: true, added_by: null, via: null },
   ],
   events: [{ id: 'family:recital', title: 'Piano recital', date: '2026-12-19' }],
 };
@@ -61,18 +62,18 @@ describe('a parent picks on a phone (ISC-35)', () => {
   test('every countdown coming, with its day, the time left, where it came from, and its one action', async () => {
     const h = harness();
     try {
-      expect(renderToStaticMarkup(h.ui.render())).toContain('Opening the countdowns');
+      expect(renderToStaticMarkup(h.ui.render())).toContain('Abriendo las cuentas regresivas');
       h.ui.render();
       await h.ui.flush();
       const html = renderToStaticMarkup(h.ui.render());
       expect(h.sent).toEqual(['page']);
-      expect(html).toContain('<h1>Countdowns</h1>');
-      expect(html).toMatch(/data-countdown-row="cd_0+a".*<i>NOV<\/i><b>26<\/b>.*<b>Lake trip<\/b><span class="wsc-left">4 days<\/span><span>added by Ada<\/span>.*>Remove<\/button>/s);
-      expect(html).toMatch(/<b>Dell&#x27;s birthday<\/b><span class="wsc-left">17 days<\/span><span>comes by itself<\/span>.*>Hide<\/button>/s);
-      expect(html).toMatch(/<b>Ice skating<\/b>.*<span>said to Pat<\/span>/s);
-      expect(html).toMatch(/data-hidden="true".*<span>comes by itself · hidden from the wall<\/span>.*>Show<\/button>/s);
-      expect(html).toContain('Birthdays show the days left, never an age.');
-      element(h.ui.render(), (c) => c.props?.label === 'Back to the kitchen wall')!.props.onBack();
+      expect(html).toContain('<h1>Cuentas regresivas</h1>');
+      expect(html).toMatch(/data-countdown-row="cd_0+a".*<i>NOV<\/i><b>26<\/b>.*<b>Lake trip<\/b><span class="wsc-left">4 días<\/span><span>agregado por Ada<\/span>.*>Quitar<\/button>/s);
+      expect(html).toMatch(/<b>Dell&#x27;s birthday<\/b><span class="wsc-left">17 días<\/span><span>sale solo<\/span>.*>Ocultar<\/button>/s);
+      expect(html).toMatch(/<b>Ice skating<\/b>.*<span>dicho a Pat<\/span>/s);
+      expect(html).toMatch(/data-hidden="true".*<span>sale solo · oculto en la pared<\/span>.*>Mostrar<\/button>/s);
+      expect(html).toContain('Los cumpleaños muestran los días que faltan, nunca la edad.');
+      element(h.ui.render(), (c) => c.props?.label === 'Volver a la pared de la cocina')!.props.onBack();
       expect(h.went).toEqual(['/wall-settings']);
     } finally {
       h.restore();
@@ -109,14 +110,14 @@ describe('a parent picks on a phone (ISC-35)', () => {
       expect(add).not.toBeNull();
       const screen = mounted(() => AddCountdown(add.props));
       let html = renderToStaticMarkup(screen.render());
-      expect(html).toContain('<h1>Add a countdown</h1>');
-      expect(html).toMatch(/data-countdown-event="family:recital".*<b>Piano recital<\/b><span>Sat 19 Dec<\/span>/s);
+      expect(html).toContain('<h1>Agregar cuenta regresiva</h1>');
+      expect(html).toMatch(/data-countdown-event="family:recital".*<b>Piano recital<\/b><span>sáb 19 dic<\/span>/s);
       expect(html).toContain('min="2026-11-22" max="2027-11-23"');
       // Nothing chosen, nothing typed: the add is not offered yet.
-      expect(html).toMatch(/<button type="button" class="wsc-go" disabled="">Add this countdown/);
+      expect(html).toMatch(/<button type="button" class="wsc-go" disabled="">Agregar esta cuenta regresiva/);
       element(screen.render(), (c) => c.props?.['data-countdown-event'] === 'family:recital')!.props.onClick();
       html = renderToStaticMarkup(screen.render());
-      expect(html).toContain('Sat 19 Dec · chosen');
+      expect(html).toContain('sáb 19 dic · elegido');
       element(screen.render(), (c) => c.props?.className === 'wsc-go')!.props.onClick();
       await Bun.sleep(0);
       expect(h.sent).toEqual(['page', 'event family:recital']);
@@ -155,10 +156,11 @@ describe('a parent picks on a phone (ISC-35)', () => {
 
   test('the date tile, the day in words, the last day a countdown may count to, and where a row came from', () => {
     expect(dayTile('2026-11-26')).toEqual({ month: 'NOV', day: '26' });
-    expect(dayTile('2027-01-05')).toEqual({ month: 'JAN', day: '5' });
-    expect(dayWords('2026-12-19')).toBe('Sat 19 Dec');
+    expect(dayTile('2027-01-05')).toEqual({ month: 'ENE', day: '5' });
+    expect(dayWords('2026-12-19')).toBe('sáb 19 dic');
     expect(lastDay('2026-11-22')).toBe('2027-11-23');
-    expect(PAGE.countdowns.map(fromWords)).toEqual(['added by Ada', 'comes by itself', 'said to Pat', 'comes by itself · hidden from the wall']);
+    expect(PAGE.countdowns.map(fromWords)).toEqual(['agregado por Ada', 'sale solo', 'dicho a Pat', 'sale solo · oculto en la pared']);
+    expect(countdownWords(4)).toBe('4 días');
   });
 
   test('the page\'s files hold no colour literal, no text under 20 px and no control under 64 px', () => {

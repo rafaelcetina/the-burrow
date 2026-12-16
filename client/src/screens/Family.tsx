@@ -34,18 +34,18 @@ export function familySendState(
 ): FamilySendState {
   if (personId === meId) return { kind: 'none' };
   if (state.kind === 'loading') {
-    return { kind: 'disabled', label: 'The Owlery is opening…' };
+    return { kind: 'disabled', label: 'Abriendo el Owlery…' };
   }
   if (state.kind === 'failed') {
-    return { kind: 'disabled', label: 'The Owlery could not open — try again soon' };
+    return { kind: 'disabled', label: 'El Owlery no abrió — intenta pronto de nuevo' };
   }
   if (state.mailbox.owl && state.mailbox.owl_away) {
     return {
       kind: 'disabled',
-      label: `${state.mailbox.owl.name} is out carrying a letter — back soon`,
+      label: `${state.mailbox.owl.name} salió con una carta — vuelve pronto`,
     };
   }
-  return { kind: 'send', label: '✉ Send a letter' };
+  return { kind: 'send', label: '✉ Enviar una carta' };
 }
 
 export function prayerCountWords(count: number): string {
