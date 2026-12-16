@@ -1,5 +1,6 @@
 import type { PensieveWidget } from '../api.ts';
 import { pensieveHomeRow } from '../pensieve.ts';
+import { t } from '../../../shared/i18n/index.ts';
 import '../pensieve.css';
 
 /**
@@ -23,7 +24,7 @@ export function PensieveHomeRow({
   const model = pensieveHomeRow(widget, now);
   return (
     <button className="home-hrow pv-hrow" type="button" data-href="/pensieve" onClick={() => go('/pensieve')}>
-      <span className="home-hk">Pensieve</span>
+      <span className="home-hk">{t('portal.pensieve.brand')}</span>
       {model.kind === 'line' ? (
         <span className="home-hv">
           <span className="pv-hline" data-pensieve-status={widget.status}>{model.line}</span>
@@ -39,7 +40,7 @@ export function PensieveHomeRow({
               </span>
             ))}
             {model.more > 0 ? (
-              <span className="pv-strip-more">+{model.more}<br />more</span>
+              <span className="pv-strip-more">+{model.more}<br />{t('portal.pensieve.nMore')}</span>
             ) : null}
           </span>
           <span className="pv-hmeta">{model.meta}</span>

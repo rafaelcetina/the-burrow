@@ -1,4 +1,5 @@
 import type { PensieveItem, PensieveLibrary, PensieveStatus, PensieveWidget } from './api.ts';
+import { t } from '../../shared/i18n/index.ts';
 
 /**
  * PENSIEVE — the words the three surfaces share (run ISA burrow-pensieve, F5).
@@ -18,9 +19,9 @@ const WORDS = [
 /** "last year", "seven years ago", "this year" — the server's own words for a year, for items that arrive without them. */
 export function agoWords(year: number, nowYear: number): string {
   const n = nowYear - year;
-  if (n <= 0) return 'this year';
-  if (n === 1) return 'last year';
-  return `${WORDS[n] ?? n} years ago`;
+  if (n <= 0) return t('portal.pensieve.thisYear');
+  if (n === 1) return t('portal.pensieve.lastYear');
+  return t('portal.pensieve.nYearsAgo', { n: WORDS[n] ?? n });
 }
 
 /** "Nora", "Nora and Eli", "Sam, Nora and Eli", "Sam, Nora, Eli and 2 more". */
@@ -185,10 +186,15 @@ export function pensieveHomeRow(widget: PensieveWidget, now: Date = new Date()):
   const span = dayYears.length > 1 ? `, ${dayYears[0]} to ${dayYears.at(-1)}` : `, ${dayYears[0]}`;
   const stale = staleLine(widget.status, widget.asOf, now);
   const who = namesLine(lead.item.people);
+  const ago = agoWords(lead.year, now.getFullYear());
   return {
     kind: 'photos',
-    title: `On this day · ${lead.year}, ${lead.ago}${who ? ` · ${who}` : ''}`,
-    strip: strip.map((entry) => ({ year: entry.year, ago: entry.ago, thumb: entry.item.thumb })),
+    title: t('portal.pensieve.onThisDayLead', {
+      year: lead.year,
+      ago,
+      who: who ? t('portal.pensieve.whoSuffix', { who }) : '',
+    }),
+    strip: strip.map((entry) => ({ year: entry.year, ago: agoWords(entry.year, now.getFullYear()), thumb: entry.item.thumb })),
     more: Math.max(0, widget.total - strip.length),
     meta: `${yearsOfThisDay(dayYears.length, monthDayOf(lead.item.takenAt))}${span}${stale ? ` · ${stale}` : ''}`,
   };

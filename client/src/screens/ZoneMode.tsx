@@ -13,6 +13,7 @@ import { onTasksTicked, useTasksToday } from './useTasks.ts';
 import { TaskPictureMark } from './TaskMarks.tsx';
 import { tapPoint, type TapPoint } from '../tick.ts';
 import { footprint, recordFootprint, forgetFootprint } from '../kept.ts';
+import { t } from '../../../shared/i18n/index.ts';
 import '../zone.css';
 
 /**
@@ -270,7 +271,7 @@ export function ZoneHomeCard({ me, view, skew, onView, act = api.zoneControl, un
       }
       else setProblem(answer.message);
     } catch (error) {
-      if (mounted.current) setProblem(error instanceof Error ? error.message : 'Zone mode did not answer.');
+      if (mounted.current) setProblem(error instanceof Error ? error.message : t('portal.zone.didNotAnswer'));
     } finally {
       if (mounted.current) setBusy(false);
     }
@@ -290,15 +291,15 @@ export function ZoneHomeCard({ me, view, skew, onView, act = api.zoneControl, un
         <div className="zm-head">
           <span className="zm-broom" aria-hidden="true"><Icon name="broom" /></span>
           <div>
-            <h2 className="zm-title" id="zm-title">Zone mode</h2>
-            <p className="zm-sub">{minutes ?? 30} minutes. Pat calls it on every speaker, the lights turn zone blue, every screen counts down.</p>
+            <h2 className="zm-title" id="zm-title">{t('portal.zone.title')}</h2>
+            <p className="zm-sub">{t('portal.zone.blurb', { minutes: minutes ?? 30 })}</p>
           </div>
         </div>
         {locked ? <ZoneLockBlock lock={locked} canUnlock={view.can_control} busy={busy} onUnlock={() => void run('unlock')}
           doneIds={doneIds} onDone={girl => void run({ done: girl })} /> : null}
         {controls.includes('start') ? (
           <button className="home-cta zm-start" type="button" disabled={busy} onClick={() => press('start')}>
-            <Icon name="play" />{busy ? 'Starting…' : 'Start zone mode'}
+            <Icon name="play" />{busy ? t('portal.zone.starting') : t('portal.zone.start')}
           </button>
         ) : null}
         {messages}
@@ -311,7 +312,7 @@ export function ZoneHomeCard({ me, view, skew, onView, act = api.zoneControl, un
   const confirm = ask ? zoneConfirm(ask, session.minutes) : null;
   return (
     <section className="home-sheet zm is-live" aria-labelledby="zm-title" data-zone="running" ref={measure}>
-      <h2 className="zm-live" id="zm-title"><span className="zm-dot" aria-hidden="true" />Zone mode is on · {session.part === 'morning' ? 'morning' : 'evening'}</h2>
+      <h2 className="zm-live" id="zm-title"><span className="zm-dot" aria-hidden="true" />{t('portal.zone.live', { part: session.part === 'morning' ? t('portal.zone.partMorning') : t('portal.zone.partEvening') })}</h2>
       <div className="zm-clockrow">
         <p className="zm-clock" role="timer" aria-label={clockLabel(left)}>{zoneClockText(left)}</p>
         <div className="zm-clockmeta">

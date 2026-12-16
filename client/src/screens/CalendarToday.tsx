@@ -4,6 +4,7 @@ import {
   type CalendarFeed,
   type CalendarPill,
 } from '../api.ts';
+import { formatClock, locale, t } from '../../../shared/i18n/index.ts';
 import '../calendar-today.css';
 
 /**
@@ -20,11 +21,6 @@ import '../calendar-today.css';
  * takes --on-*. Getting that backwards makes text invisible, not merely dim.
  */
 
-/** A clock the family reads: 9:40 AM, in the browser's own timezone. */
-const CLOCK = new Intl.DateTimeFormat('en-US', {
-  hour: 'numeric',
-  minute: '2-digit',
-});
 
 /**
  * A feed nobody has connected is not an error and never gets an error's tone.
@@ -60,16 +56,16 @@ export function calendarSyncLine(
   view: { synced_at: string | null; stale: boolean },
   now: Date = new Date(),
 ): string {
-  if (!view.synced_at) return 'never synced';
+  if (!view.synced_at) return t('portal.calendar.neverSynced');
   const at = new Date(view.synced_at);
-  if (Number.isNaN(at.getTime())) return 'never synced';
-  if (view.stale) return `last checked ${CLOCK.format(at)}`;
+  if (Number.isNaN(at.getTime())) return t('portal.calendar.neverSynced');
+  if (view.stale) return t('portal.calendar.lastChecked', { time: formatClock(at, Intl.DateTimeFormat().resolvedOptions().timeZone, locale()) });
   const minutes = Math.max(
     0,
     Math.floor((now.getTime() - at.getTime()) / 60_000),
   );
-  if (minutes < 1) return 'synced just now';
-  return `synced ${minutes} min ago`;
+  if (minutes < 1) return t('portal.calendar.syncedJustNow');
+  return t('portal.calendar.syncedMinAgo', { minutes });
 }
 
 /** The work feed's label, verbatim from the server, or nothing at all. */
@@ -113,7 +109,7 @@ function CalendarEventLine({
 }) {
   // A timed event that arrived without a clock label gets no clock: calling it
   // "all day" would be a claim about the day nobody made.
-  const when = event.all_day ? 'all day' : event.start_label;
+  const when = event.all_day ? t('common.allDay') : event.start_label;
   const label = event.feed === 'work' ? calendarFeedLabel(feeds, 'work') : null;
   return (
     <span
@@ -146,7 +142,7 @@ export function CalendarDayBody({
   if (!calendarIsConnected(view.feeds)) {
     return (
       <span className={`cal-quiet cal-quiet-${surface}`} data-cal-state="not_connected">
-        The Calendar isn&apos;t connected yet
+        {t('portal.calendar.notConnectedCard')}
       </span>
     );
   }
@@ -167,7 +163,7 @@ export function CalendarDayBody({
         </span>
       ) : (
         <span className={`cal-empty cal-empty-${surface}`}>
-          Nothing on the calendar today
+          {t('portal.calendar.emptyToday')}
         </span>
       )}
       <span className={`cal-sync cal-sync-${surface}`} data-cal-stale={view.stale ? 'true' : 'false'}>
@@ -191,8 +187,8 @@ export function CalendarPanelSection({
 }) {
   if (!block) return null;
   return (
-    <section className="cal-panel" aria-label="The Calendar">
-      <p className="label">Today</p>
+    <section className="cal-panel" aria-label={t('portal.calendar.panelAria')}>
+      <p className="label">{t('portal.calendar.panelLabel')}</p>
       <CalendarDayBody view={block} surface="ground" now={now} />
     </section>
   );
