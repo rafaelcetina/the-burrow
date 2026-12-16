@@ -1,5 +1,5 @@
 // An answer that does not save on the new Remembrall (P8a, ISC-34): the screen says it
-// was not saved, keeps the same card on its back, and offers Try again. Try again sends the same
+// was not saved, keeps the same card on its back, and offers Intentar de nuevo. Intentar de nuevo sends the same
 // answer id (ISC-125), so an answer that did reach the Burrow, and only lost its reply, is still one
 // answer. The real screen in the hook harness against the real app; card text is invented.
 import { afterEach, describe, expect, test } from 'bun:test';
@@ -24,7 +24,7 @@ const answerPosts = (h: ReturnType<typeof studyHouse>) => h.sent.filter((s) => s
 
 describe('ISC-34 · a failed save keeps the card and offers to try again', () => {
   for (const when of ['before', 'after'] as const) {
-    test(`a save lost ${when === 'before' ? 'on the way' : 'on the way back'} keeps the same card, says so, and Try again records one answer`, async () => {
+    test(`a save lost ${when === 'before' ? 'on the way' : 'on the way back'} keeps the same card, says so, and Intentar de nuevo records one answer`, async () => {
       const { h, deck } = house();
       const s = await h.study(deck.slug);
       const card = s.view().props.view.card.id;
@@ -34,7 +34,7 @@ describe('ISC-34 · a failed save keeps the card and offers to try again', () =>
       s.view().props.onGrade(3);
       await s.settle();
 
-      // The same card, still on its back, with the line and Try again; nothing moved on.
+      // The same card, still on its back, with the line and Intentar de nuevo; nothing moved on.
       const html = s.html();
       expect(s.view().props.view.card.id).toBe(card);
       expect(s.view().props.side).toBe('back');
@@ -44,7 +44,7 @@ describe('ISC-34 · a failed save keeps the card and offers to try again', () =>
       expect(html).toContain('role="alert"');
       expect(h.answers()).toHaveLength(when === 'before' ? 0 : 1);
 
-      // Try again: the same grade and the same answer id; the next card comes up; one answer kept.
+      // Intentar de nuevo: the same grade and the same answer id; the next card comes up; one answer kept.
       s.view().props.onRetry();
       await s.settle();
       const [first, second] = answerPosts(h);

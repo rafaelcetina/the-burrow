@@ -164,7 +164,7 @@ describe('the note small on the home board (ISC-52, ISC-56)', () => {
 describe('a parent\'s phone: the last cleared note, for a day (ISC-55)', () => {
   test('the section is a parent\'s page section that reads the note first', () => {
     const page = renderToStaticMarkup(createElement(NoteSection, { me: { id: 'u-sam', role: 'admin' } as never, go: () => {} }));
-    expect(page).toContain('<h1>The note</h1>');
+    expect(page).toContain('<h1>La nota</h1>');
     expect(page).toContain('Reading the note.');
   });
 

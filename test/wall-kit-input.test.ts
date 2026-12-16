@@ -165,12 +165,12 @@ describe('the number pad collects a PIN or a number (ISC-119)', () => {
 });
 
 const pad = (value: string, rule: PadRule, more: Partial<Parameters<typeof NumberPadView>[0]> = {}) =>
-  renderToStaticMarkup(createElement(NumberPadView, { value, rule, refused: null, heading: 'Cora, your PIN', note: 'After 5 wrong PINs the pad rests.', onPress: noop, ...more }));
+  renderToStaticMarkup(createElement(NumberPadView, { value, rule, refused: null, heading: 'Cora, tu PIN', note: 'After 5 wrong PINs the pad rests.', onPress: noop, ...more }));
 
 describe('the number pad, as drawn', () => {
   test('a PIN shows its dots filled and open, and the count in words; twelve keys in the mockup\'s order', () => {
     const html = pad('12', PIN);
-    expect(html).toContain('<h2 class="wall-kit-pad-head">Cora, your PIN</h2>');
+    expect(html).toContain('<h2 class="wall-kit-pad-head">Cora, tu PIN</h2>');
     expect(html).toContain('aria-label="2 de 4 dígitos"');
     expect(count(html, /<i class="is-on"><\/i>/g)).toBe(2);
     expect(count(html, /<i><\/i>/g)).toBe(2);

@@ -33,14 +33,14 @@ const html = (state: MapState) => renderToStaticMarkup(createElement(MapView, { 
 test('B1016-ISC-11 the parent Map renders a dinner button; member and guest Maps contain no dinner control', () => {
   const parent = html({ ...BASE, dinner: { ready: true } });
   expect(parent).toContain('aria-label="Dinner call"');
-  expect(parent).toContain('Call dinner</button>');
-  expect(parent).not.toContain('Tap again to call dinner');
-  for (const _role of ['member', 'guest']) expect(html(BASE)).not.toMatch(/Dinner call|Call dinner|map-dinner/);
+  expect(parent).toContain('Llamar a cenar</button>');
+  expect(parent).not.toContain('Toca de nuevo para llamar a cenar');
+  for (const _role of ['member', 'guest']) expect(html(BASE)).not.toMatch(/Dinner call|Llamar a cenar|map-dinner/);
 });
 
 test('B1016-ISC-7 the parent Map keeps a dormant dinner button disabled with honest words', () => {
   const markup = html({ ...BASE, dinner: { ready: false } });
-  expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>Call dinner<\/button>/);
+  expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>Llamar a cenar<\/button>/);
   expect(markup).toContain('Not set up');
 });
 
@@ -94,7 +94,7 @@ test('B1016-ISC-11 pending calls disable the button and repeated taps cannot sen
   try {
     await f.control.press();
     const armed = renderToStaticMarkup(createElement(DinnerCallView, { ready: true, state: f.state() }));
-    expect(armed).toContain('Tap again to call dinner</button>');
+    expect(armed).toContain('Toca de nuevo para llamar a cenar</button>');
     pending = f.control.press();
     await f.control.press();
     expect(f.calls()).toBe(1);

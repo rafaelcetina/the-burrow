@@ -212,7 +212,7 @@ describe('ShopSection reloads the live price list after ambiguous create failure
     on('POST /api/m/tasks/koin/items', { kind: 'lost' });
     const page = await mount(ShopSection);
     try {
-      await page.tap('Add a thing');
+      await page.tap('Agregar algo');
       const reactProps = (el: TinyElement) => Object.entries(el).find(([key]) => key.startsWith('__reactProps$'))![1] as { type?: string; onChange: (e: unknown) => void };
       const inputs = dom.container.querySelectorAll('input');
       const { act } = await import('react');

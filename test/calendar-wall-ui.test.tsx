@@ -108,7 +108,7 @@ describe('the page reads a save\'s state, never its status (ISC-62, ISC-68, ISC-
     expect(html).toContain('data-outcome="unsure"');
   });
 
-  test('not saved says why, keeps what was written, and Try again sends the same sheet', () => {
+  test('not saved says why, keeps what was written, and Intentar de nuevo sends the same sheet', () => {
     const html = result('not_saved');
     expect(html).toContain('No guardado');
     expect(html).toContain('not_saved words');
@@ -318,7 +318,7 @@ describe('the Add page, driven (fix round of 2026-11-23)', () => {
     expect(failureOf({ status: 500, message: 'x' })).toEqual({ lost: true });
   });
 
-  test('Undo that failed: Try again, or Check again after a lost answer, removes the event that was added (#23)', async () => {
+  test('Undo that failed: Intentar de nuevo, or Check again after a lost answer, removes the event that was added (#23)', async () => {
     for (const first of [{ status: 409, message: 'x', body: { state: 'not_removed', id: saved.id, words: 'It changed on a phone. Look again.' } }, new TypeError('Load failed')]) {
       const removed: string[] = [];
       const page = await mountAdd({

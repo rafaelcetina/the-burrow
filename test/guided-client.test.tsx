@@ -201,7 +201,7 @@ for (const finished of [false, true]) test(`I6: opening shows a neutral state th
   try {
     opening(); await screen.flush(); opening(); expect(starts).toBe(1);
     reject(new Error('offline')); await screen.flush(); opening();
-    expect(html(screen.render())).toContain('Try again');
+    expect(html(screen.render())).toContain('Intentar de nuevo');
     screen.render().props.onRetry(); await screen.flush(); opening(); expect(starts).toBe(2);
     resolve(view()); await screen.flush();
     const markup = html(screen.render());
@@ -293,7 +293,7 @@ test('mode-off conflict refetches the queue and can return to legacy review; fai
   } finally { globalThis.fetch = original; }
 });
 
-test('pending and failed answers preserve the complete view; duplicate clicks submit once; Try again reuses the key', async () => {
+test('pending and failed answers preserve the complete view; duplicate clicks submit once; Intentar de nuevo reuses the key', async () => {
   const original = api.guidedAnswer;
   const originalStart = api.guidedStart;
   const initial = view({ task: task({ phase: 'answer', showWords: true }) });
@@ -308,7 +308,7 @@ test('pending and failed answers preserve the complete view; duplicate clicks su
     start.props.onAction('success'); start.props.onAction('success');
     expect(sent).toHaveLength(1); expect(screen.render().props.busy).toBe(true); expect(screen.render().props.view).toEqual(initial);
     reject(new Error('offline')); await screen.flush();
-    const failed = screen.render(); expect(failed.props.view).toEqual(initial); expect(failed.props.error).toContain('Try again');
+    const failed = screen.render(); expect(failed.props.view).toEqual(initial); expect(failed.props.error).toContain('Intentar de nuevo');
     failed.props.onAction('miss'); expect(sent).toHaveLength(1);
     api.guidedAnswer = async (...args) => { sent.push(args); return accepted; };
     failed.props.onRetry(); await screen.flush();

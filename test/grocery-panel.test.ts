@@ -330,7 +330,7 @@ describe('grocery kitchen panel lane', () => {
       onDraftChange: () => undefined,
       onSubmit: () => undefined,
     }));
-    expect(empty).toContain('Nothing is needed right now.');
+    expect(empty).toContain('No falta nada por ahora.');
   });
 
   test('an initial grocery load failure replaces the pending copy with one truthful error', () => {
@@ -347,7 +347,7 @@ describe('grocery kitchen panel lane', () => {
     }));
 
     expect(html).toContain(problem);
-    expect(html).not.toContain('Looking at the grocery list…');
+    expect(html).not.toContain('Revisando la lista de despensa…');
   });
 
   test('a successful add clears, refocuses, and replaces the list from authoritative state', async () => {
@@ -529,7 +529,7 @@ describe('grocery kitchen panel lane', () => {
     }));
     expect(html).toContain('The item was added');
     expect(html).toContain('refreshing the grocery list failed');
-    expect(html).not.toContain('Looking at the grocery list…');
+    expect(html).not.toContain('Revisando la lista de despensa…');
 
     const panelSource = readFileSync(
       join(ROOT, 'client/src/screens/Panel.tsx'),
