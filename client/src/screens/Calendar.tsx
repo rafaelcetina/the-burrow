@@ -674,7 +674,7 @@ export function CalendarView({
 
         {keeper ? (
           <button className="cal-keeper-link" type="button" onClick={onKeeper}>
-            Open the Keeper&apos;s calendar desk
+            {t('portal.calendar.openKeeperDesk')}
           </button>
         ) : null}
       </div>

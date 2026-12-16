@@ -10,18 +10,12 @@ import { t } from '../../shared/i18n/index.ts';
  * card that has lost the photo server must say so, never go blank.
  */
 
-const WORDS = [
-  'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
-  'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen',
-  'nineteen', 'twenty',
-];
-
-/** "last year", "seven years ago", "this year" — the server's own words for a year, for items that arrive without them. */
+/** "last year", "7 years ago", "this year" — the server's own words for a year, for items that arrive without them. */
 export function agoWords(year: number, nowYear: number): string {
   const n = nowYear - year;
   if (n <= 0) return t('portal.pensieve.thisYear');
   if (n === 1) return t('portal.pensieve.lastYear');
-  return t('portal.pensieve.nYearsAgo', { n: WORDS[n] ?? n });
+  return t('portal.pensieve.nYearsAgo', { n });
 }
 
 /** "Nora", "Nora and Eli", "Sam, Nora and Eli", "Sam, Nora, Eli and 2 more". */
@@ -29,8 +23,8 @@ export function namesLine(people: readonly string[]): string {
   const unique = [...new Set(people.map((name) => name.trim()).filter(Boolean))];
   if (unique.length === 0) return '';
   if (unique.length === 1) return unique[0]!;
-  if (unique.length <= 3) return `${unique.slice(0, -1).join(', ')} and ${unique.at(-1)}`;
-  return `${unique.slice(0, 3).join(', ')} and ${unique.length - 3} more`;
+  if (unique.length <= 3) return `${unique.slice(0, -1).join(', ')} ${t('portal.pensieve.and')} ${unique.at(-1)}`;
+  return `${unique.slice(0, 3).join(', ')} ${t('portal.pensieve.andNMore', { n: unique.length - 3 })}`;
 }
 
 /** "Nora and Eli · Pine Ridge" — whichever halves exist. */
@@ -123,7 +117,7 @@ const DAY_NAMES: Record<string, [string, string]> = {
 export function yearsOfThisDay(count: number, monthDay: string | null): string {
   const named = monthDay ? DAY_NAMES[monthDay] : undefined;
   if (named) return count === 1 ? `one ${named[0]}` : `${count} ${named[1]}`;
-  return count === 1 ? 'one year of this day' : `${count} years of this day`;
+  return count === 1 ? t('portal.pensieve.oneYearOfDay') : t('portal.pensieve.nYearsOfDay', { n: count });
 }
 
 export function monthDayOf(takenAt: string | undefined): string | null {

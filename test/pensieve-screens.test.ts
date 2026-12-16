@@ -95,7 +95,7 @@ const FACES: PensievePerson[] = [
 describe('the shared words (pensieve.ts)', () => {
   test('years ago, names and durations read like a person wrote them', () => {
     expect(agoWords(2025, 2026)).toBe('last year');
-    expect(agoWords(2019, 2026)).toBe('seven years ago');
+    expect(agoWords(2019, 2026)).toBe('7 years ago');
     expect(agoWords(1969, 2026)).toBe('57 years ago');
     expect(agoWords(2026, 2026)).toBe('this year');
     expect(namesLine([])).toBe('');
@@ -161,7 +161,7 @@ describe('C29 the home: a Pensieve row inside The house card (mockup A)', () => 
     const model = pensieveHomeRow(WIDGET, NOW);
     expect(model.kind).toBe('photos');
     if (model.kind !== 'photos') return;
-    expect(model.title).toBe('On this day · 2019, seven years ago · Nora and Eli');
+    expect(model.title).toBe('On this day · 2019, 7 years ago · Nora and Eli');
     expect(model.strip.map((photo) => photo.year)).toEqual([2019, 2025, 2016]);
     expect(model.more).toBe(37);
     expect(model.meta).toBe('4 Halloweens, 2012 to 2025');
@@ -172,7 +172,7 @@ describe('C29 the home: a Pensieve row inside The house card (mockup A)', () => 
     expect(html).toContain('<span class="home-hk">Pensieve</span>');
     expect(html).toContain('class="home-hrow pv-hrow" type="button" data-href="/pensieve"');
     expect(html.match(/<img /g)).toHaveLength(3);
-    expect(html).toContain('alt="2019, seven years ago"');
+    expect(html).toContain('alt="2019, 7 years ago"');
     expect(html).toContain('src="/api/m/pensieve/asset/y2025/thumb"');
     expect(html).toContain('+37<br/>more');
     expect(html).toContain('4 Halloweens, 2012 to 2025');
@@ -348,7 +348,7 @@ describe('C31 the page: search on top, chapters, faces, the year rail', () => {
     expect(hit).toMatch(/<span class="pv-vid"><svg[^>]*>[\s\S]*?<\/svg><span>0:42<\/span><\/span>/);
     expect(hit).not.toContain('video 0:42');
     expect(hit).toContain('Videos are in there too.');
-    expect(hit).toContain('Play the video from 2012, fourteen years ago');
+    expect(hit).toContain('Play the video from 2012, 14 years ago');
     expect(results({ query: 'crocodile', status: 'ok', items: [], failed: false })).toContain('Nothing found for “crocodile”.');
     expect(results({ query: 'crocodile', status: 'offline', items: [], failed: true })).toContain('The Pensieve could not search just now.');
     expect(results({ query: 'crocodile', status: 'not_connected', items: [], failed: false })).toContain('not connected to the house photo server');
@@ -367,7 +367,7 @@ describe('C32 the open photo', () => {
     const html = viewer(0);
     expect(html).toContain('role="dialog" aria-modal="true"');
     expect(html).toContain('<img src="/api/m/pensieve/asset/a1a1a1a1-0000-4000-8000-000000002019/preview" alt="Nora and Eli · Pine Ridge"/>');
-    expect(html).toContain('2019 · seven years ago');
+    expect(html).toContain('2019 · 7 years ago');
     expect(html).toContain('<div class="pv-viewer-t">Nora and Eli</div>');
     expect(html).toContain('Pine Ridge · Thursday, October 31, 2019');
     expect(html).toContain('<img src="/api/m/pensieve/person/p1/face" alt=""/>Nora');
@@ -379,7 +379,7 @@ describe('C32 the open photo', () => {
   test('a video plays inline from its Burrow video route, with the preview as its poster', () => {
     const html = viewer(1);
     expect(html).toContain('<video src="/api/m/pensieve/asset/c0c0c0c0-0000-4000-8000-000000000012/video" poster="/api/m/pensieve/asset/c0c0c0c0-0000-4000-8000-000000000012/preview" controls="" playsInline="" preload="metadata">');
-    expect(html).toContain('2012 · fourteen years ago · video 0:42');
+    expect(html).toContain('2012 · 14 years ago · video 0:42');
     expect(html).not.toMatch(/disabled="">[^<]*<svg[^>]*>.*Previous/);
   });
 
@@ -505,7 +505,7 @@ describe('C42 the year rail spans the library; a year opens its photos, newest f
     const video = item('v2009', 2009, { kind: 'video', durationSec: 7, video: '/api/m/pensieve/asset/v2009/video' });
     const first = yearPage({ ...base, items: [...cells(95, 2009), video], nextPage: 2 });
     expect(first).toContain('<h2>Photos from 2009</h2><span class="pv-n">95 photos, 1 video so far</span>');
-    expect(first).toContain('<b>2009</b><span>seventeen years ago · newest first</span>');
+    expect(first).toContain('<b>2009</b><span>17 years ago · newest first</span>');
     expect(first.match(/<img /g)).toHaveLength(96);
     expect(first).not.toContain('pv-yrchip'); // every cell is the same year
     expect(first).toContain('<button class="pv-load" type="button">Load more from 2009</button>');
@@ -589,7 +589,7 @@ describe('C44 the three surfaces agree in words', () => {
     expect(results).toMatch(/<span class="pv-vid"><svg[^>]*>[\s\S]*?<\/svg><span>0:42<\/span><\/span>/);
     expect(results).not.toMatch(/video\s+video/);
     const viewer = renderToStaticMarkup(createElement(PensieveViewer, { items: [unknown], index: 0, label: 'x', people: [], nowYear: 2026, onIndex: NOOP, onClose: NOOP }));
-    expect(viewer).toContain('2016 · ten years ago · video</div>');
+    expect(viewer).toContain('2016 · 10 years ago · video</div>');
     expect(viewer).not.toMatch(/video\s+video/);
     expect(videoWords(null)).toBe('video');
     expect(videoWords(42)).toBe('video 0:42');
@@ -627,7 +627,7 @@ describe('C44 the three surfaces agree in words', () => {
     const model = pensieveHomeRow(widget, NOW);
     if (model.kind !== 'photos') throw new Error('expected photos');
     expect(model.strip.map((photo) => photo.year)).toEqual([2019, 2012, 2025]);
-    expect(model.title).toBe('On this day · 2019, seven years ago · Nora and Eli');
+    expect(model.title).toBe('On this day · 2019, 7 years ago · Nora and Eli');
   });
 
   test('the faces section is headed for a list that includes friends', () => {

@@ -15,6 +15,7 @@
  *     worse than no pill at all, because it is confidently wrong.
  */
 
+import { t } from '../../../shared/i18n/index.ts';
 import { isStale } from './feeds.ts';
 import { clockLabel, clockLabelOf } from './time.ts';
 import type { CalendarEvent, CalendarFeed, CalendarPill } from './types.ts';
@@ -36,13 +37,14 @@ function unknown(label: string, feed: CalendarFeed | null, zone?: string): Calen
   // An unreadable stamp is treated exactly like no stamp: 'last checked
   // Invalid Date' on a kitchen wall helps nobody.
   const checked = lastSynced ? clockLabelOf(lastSynced, zone) : null;
-  const tail = checked ? `last checked ${checked}` : 'not connected';
   return {
     kind: 'unknown',
     label,
     until: null,
     until_label: null,
-    text: `Not sure about ${label} — ${tail}`,
+    text: checked
+      ? t('portal.pill.notSureChecked', { label, checked })
+      : t('portal.pill.notSureConnected', { label }),
   };
 }
 
@@ -64,7 +66,7 @@ export function buildPill(input: PillInput, zone?: string): CalendarPill {
   });
 
   if (covering.length === 0) {
-    return { kind: 'free', label, until: null, until_label: null, text: `${label} is free` };
+    return { kind: 'free', label, until: null, until_label: null, text: t('portal.pill.isFree', { label }) };
   }
 
   const untilMs = Math.max(...covering.map((event) => Date.parse(event.end!)));
@@ -74,6 +76,6 @@ export function buildPill(input: PillInput, zone?: string): CalendarPill {
     label,
     until: new Date(untilMs).toISOString(),
     until_label: untilLabel,
-    text: `${label} is busy until ${untilLabel}`,
+    text: t('portal.pill.isBusyUntil', { label, until: untilLabel }),
   };
 }

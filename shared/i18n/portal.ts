@@ -224,6 +224,7 @@ const tree = {
     closeDay: ['Close this day', 'Cerrar este día'],
     mastheadTitle: ['The Calendar', 'El calendario'],
     mastheadSub: ['The Calendar', 'El calendario'],
+    openKeeperDesk: ["Open the Keeper's calendar desk", 'Abrir el escritorio del calendario del Guardián'],
     neverSyncedYet: ['never synced yet', 'aún sin sincronizar'],
     staleChecked: ['last checked {time} — may be out of date', 'última consulta {time} — puede estar desactualizado'],
     syncedAgo: ['synced {ago}', 'sincronizado {ago}'],
@@ -257,6 +258,16 @@ const tree = {
     thisYear: ['this year', 'este año'],
     lastYear: ['last year', 'el año pasado'],
     nYearsAgo: ['{n} years ago', 'hace {n} años'],
+    oneYearOfDay: ['one year of this day', 'un año de este día'],
+    nYearsOfDay: ['{n} years of this day', '{n} años de este día'],
+    and: ['and', 'y'],
+    andNMore: ['and {n} more', 'y {n} más'],
+  },
+  pill: {
+    isFree: ['{label} is free', '{label} está libre'],
+    isBusyUntil: ['{label} is busy until {until}', '{label} está ocupado/a hasta las {until}'],
+    notSureChecked: ['Not sure about {label} — last checked {checked}', 'No estamos seguros de {label} — última consulta {checked}'],
+    notSureConnected: ['Not sure about {label} — not connected', 'No estamos seguros de {label} — sin conexión'],
   },
 } as const satisfies Tree;
 

@@ -332,7 +332,7 @@ describe('F1 · on this day (C12, C13, C14, C15)', () => {
     expect(ranked.filter((i) => i.kind === 'video').map((i) => i.durationSec)).toEqual([4]);
     expect(rankYear(images)).toHaveLength(12);
     expect(agoWords(1)).toBe('last year');
-    expect(agoWords(7)).toBe('seven years ago');
+    expect(agoWords(7)).toBe('7 years ago');
     expect(agoWords(21)).toBe('21 years ago');
   });
 
