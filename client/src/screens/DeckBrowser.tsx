@@ -222,7 +222,7 @@ export function DeckBrowser({
                 go('/illuminator');
               }}
             >
-              ✦ El Illuminator
+              ✦ The Illuminator
             </a>
           ) : null}
         </div>
