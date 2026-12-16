@@ -5,6 +5,8 @@ import { GuidedReview, GuidedLoadError } from './GuidedReview.tsx';
 import { CardFace, isUsableScramble } from '../CardFace.tsx';
 import { Masthead } from '../ui.tsx';
 import { Icon } from '../icons.tsx';
+import { BRAND, COMMON } from '../../../shared/ui-es.ts';
+import { GRADE_LABEL } from './remembrall/Study.tsx';
 
 type Rating = 1 | 2 | 3 | 4;
 /** 0 is "I read it" — only ever sent from the read rung. */
@@ -62,10 +64,10 @@ export function ReviewGrades({
   return (
     <div className="grades">
       <button type="button" onClick={() => onAnswer(1)} disabled={busy}>
-        Again<span>{previews.again}</span>
+        {GRADE_LABEL[1]}<span>{previews.again}</span>
       </button>
       <button type="button" onClick={() => onAnswer(2)} disabled={busy}>
-        Hard<span>{previews.hard}</span>
+        {GRADE_LABEL[2]}<span>{previews.hard}</span>
       </button>
       <button
         type="button"
@@ -73,10 +75,10 @@ export function ReviewGrades({
         onClick={() => onAnswer(3)}
         disabled={busy}
       >
-        Good<span>{previews.good}</span>
+        {GRADE_LABEL[3]}<span>{previews.good}</span>
       </button>
       <button type="button" onClick={() => onAnswer(4)} disabled={busy}>
-        Easy<span>{previews.easy}</span>
+        {GRADE_LABEL[4]}<span>{previews.easy}</span>
       </button>
     </div>
   );
@@ -111,7 +113,7 @@ export function ReviewCard({
       card={rendered}
       shown={shown}
       captionExtra={
-        card.leech ? <span className="tricky">a tricky one</span> : null
+        card.leech ? <span className="tricky">una difícil</span> : null
       }
       scrambleOrder={scrambleOrder}
       scrambleFocusIndex={
@@ -154,11 +156,11 @@ export function ReviewCard({
         <button
           className="cta"
           type="button"
-          aria-label="Ready"
+          aria-label="Listo"
           disabled={busy}
           onClick={() => onAnswer(0)}
         >
-          Ready
+          Listo
         </button>
       </>
     );
@@ -179,16 +181,16 @@ export function ReviewCard({
           <button
             className="cta"
             type="button"
-            aria-label="Reveal answer"
+            aria-label="Mostrar respuesta"
             onClick={onReveal}
           >
-            Reveal
+            Mostrar
           </button>
         </>
       ) : shown ? (
         <>
           <div style={{ height: 12 }} />
-          <p className="work-caption">Mastered when it survives three weeks away.</p>
+          <p className="work-caption">La dominas cuando aguanta tres semanas sin verla.</p>
         </>
       ) : null}
     </>
@@ -207,12 +209,12 @@ export function ReviewMasthead({
       <button
         type="button"
         className="review-leave"
-        aria-label="Back to the Burrow"
+        aria-label={`Volver a ${BRAND.burrow}`}
         onClick={onLeave}
       >
         <Icon name="arrowLeft" />
       </button>
-      <Masthead title="The Remembrall" sub={sub} />
+      <Masthead title={BRAND.remembrall} sub={sub} />
       <span className="review-masthead-balance" aria-hidden="true" />
     </div>
   );
@@ -337,13 +339,13 @@ export function Review({ onLeave }: { onLeave: () => void }) {
       const out = await api.undo();
       if (out.undone) {
         setDone((d) => Math.max(0, d - 1));
-        setSaid('took that back');
+        setSaid('se deshizo el último');
         await load(true);
       } else {
-        setSaid('nothing to take back');
+        setSaid('nada que deshacer');
       }
     } catch {
-      setSaid('that did not go through');
+      setSaid('no se guardó');
     } finally {
       setBusy(false);
     }
@@ -368,16 +370,16 @@ export function Review({ onLeave }: { onLeave: () => void }) {
       }
       setSaid(
         action === 'bury'
-          ? 'back tomorrow'
+          ? 'para mañana'
           : action === 'suspend'
-            ? 'put away'
+            ? 'guardada'
             : action === 'forget'
-              ? 'starting over'
-              : 'moved',
+              ? 'empezando otra vez'
+              : 'movida',
       );
       await load(true);
     } catch {
-      setSaid('that did not go through');
+      setSaid('no se guardó');
     } finally {
       setBusy(false);
     }
@@ -390,7 +392,7 @@ export function Review({ onLeave }: { onLeave: () => void }) {
   if (cards === null) {
     return (
       <div className="app"><div className="weave" /><div className="inner touch">
-        <ReviewMasthead onLeave={onLeave} sub="opening the book" />
+        <ReviewMasthead onLeave={onLeave} sub="abriendo el libro…" />
       </div></div>
     );
   }
@@ -400,19 +402,19 @@ export function Review({ onLeave }: { onLeave: () => void }) {
       <div className="app">
         <div className="weave" />
         <div className="inner touch">
-          <ReviewMasthead onLeave={onLeave} sub={done ? 'that is the lot' : 'nothing due'} />
+          <ReviewMasthead onLeave={onLeave} sub={done ? 'eso es todo por hoy' : 'nada pendiente'} />
           <div className="done-mark">
-            <p className="big">{done ? `${done} done.` : 'Nothing due today.'}</p>
+            <p className="big">{done ? `${done} listas.` : 'Nada pendiente hoy.'}</p>
             <p className="sub">{restingLine(done, day, deckId)}</p>
           </div>
           <div className="pad">
             {done > 0 ? (
               <>
-                <button className="cta quiet" onClick={undo} disabled={busy}>↶ Undo the last one</button>
+                <button className="cta quiet" onClick={undo} disabled={busy}>↶ Deshacer el último</button>
                 <div style={{ height: 10 }} />
               </>
             ) : null}
-            <button className="cta" onClick={onLeave}>Back to the Burrow</button>
+            <button className="cta" onClick={onLeave}>Volver a {BRAND.burrow}</button>
           </div>
         </div>
       </div>
@@ -444,8 +446,7 @@ export function Review({ onLeave }: { onLeave: () => void }) {
           // sentence that does not read as a telling-off. The scheduler is
           // allowed to be behind; she should not be made to feel it.
           <p className="work-caption catchup">
-            You have been away — here is a gentle start. {day.backlog} more are waiting, and they
-            will come a few at a time.
+            Llevabas tiempo sin estudiar — aquí va un inicio suave. {day.backlog} más esperan y vendrán de a pocos.
           </p>
         ) : null}
 
@@ -471,21 +472,21 @@ export function Review({ onLeave }: { onLeave: () => void }) {
 
           {/* On the ground, outside the card — the work surface stays clean. */}
           <div className="tray">
-            <button className="quietly" onClick={undo} disabled={busy || done === 0}>↶ Undo</button>
+            <button className="quietly" onClick={undo} disabled={busy || done === 0}>↶ Deshacer</button>
             <span className="grow" />
             {said ? <span className="whisper">{said}</span> : null}
             <button className="quietly" onClick={() => setMenu((m) => !m)} disabled={busy} aria-pressed={menu}>
-              ⋯ More
+              ⋯ {COMMON.more}
             </button>
           </div>
 
           {menu ? (
             <div className="tray options">
-              <button className="quietly" onClick={() => act('bury')}>Not today</button>
-              <button className="quietly" onClick={() => act('due', 0)}>Tonight</button>
-              <button className="quietly" onClick={() => act('due', 7)}>Next week</button>
-              <button className="quietly" onClick={() => act('suspend')}>Put away</button>
-              <button className="quietly" onClick={() => act('forget')}>Start over</button>
+              <button className="quietly" onClick={() => act('bury')}>Hoy no</button>
+              <button className="quietly" onClick={() => act('due', 0)}>Esta noche</button>
+              <button className="quietly" onClick={() => act('due', 7)}>La próxima semana</button>
+              <button className="quietly" onClick={() => act('suspend')}>Guardar</button>
+              <button className="quietly" onClick={() => act('forget')}>Empezar de nuevo</button>
             </div>
           ) : null}
         </div>
@@ -521,8 +522,8 @@ export function reviewSub(
   total: number,
 ): string {
   return card.kind === 'verse'
-    ? `${card.deck} · Level ${card.level} of ${card.max_level}`
-    : `${card.deck} · ${answered + 1} of ${total}`;
+    ? `${card.deck} · Nivel ${card.level} de ${card.max_level}`
+    : `${card.deck} · ${answered + 1} de ${total}`;
 }
 
 export function restingLine(
@@ -531,16 +532,16 @@ export function restingLine(
   deckId?: string,
 ): string {
   if (deckId && day?.budgetSpent) {
-    return 'The day\'s studying is done. The rest keeps till tomorrow.';
+    return 'El estudio de hoy terminó. El resto espera hasta mañana.';
   }
   if (day && day.backlog > 0) {
-    return `${day.backlog} more are still waiting. They will come to you a few at a time — no rush.`;
+    return `${day.backlog} más siguen esperando. Llegarán de a pocos — sin prisa.`;
   }
   if (day && day.growing > 0) {
-    return 'Some verses are still growing. Their next levels will come when they are ready.';
+    return 'Algunos versículos siguen creciendo. Sus siguientes niveles vendrán cuando estén listos.';
   }
   if (day && day.waiting > 0) {
-    return 'The rest of today\'s passages are resting until tomorrow, so you meet them fresh.';
+    return 'El resto de los pasajes de hoy descansan hasta mañana, para que los veas frescos.';
   }
-  return done ? 'Come back tomorrow — the rest is resting.' : 'Everything is resting until it is ready.';
+  return done ? 'Vuelve mañana — el resto descansa.' : 'Todo descansa hasta que esté listo.';
 }

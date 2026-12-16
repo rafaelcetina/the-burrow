@@ -273,8 +273,8 @@ export function formatStudiedToday(today: StudiedToday): string {
 }
 
 export function formatDeckStudy(deck: DeckStudy): string {
-  const practice = deck.guided ? ` · ${deck.guided} to practise` : '';
-  return `${deck.due} due · ${deck.fresh} new${practice}`;
+  const practice = deck.guided ? ` · ${deck.guided} para practicar` : '';
+  return `${deck.due} por repasar · ${deck.fresh} nuevas${practice}`;
 }
 
 export type AnkiWidget = { mode: 'anki'; due: number | null; status: AnkiStatus | { state: 'switching' } };
@@ -2046,10 +2046,10 @@ export type LadderPassage = {
 
 export function waitingLine(waiting: NonNullable<LadderPassage['waiting_for']>): string {
   return waiting.reason === 'tomorrow'
-    ? 'Opens tomorrow'
+    ? 'Se abre mañana'
     : waiting.reason === 'supported'
-      ? `Opens when ${waiting.reference ?? 'the previous part'} is ready to practise with first letters`
-      : `Opens when ${waiting.reference ?? 'the previous part'} is halfway learned`;
+      ? `Se abre cuando ${waiting.reference ?? 'la parte anterior'} esté lista para practicar con primeras letras`
+      : `Se abre cuando ${waiting.reference ?? 'la parte anterior'} esté a medio camino`;
 }
 
 export type RetentionBucket = { reviewed: number; passed: number; retention: number | null };

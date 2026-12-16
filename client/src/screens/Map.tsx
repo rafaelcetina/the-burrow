@@ -1342,7 +1342,7 @@ export function MapCameraModalView({
           />
         ) : (
           <p className="map-camera-modal-unavailable" role="status">
-            Opening the live view…
+            Abriendo la vista en vivo…
           </p>
         )}
         {usingSnapshot && !unavailable ? (
@@ -2371,7 +2371,7 @@ export function Map() {
   if (!state) {
     return (
       <div className="map-loading" role={problem ? 'alert' : 'status'}>
-        {problem || 'Loading the house…'}
+        {problem || 'Cargando la casa…'}
       </div>
     );
   }

@@ -37,7 +37,7 @@ import {
  */
 export async function houseTook(command: () => Promise<unknown>): Promise<void> {
   const answer = await command() as { ok?: boolean; message?: string } | undefined;
-  if (answer?.ok === false) throw new Error(answer.message || 'The house would not take that.');
+  if (answer?.ok === false) throw new Error(answer.message || 'La casa no aceptó eso.');
 }
 
 export function PanelMapSpellsCaster({
@@ -57,7 +57,7 @@ export function PanelMapSpellsCaster({
       await houseTook(() => api.panelCastMapSpell(spell.entity_id, verb));
     } catch (error) {
       setProblem(
-        error instanceof Error ? error.message : 'That spell would not answer.',
+        error instanceof Error ? error.message : 'Ese hechizo no respondió.',
       );
     } finally {
       setBusySpell(null);
@@ -144,7 +144,7 @@ export async function runPanelMapToggle({
       ));
     }
     setProblem(
-      error instanceof Error ? error.message : 'That candle would not answer.',
+      error instanceof Error ? error.message : 'Esa vela no respondió.',
     );
     return false;
   } finally {
