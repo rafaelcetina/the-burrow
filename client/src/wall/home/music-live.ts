@@ -68,14 +68,14 @@ export function wallNowPlaying(state: WallMusicState, shown: string | null = nul
   const lead = leaders.sort((a, b) => rank(a) - rank(b) || state.rooms.indexOf(a) - state.rooms.indexOf(b))[0];
   if (!lead) return null;
   const others = Math.max(0, lead.members.length - 1);
-  const rooms = others === 0 ? lead.name : `${lead.name} + ${others} ${others === 1 ? 'room' : 'rooms'}`;
+  const rooms = others === 0 ? lead.name : `${lead.name} + ${others} ${others === 1 ? 'cuarto' : 'cuartos'}`;
   const title = lead.title.trim();
   const status = lead.state === 'Playing' ? 'playing' : 'paused';
   return {
     room: lead.id,
     // A speaker with no title says which speaker and whether it plays, and invents no track (ISC-164).
     title: title || rooms,
-    by: lead.artist.trim() || (title ? lead.name : status === 'playing' ? 'Playing' : 'Paused'),
+    by: lead.artist.trim() || (title ? lead.name : status === 'playing' ? 'Reproduciendo' : 'En pausa'),
     rooms,
     state: status,
     members: lead.members,
@@ -113,13 +113,13 @@ export function wallToggleRoom(state: WallMusicState, chosen: readonly string[],
 /** The question asked before the wall replaces a family member's music (ISC-215), in words. */
 export function wallTakeoverWords(result: Extract<WallMusicResult, { outcome: 'takeover' }>): string {
   const people = result.question.people;
-  const whose = people.map((p) => (p.tv ? `The TV is playing in ${p.room}` : `${p.name}'s music is playing in ${p.room}`));
-  const lead = whose.length ? `${whose.join('. ')}.` : 'Music is playing there.';
-  return result.question.requested ? `${lead} Play ${result.question.requested} instead?` : `${lead} Move this music there?`;
+  const whose = people.map((p) => (p.tv ? `La tele suena en ${p.room}` : `La música de ${p.name} suena en ${p.room}`));
+  const lead = whose.length ? `${whose.join('. ')}.` : 'Suena música ahí.';
+  return result.question.requested ? `${lead} ¿Poner ${result.question.requested} en su lugar?` : `${lead} ¿Mover esta música ahí?`;
 }
 
 /** What a finished command leaves on the card: nothing when it was confirmed, a plain line otherwise. */
 export function wallMusicProblem(result: WallMusicResult): string {
   if ('outcome' in result) return result.outcome === 'unknown' ? result.message : '';
-  return result.message ?? 'The speakers did not take that. Try again in a moment.';
+  return result.message ?? 'Los altavoces no aceptaron eso. Intenta en un momento.';
 }

@@ -28,23 +28,23 @@ export function KoinStoryView({ story, today, page, onNewer, onOlder, kit = KIT 
   for (const row of story.rows) { const last = days.at(-1); if (last?.day === row.day) last.rows.push(row); else days.push({ day: row.day, rows: [row] }); }
   return (
     <div className="koin-story">
-      <section className="card" aria-label="My purse">
-        <h2 className="label">My purse <em>only mine</em></h2>
+      <section className="card" aria-label="Mi monedero">
+        <h2 className="label">Mi monedero <em>solo mío</em></h2>
         <div className="koin-purse-head">
           <span className="koin-purse-coin" data-picture="koin" aria-hidden="true"><KitPicture place="root" name="koin" on="card" size={PURSE_PX} kit={kit} /></span>
-          <div>{owes ? <><span>You owe</span><b>{-story.balance}</b><span>Koin</span></> : <><b>{story.balance}</b><span>Koin to spend</span></>}</div>
+          <div>{owes ? <><span>Debes</span><b>{-story.balance}</b><span>Koin</span></> : <><b>{story.balance}</b><span>Koin para gastar</span></>}</div>
         </div>
         {notice ? <p className="koin-notice" role="status">{notice}</p> : null}
         <div className="koin-week">
-          <h3 className="label">This week <em>since Monday</em></h3>
-          <p><span>Earned from tasks</span><b>{signed(story.week.earned)}</b></p>
-          <p><span>Mom and Dad gave</span><b>{signed(story.week.given)}</b></p>
-          <p><span>Spent in the shop</span><b>{signed(story.week.spent)}</b></p>
-          <p><span>Taken back</span><b>{signed(story.week.taken)}</b></p>
+          <h3 className="label">Esta semana <em>desde el lunes</em></h3>
+          <p><span>Ganaste con tareas</span><b>{signed(story.week.earned)}</b></p>
+          <p><span>Mamá y papá dieron</span><b>{signed(story.week.given)}</b></p>
+          <p><span>Gastaste en la tienda</span><b>{signed(story.week.spent)}</b></p>
+          <p><span>Te quitaron</span><b>{signed(story.week.taken)}</b></p>
         </div>
       </section>
-      <section className="card" aria-label="My Koin story">
-        <h2 className="label">My Koin story <em>newest first · only you see this</em></h2>
+      <section className="card" aria-label="Mi historia de Koin">
+        <h2 className="label">Mi historia <em>más nuevo primero · solo tú la ves</em></h2>
         {story.rows.length ? (
           <ul className="koin-rows">
             {days.map((group) => (
@@ -66,11 +66,11 @@ export function KoinStoryView({ story, today, page, onNewer, onOlder, kit = KIT 
               </li>
             ))}
           </ul>
-        ) : <p className="koin-day">Nothing yet. Tick a task that pays and it starts here.</p>}
-        <nav className="koin-pages" aria-label="Pages of my story">
-          <button type="button" className="btn btn-quiet" disabled={page === 0} onClick={onNewer}>Newer</button>
-          <span>Page {page + 1} · nothing is ever rubbed out</span>
-          <button type="button" className="btn btn-quiet" disabled={!story.older} onClick={onOlder}>Older</button>
+        ) : <p className="koin-day">Todavía nada. Marca una tarea que pague y empieza aquí.</p>}
+        <nav className="koin-pages" aria-label="Páginas de mi historia">
+          <button type="button" className="btn btn-quiet" disabled={page === 0} onClick={onNewer}>Más nuevo</button>
+          <span>Página {page + 1} · nunca se borra nada</span>
+          <button type="button" className="btn btn-quiet" disabled={!story.older} onClick={onOlder}>Más viejo</button>
         </nav>
       </section>
     </div>
@@ -105,12 +105,12 @@ export function KoinStoryPage({ request, user, today }: { request: TaskTransport
     }).catch((error: unknown) => {
       if (!live) return;
       pendingRef.current = false;
-      setProblem(error instanceof Error ? error.message : 'My Koin did not answer.');
+      setProblem(error instanceof Error ? error.message : 'Mi Koin no contestó.');
     });
     return () => { live = false; };
   }, [request, user, req]);
   const story = shown?.story ?? null;
-  if (!story || !shown) return <p role="status" className="tasks-message">{problem || 'Opening my Koin…'}</p>;
+  if (!story || !shown) return <p role="status" className="tasks-message">{problem || 'Abriendo mi Koin…'}</p>;
   return (
     <>
       {problem ? <p role="alert" className="tasks-message">{problem}</p> : null}

@@ -703,7 +703,7 @@ export function createWeekReader(deps: {
     });
     try {
       const answer = await Promise.race([deps.load(from), timeout]);
-      if (!isWallWeek(answer, from)) throw new Error('The house answered with something that is not a week.');
+      if (!isWallWeek(answer, from)) throw new Error('La casa contestó algo que no es una semana.');
       deps.apply(from, answer);
     } catch {
       deps.fail(from);

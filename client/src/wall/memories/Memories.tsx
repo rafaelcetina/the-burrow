@@ -18,6 +18,7 @@
  * day; `WallMemories` holds the state and the one read.
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { BRAND, COMMON } from '../../../../shared/ui-es.ts';
 import { api, type PensieveSlide, type PensieveWallDay, type PensieveWallYearDay } from '../../api.ts';
 import { createAnswerOrder, type AnswerOrder } from '../../answer-order.ts';
 import { WallDoorIcon } from '../views/WallViewBar.tsx';
@@ -69,20 +70,20 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
   const date = dayWords(set.date);
   const bar = (
     <header className="wall-mem-bar">
-      <button type="button" className="wall-home-btn" data-mem-close="" aria-label="Close: back to where you were" onClick={onClose}>
+      <button type="button" className="wall-home-btn" data-mem-close="" aria-label="Cerrar: volver donde estabas" onClick={onClose}>
         <WallDoorIcon door="home" />
-        <span>CLOSE</span>
+        <span>{COMMON.close.toUpperCase()}</span>
       </button>
       <div className="wall-view-name">
         <div>
-          <h1>ON THIS DAY</h1>
-          <p>{date ? `${date} · from the Pensieve` : 'from the Pensieve'}</p>
+          <h1>EN ESTE DÍA</h1>
+          <p>{date ? `${date} · del ${BRAND.pensieve}` : `del ${BRAND.pensieve}`}</p>
         </div>
       </div>
       {current ? (
         <div className="wall-mem-count" data-mem-count="">
-          <b>{photos.indexOf(current) + 1} of {photos.length}</b>
-          <span>{set.years.length === 1 ? 'photos from 1 year' : `photos from ${set.years.length} years`}</span>
+          <b>{photos.indexOf(current) + 1} de {photos.length}</b>
+          <span>{set.years.length === 1 ? 'fotos de 1 año' : `fotos de ${set.years.length} años`}</span>
         </div>
       ) : null}
     </header>
@@ -90,9 +91,9 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
 
   if (!current) {
     return (
-      <section className="wall-memories" role="dialog" aria-modal="true" aria-label="On this day: the day's photos" data-wall-memories={set.source}>
+      <section className="wall-memories" role="dialog" aria-modal="true" aria-label="En este día: fotos del día" data-wall-memories={set.source}>
         {bar}
-        <p className="wall-mem-empty" role="status">No photos from this day yet.</p>
+        <p className="wall-mem-empty" role="status">Todavía no hay fotos de este día.</p>
       </section>
     );
   }
@@ -128,7 +129,7 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
   const fetching = moreState?.get(year.year);
 
   return (
-    <section className="wall-memories" role="dialog" aria-modal="true" aria-label="On this day: the day's photos" data-wall-memories={set.source}>
+    <section className="wall-memories" role="dialog" aria-modal="true" aria-label="En este día: fotos del día" data-wall-memories={set.source}>
       {bar}
 
       <nav className="wall-mem-years" aria-label="Years with photos from this day">
@@ -186,10 +187,10 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
         </figure>
         {photos.length > 1 ? (
           <>
-            <button type="button" className="wall-mem-step wall-mem-before" data-mem-step="before" aria-label="The photo before" onClick={() => step(-1)}>
+            <button type="button" className="wall-mem-step wall-mem-before" data-mem-step="before" aria-label="La foto anterior" onClick={() => step(-1)}>
               <Arrow way="before" />
             </button>
-            <button type="button" className="wall-mem-step wall-mem-after" data-mem-step="after" aria-label="The next photo" onClick={() => step(1)}>
+            <button type="button" className="wall-mem-step wall-mem-after" data-mem-step="after" aria-label="La foto siguiente" onClick={() => step(1)}>
               <Arrow way="after" />
             </button>
           </>
@@ -223,11 +224,11 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
         <div className="wall-mem-rule" />
         <p className="wall-mem-set">
           <b>This day in {current.year}</b>
-          <span>{year.items.length < 100 ? 'photo ' : ''}{place} of {year.items.length}</span>
+          <span>{year.items.length < 100 ? 'foto ' : ''}{place} de {year.items.length}</span>
         </p>
         {more > 0 && onMore ? (
           <button type="button" className="wall-mem-more-btn" data-mem-more={more} disabled={fetching === 'loading'} onClick={() => onMore(year.year)}>
-            {fetching === 'loading' ? 'Getting the photos…' : fetching === 'failed' ? 'Not loaded. Tap to try again.' : more === 1 ? 'Show 1 more photo' : `Show ${more} more photos`}
+            {fetching === 'loading' ? 'Cargando fotos…' : fetching === 'failed' ? 'No cargó. Toca para intentar de nuevo.' : more === 1 ? 'Mostrar 1 foto más' : `Mostrar ${more} fotos más`}
           </button>
         ) : more > 0 ? (
           <p className="wall-mem-more" data-mem-more={more}>
@@ -258,11 +259,11 @@ export function WallMemoriesView({ set, currentId, sizes, failed, onClose, onSho
         </div>
         {thumbs.pages > 1 ? (
           <div className="wall-mem-pages">
-            <button type="button" className="wall-mem-page" data-mem-page="before" aria-label="The photos before these" disabled={thumbs.page === 0} onClick={() => turnThumbs(-1)}>
+            <button type="button" className="wall-mem-page" data-mem-page="before" aria-label="Fotos anteriores" disabled={thumbs.page === 0} onClick={() => turnThumbs(-1)}>
               <Arrow way="before" />
             </button>
             <span>{firstThumb} to {firstThumb + thumbs.shown.length - 1} of {year.items.length}</span>
-            <button type="button" className="wall-mem-page" data-mem-page="after" aria-label="The photos after these" disabled={thumbs.page === thumbs.pages - 1} onClick={() => turnThumbs(1)}>
+            <button type="button" className="wall-mem-page" data-mem-page="after" aria-label="Fotos siguientes" disabled={thumbs.page === thumbs.pages - 1} onClick={() => turnThumbs(1)}>
               <Arrow way="after" />
             </button>
           </div>

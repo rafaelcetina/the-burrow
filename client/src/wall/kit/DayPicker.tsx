@@ -93,13 +93,13 @@ export function DayPickerView({ today, value, page, last, about, question, onPic
               className={`wall-kit-day${picked ? ' is-picked' : ''}${tile.top === COMMON.today.toUpperCase() ? ' is-today' : ''}${tile.shut ? ' is-shut' : ''}`}
               data-day={tile.day}
               aria-pressed={picked}
-              aria-label={`${tile.words}${tile.shut ? `, ${tile.shut}` : picked ? ', picked' : ''}`}
+              aria-label={`${tile.words}${tile.shut ? `, ${tile.shut === 'past' ? 'pasado' : tile.shut === 'too far' ? 'muy lejos' : tile.shut}` : picked ? ', elegido' : ''}`}
               disabled={!!tile.shut}
               onClick={() => onPick(tile.day)}
             >
-              {picked ? <i className="wall-kit-picked"><KitIcon name="tick" />PICKED</i> : null}
+              {picked ? <i className="wall-kit-picked"><KitIcon name="tick" />ELEGIDO</i> : null}
               <span className="wall-kit-date"><b>{tile.date}</b>{tile.top ? <small>{tile.top}</small> : null}</span>
-              {tile.shut ? <span className="wall-kit-day-words">{tile.shut}</span> : said?.words ? <span className="wall-kit-day-words">{said.words}</span> : null}
+              {tile.shut ? <span className="wall-kit-day-words">{tile.shut === 'past' ? 'pasado' : tile.shut === 'too far' ? 'muy lejos' : tile.shut}</span> : said?.words ? <span className="wall-kit-day-words">{said.words}</span> : null}
               {said?.foot ? <span className="wall-kit-day-foot">{said.foot}</span> : null}
             </button>
           );

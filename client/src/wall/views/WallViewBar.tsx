@@ -46,9 +46,9 @@ export function WallViewBar({
   const { title, sub } = WALL_VIEW_TITLE[door];
   return (
     <header className={extra ? 'wall-view-bar has-extra' : 'wall-view-bar'}>
-      <button type="button" className="wall-home-btn" data-wall-home="" aria-label="Home: back to the board" onClick={onHome}>
+      <button type="button" className="wall-home-btn" data-wall-home="" aria-label="Inicio: volver al tablero" onClick={onHome}>
         <WallDoorIcon door="home" />
-        <span>HOME</span>
+        <span>INICIO</span>
       </button>
       <div className="wall-view-name">
         <WallDoorIcon door={door} />

@@ -17,16 +17,16 @@ export type TimerNameChoice = {
 };
 
 export const TIMER_NAME_CHOICES: readonly TimerNameChoice[] = [
-  { key: 'dinner', word: 'Dinner', picture: { place: 'mark', name: 'dinner' } },
-  { key: 'bath', word: 'Bath', picture: { place: 'task', name: 'bath' } },
-  { key: 'homework', word: 'Homework', picture: { place: 'task', name: 'school' } },
+  { key: 'dinner', word: 'Cena', picture: { place: 'mark', name: 'dinner' } },
+  { key: 'bath', word: 'Baño', picture: { place: 'task', name: 'bath' } },
+  { key: 'homework', word: 'Tarea', picture: { place: 'task', name: 'school' } },
   { key: 'piano', word: 'Piano', picture: { place: 'task', name: 'piano' } },
-  { key: 'reading', word: 'Reading', picture: { place: 'task', name: 'book' } },
-  { key: 'bedtime', word: 'Bedtime', picture: { place: 'task', name: 'bed' } },
-  { key: 'laundry', word: 'Laundry', picture: { place: 'task', name: 'laundry' } },
-  { key: 'tidy up', word: 'Tidy up', picture: { place: 'task', name: 'toys' } },
-  { key: 'teeth', word: 'Teeth', picture: { place: 'task', name: 'teeth' } },
-  { key: 'dogs', word: 'Dogs', picture: { place: 'task', name: 'dogs' } },
+  { key: 'reading', word: 'Lectura', picture: { place: 'task', name: 'book' } },
+  { key: 'bedtime', word: 'Dormir', picture: { place: 'task', name: 'bed' } },
+  { key: 'laundry', word: 'Ropa', picture: { place: 'task', name: 'laundry' } },
+  { key: 'tidy up', word: 'Ordenar', picture: { place: 'task', name: 'toys' } },
+  { key: 'teeth', word: 'Dientes', picture: { place: 'task', name: 'teeth' } },
+  { key: 'dogs', word: 'Perros', picture: { place: 'task', name: 'dogs' } },
 ];
 
 /** The preset lengths, in minutes: one tap each starts the timer. */

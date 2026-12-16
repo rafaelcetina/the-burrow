@@ -549,7 +549,7 @@ export function WallMap(props: WallMapProps) {
             onClick={toggleFold}
           >
             <Chevron to="right" />
-            <span>Spells</span>
+            <span>Hechizos</span>
             <Chevron to="right" />
           </button>
         ) : null}
