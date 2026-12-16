@@ -410,7 +410,7 @@ describe('ISC-116: a timer with no name', () => {
     expect(timerLabel(t('', 3600))).toBe('1 hora temporizador');
     expect(timerLabel(t('', 5400))).toBe('1 hora 30 minutos temporizador');
     expect(timerShortName(t('', 5400))).toBe('1 h 30 min');
-    expect(timerShortName(t('', 30))).toBe('30 sec');
+    expect(timerShortName(t('', 30))).toBe('30 seg');
     // A name is the family's word, capitalised, and never "timer timer".
     // Names are cleaned as a frame is read.
     expect(cleanTimerName('pasta')).toBe('Pasta');

@@ -60,10 +60,10 @@ describe('filter: one person\'s week plus the whole family\'s, said in words (IS
 
   test('filter: the words say whose week shows, in the bar and on an opened day', () => {
     const m = buildWeek({ from: '2026-11-22', data: week(EVENTS), now: NOW, failed: false, person: 'u-bea', people: PEOPLE });
-    expect(m.whose).toBe('Beatrix + family');
-    expect(buildWeek({ from: '2026-11-22', data: week(EVENTS), now: NOW, failed: false, person: null, people: PEOPLE }).whose).toBe("everyone's week");
-    expect(weekDayCard('2026-11-25', m, week(EVENTS), NOW, 'u-bea', PEOPLE).sub).toBe('3 things · Beatrix and the whole family');
-    expect(withFaces(createElement(WallWeekNav))).toContain('<small data-week-whose="">everyone&#x27;s week</small>');
+    expect(m.whose).toBe('Beatrix y la familia');
+    expect(buildWeek({ from: '2026-11-22', data: week(EVENTS), now: NOW, failed: false, person: null, people: PEOPLE }).whose).toBe('semana de todos');
+    expect(weekDayCard('2026-11-25', m, week(EVENTS), NOW, 'u-bea', PEOPLE).sub).toBe('3 cosas · Beatrix y toda la familia');
+    expect(withFaces(createElement(WallWeekNav))).toContain('<small data-week-whose="">semana de todos</small>');
   });
 
   test('filter: a tap chooses a face, the same face again or All shows everyone', () => {

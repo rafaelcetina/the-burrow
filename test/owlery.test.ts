@@ -1347,7 +1347,7 @@ describe('owlery client surface contract', () => {
 
     expect(composeRecipients(people, 'me')).toEqual([
       { id: 'maya', name: 'Maya', glyph: '🦊' },
-      { id: 'everyone', name: 'Everyone', glyph: '❧' },
+      { id: 'everyone', name: 'Todos', glyph: '❧' },
     ]);
     expect(initialAudience(people, 'me', 'maya')).toBe('maya');
     expect(initialAudience(people, 'me', 'everyone')).toBe('everyone');
@@ -1566,7 +1566,7 @@ describe('owlery client surface contract', () => {
       'Ready to fly.',
       'Away',
       '— flying your letter to',
-      'An owl is winging its way to you…',
+      'Un búho va de camino hacia ti…',
       "You'll know whose when it lands.",
       'Sealed letters',
       'Break the seal',

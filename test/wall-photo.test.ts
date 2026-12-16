@@ -23,10 +23,10 @@ const BLOCK: PensievePanelBlock = {
 
 describe('wall photo · caption', () => {
   test('a slide shows with its year and how long ago', () => {
-    expect(photoCard(BLOCK, 0)).toMatchObject({ kind: 'photo', src: '/api/panel/m/pensieve/a', caption: 'On this day, 2018', ago: 'eight years ago' });
+    expect(photoCard(BLOCK, 0)).toMatchObject({ kind: 'photo', src: '/api/panel/m/pensieve/a', caption: 'En este día, 2018', ago: 'eight years ago' });
     const html = renderToStaticMarkup(createElement(PhotoCard, { block: BLOCK, index: 0 }));
     expect(html).toContain('data-wall-card="photo"');
-    expect(html).toContain('On this day, 2018');
+    expect(html).toContain('En este día, 2018');
     expect(html).toContain('eight years ago');
     expect(html).toContain('src="/api/panel/m/pensieve/a"');
   });
@@ -41,7 +41,7 @@ describe('wall photo · rotate', () => {
   test('the card moves to the next slide on the Pensieve\'s own interval, and wraps', () => {
     expect(PHOTO_TURN_MS).toBe(PENSIEVE_TURN_MS);
     expect(photoCard(BLOCK, 1)).toMatchObject({ caption: 'On this day, 2020' });
-    expect(photoCard(BLOCK, 2)).toMatchObject({ caption: 'On this day, 2018' });
+    expect(photoCard(BLOCK, 2)).toMatchObject({ caption: 'En este día, 2018' });
   });
 });
 
@@ -56,7 +56,7 @@ describe('wall photo · empty', () => {
       expect(html).toContain('data-photo-fallback');
       expect(html).toMatch(/The Burrow|photo/i);
     }
-    expect(photoCard({ ...BLOCK, slides: [] }, 0)).toMatchObject({ line: 'No photos from this day yet.' });
+    expect(photoCard({ ...BLOCK, slides: [] }, 0)).toMatchObject({ line: 'Aún no hay fotos de este día.' });
   });
 });
 

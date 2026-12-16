@@ -32,16 +32,16 @@ const html = (state: MapState) => renderToStaticMarkup(createElement(MapView, { 
 
 test('B1016-ISC-11 the parent Map renders a dinner button; member and guest Maps contain no dinner control', () => {
   const parent = html({ ...BASE, dinner: { ready: true } });
-  expect(parent).toContain('aria-label="Dinner call"');
-  expect(parent).toContain('Call dinner</button>');
+  expect(parent).toContain('aria-label="Llamado a cenar"');
+  expect(parent).toContain('Llamar a cenar</button>');
   expect(parent).not.toContain('Tap again to call dinner');
-  for (const _role of ['member', 'guest']) expect(html(BASE)).not.toMatch(/Dinner call|Call dinner|map-dinner/);
+  for (const _role of ['member', 'guest']) expect(html(BASE)).not.toMatch(/Llamado a cenar|Llamar a cenar|map-dinner/);
 });
 
 test('B1016-ISC-7 the parent Map keeps a dormant dinner button disabled with honest words', () => {
   const markup = html({ ...BASE, dinner: { ready: false } });
-  expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>Call dinner<\/button>/);
-  expect(markup).toContain('Not set up');
+  expect(markup).toMatch(/<button[^>]*disabled=""[^>]*>Llamar a cenar<\/button>/);
+  expect(markup).toContain('Sin configurar');
 });
 
 test('B1016-ISC-11 the dinner API wrapper sends one POST to the dedicated route', async () => {
