@@ -1,4 +1,3 @@
-import { t } from '../../../shared/i18n/index.ts';
 import { readFileSync } from 'node:fs';
 import { guestVisible, maskGuest, nameFor } from '../../lib/guests.ts';
 import { join } from 'node:path';
@@ -1198,8 +1197,8 @@ function publicPanel(ctx: ViewCtx) {
 
 export const owlery: BurrowModule = {
   id: 'owlery',
-  title: t('nav.owlery'),
-  nav: { label: t('nav.owlery'), glyph: '✉', href: '/owlery', order: 40 },
+  title: 'The Owlery',
+  nav: { label: 'The Owlery', glyph: '✉', href: '/owlery', order: 40 },
 
   migrations: [
     { name: 'owlery/001_schema.sql', sql: readFileSync(join(import.meta.dir, 'schema.sql'), 'utf8') },

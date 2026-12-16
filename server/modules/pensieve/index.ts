@@ -15,7 +15,6 @@
  * `immich.ts` is the one file that uses it, and only in a header.
  */
 
-import { t } from '../../../shared/i18n/index.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getUser } from '../../actor.ts';
@@ -115,8 +114,8 @@ function restorePensieve(db: DB, files: readonly ExportFile[], people: RestorePe
 
 export const pensieve: BurrowModule = {
   id: 'pensieve',
-  title: t('nav.pensieve'),
-  nav: { label: t('nav.pensieve'), glyph: '🌀', href: '/pensieve', order: 77 },
+  title: 'Pensieve',
+  nav: { label: 'Pensieve', glyph: '🌀', href: '/pensieve', order: 77 },
   migrations: [
     { name: 'pensieve/001_schema.sql', sql: readFileSync(join(import.meta.dir, 'schema.sql'), 'utf8') },
     ...laneList(faces, faces.MIGRATIONS),

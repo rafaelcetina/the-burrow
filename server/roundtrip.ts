@@ -94,6 +94,8 @@ if (import.meta.main && process.argv[2] === INSIDE) {
     const child = Bun.spawnSync([process.execPath, import.meta.path, INSIDE, exportDir, scratch], {
       env: {
         ...process.env,
+        // Stable English for durable export byte-compare; house UI defaults to es-MX.
+        BURROW_LANG: process.env.BURROW_LANG || 'en',
         BURROW_DB: paths.db,
         BURROW_MEDIA: paths.media,
         BURROW_EXPORT: paths.export,

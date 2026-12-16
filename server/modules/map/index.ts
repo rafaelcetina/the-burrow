@@ -1,4 +1,3 @@
-import { t } from '../../../shared/i18n/index.ts';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { audit } from '../../audit.ts';
@@ -1586,9 +1585,9 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
 
 export const map: BurrowModule = {
   id: 'map',
-  title: t('nav.maraudersMap'),
+  title: "The Marauder's Map",
   nav: {
-    label: t('nav.map'),
+    label: "Marauder's Map",
     glyph: '🗺',
     href: '/map',
     order: 60,

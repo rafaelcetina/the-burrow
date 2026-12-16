@@ -39,6 +39,7 @@ function seededExport(setup: (db: DB, dir: string) => void = () => {}): { db: DB
 
 function roundtrip(dir: string): { exitCode: number; out: string } {
   const run = Bun.spawnSync([process.execPath, join(REPO, 'server', 'roundtrip.ts'), dir], {
+    env: { ...process.env, BURROW_LANG: 'en' },
     cwd: REPO,
     stdout: 'pipe',
     stderr: 'pipe',

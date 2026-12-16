@@ -1,4 +1,3 @@
-import { t } from '../../../shared/i18n/index.ts';
 import { readFileSync } from 'node:fs';
 import { anyoneInAnki, isAnkiOwner, deleteAnkiVerse } from './anki-delete.ts';
 import { studyRoutes } from './study/routes.ts';
@@ -1181,8 +1180,8 @@ export const scriptorium: BurrowModule = {
   // family's live database and the ALTER TABLEs kill the process at boot. A
   // fresh clone hides this because all three apply legitimately.
   id: 'scriptorium',
-  title: t('nav.remembrall'),
-  nav: { label: t('nav.remembrall'), glyph: '📖', href: '/remembrall', order: 20 },
+  title: 'The Remembrall',
+  nav: { label: 'Remembrall', glyph: '📖', href: '/remembrall', order: 20 },
 
   // FROZEN FOREVER: this id and the migration name strings below must
   // never be renamed. `migrate()` snapshots applied names into a Set before
