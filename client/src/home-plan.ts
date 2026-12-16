@@ -15,6 +15,10 @@ import type {
   TellyState,
 } from './api.ts';
 import type { IconName } from './icons.tsx';
+import { formatHomeDateLine, intlLocale, t, weekdayName, type MessageKey, type Vars } from '../../shared/i18n/index.ts';
+
+type PlanKey = MessageKey extends infer K ? (K extends `portal.${infer R}` ? R : never) : never;
+const p = (key: PlanKey, vars?: Vars) => t(`portal.${key}` as MessageKey, vars);
 
 /**
  * THE DAY PLAN — what the home page says, worked out with no React in sight.
@@ -85,14 +89,14 @@ const SLOT_ORDER: Record<Slot, number> = { morning: 0, any: 1, evening: 2 };
 /** Within a slot: the reading first, then letters, verses, copywork, School, prayer. */
 const TASK_ORDER: HomeItem['key'][] = ['bread', 'letters', 'verses', 'copywork', 'school', 'prayer'];
 
-function plural(n: number, one: string, many = `${one}s`): string {
+function plural(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
 /** "a", "a and b", "a, b and c". */
 export function joinWords(words: readonly string[]): string {
   if (words.length <= 1) return words[0] ?? '';
-  return `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+  return `${words.slice(0, -1).join(', ')} ${t('tasks.and')} ${words.at(-1)}`;
 }
 
 function localDay(d: Date): string {
@@ -119,16 +123,16 @@ function breadLine(widget: DevotionsWidget | undefined, bread: DevotionToday | n
   const item: HomeItem = {
     key: 'bread',
     icon: 'book',
-    title: widget.display ? `Read ${widget.display}` : "Today's reading",
-    meta: `${widget.plan} · day ${widget.day} of ${widget.of}`,
+    title: widget.display ? p('plan.readTitle', { display: widget.display }) : p('plan.todaysReading'),
+    meta: p('plan.readingMeta', { plan: widget.plan, day: widget.day, of: widget.of }),
     href: '/bread',
     slot: 'morning',
-    cta: 'Begin reading',
+    cta: p('plan.beginReading'),
   };
   if (widget.read) return { done: item };
   const others = (bread?.faces ?? []).filter((face) => face.read && face.id !== userId);
   if (others.length > 0) {
-    item.note = `${joinWords(others.map((face) => face.name))} ${others.length === 1 ? 'has' : 'have'} read it today.`;
+    item.note = p(others.length === 1 ? 'plan.othersReadOne' : 'plan.othersReadMany', { names: joinWords(others.map((face) => face.name)) });
   }
   return { pending: item };
 }
@@ -142,11 +146,11 @@ function lettersLine(widget: OwleryWidget | undefined): Line {
     pending: {
       key: 'letters',
       icon: 'letter',
-      title: one ? 'A letter is waiting for you' : `${widget.sealed} letters are waiting for you`,
-      meta: 'in the Owlery',
+      title: one ? p('plan.letterWaiting') : p('plan.lettersWaiting', { n: widget.sealed }),
+      meta: p('plan.inOwlery'),
       href: '/owlery',
       slot: 'any',
-      cta: one ? 'Open your letter' : 'Open your letters',
+      cta: one ? p('plan.openLetter') : p('plan.openLetters'),
       letter: true,
     },
   };
@@ -161,9 +165,9 @@ function versesLine(widget: ScriptoriumWidget | AnkiWidget | StudyWidget | undef
   if (!widget) return {};
   if (widget.mode === 'study') return studyLine(widget);
   if (widget.mode === 'anki') return { pending: {
-    key: 'verses', icon: 'orb', title: 'Your verses in Anki',
-    meta: widget.due === null ? ('state' in widget.status && widget.status.state === 'switching' ? 'Moving to Anki' : 'Anki is not connected') : `${widget.due} waiting in Anki`,
-    href: '/remembrall', slot: 'any', cta: 'Open the Remembrall',
+    key: 'verses', icon: 'orb', title: p('plan.versesInAnki'),
+    meta: widget.due === null ? ('state' in widget.status && widget.status.state === 'switching' ? p('plan.movingToAnki') : p('plan.ankiNotConnected')) : p('plan.ankiWaiting', { n: widget.due }),
+    href: '/remembrall', slot: 'any', cta: p('plan.openRemembrall'),
   } };
   // A recitation keeps its own minutes, so it can have parts waiting after the
   // shared day is spent and the global count reads zero (Review.ts, 2026-11-12).
@@ -178,11 +182,11 @@ function versesLine(widget: ScriptoriumWidget | AnkiWidget | StudyWidget | undef
       pending: {
         key: 'verses',
         icon: 'orb',
-        title: 'Your verses',
-        meta: decks.length > 0 ? `${waiting} waiting · ${joinWords(decks)}` : `${waiting} waiting`,
+        title: p('plan.yourVerses'),
+        meta: decks.length > 0 ? p('plan.waitingDecks', { n: waiting, decks: joinWords(decks) }) : p('plan.waiting', { n: waiting }),
         href: choose ? '/remembrall' : '/review',
         slot: 'any',
-        cta: choose ? 'Choose what to study' : 'Begin',
+        cta: choose ? p('plan.chooseStudy') : p('plan.begin'),
       },
     };
   }
@@ -192,11 +196,11 @@ function versesLine(widget: ScriptoriumWidget | AnkiWidget | StudyWidget | undef
     done: {
       key: 'verses',
       icon: 'orb',
-      title: 'Your verses',
-      meta: `${widget.studied_today.reviews} reviewed`,
+      title: p('plan.yourVerses'),
+      meta: p('plan.reviewed', { n: widget.studied_today.reviews }),
       href: '/remembrall',
       slot: 'any',
-      cta: 'Begin',
+      cta: p('plan.begin'),
     },
   };
 }
@@ -211,11 +215,11 @@ function studyLine(widget: StudyWidget): Line {
   const line: HomeItem = {
     key: 'verses',
     icon: 'orb',
-    title: 'Remembrall',
-    meta: `${widget.waiting} waiting`,
+    title: t('nav.remembrall'),
+    meta: p('plan.waiting', { n: widget.waiting }),
     href: widget.href,
     slot: 'any',
-    cta: 'Open the Remembrall',
+    cta: p('plan.openRemembrall'),
     opens: true,
   };
   return widget.waiting > 0 ? { pending: line } : { done: line };
@@ -224,13 +228,14 @@ function studyLine(widget: StudyWidget): Line {
 function copyworkLine(widget: CopyworkWidget | undefined): Line {
   const assignments = widget?.assignments ?? [];
   if (assignments.length === 0) return {};
+  const times = (n: number) => plural(n, p('plan.time'), p('plan.times'));
   const done = assignments.reduce((sum, a) => sum + a.reps_done, 0);
   const of = assignments.reduce((sum, a) => sum + a.reps_assigned, 0);
   const meta = assignments.length === 1
-    ? `${assignments[0]!.reference} · ${done} of ${plural(of, 'time')}`
-    : `${plural(assignments.length, 'passage')} · ${done} of ${plural(of, 'time')}`;
+    ? p('plan.copyworkOne', { reference: assignments[0]!.reference, done, times: times(of) })
+    : p('plan.copyworkMany', { passages: plural(assignments.length, p('plan.passage'), p('plan.passages')), done, times: times(of) });
   return {
-    pending: { key: 'copywork', icon: 'quill', title: 'Copywork', meta, href: '/quill', slot: 'any', cta: 'Open the Quill' },
+    pending: { key: 'copywork', icon: 'quill', title: p('plan.copywork'), meta, href: '/quill', slot: 'any', cta: p('plan.openQuill') },
   };
 }
 
@@ -242,11 +247,11 @@ function schoolLine(widget: SchoolWidget | null | undefined, state: SchoolState 
   const item: HomeItem = {
     key: 'school',
     icon: 'school',
-    title: 'Narration',
-    meta: 'Tell back what you read',
+    title: p('plan.narration'),
+    meta: p('plan.narrationMeta'),
     href: '/school',
     slot: 'any',
-    cta: 'Go narrate',
+    cta: p('plan.goNarrate'),
   };
   const today = (state?.narrations ?? []).filter((n) => sameLocalDay(n.created_at, now));
   // Narration is asked on school days only (Alex, 2026-09-26): Monday to
@@ -254,7 +259,7 @@ function schoolLine(widget: SchoolWidget | null | undefined, state: SchoolState 
   if (today.length === 0) return isWeekend(now) ? {} : { pending: item };
   const latest = today.reduce((a, b) => (a.created_at >= b.created_at ? a : b));
   const book = latest.book_id ? state?.books.find((b) => b.id === latest.book_id)?.title : null;
-  return { done: { ...item, meta: book ?? latest.declared_reading ?? 'A narration' } };
+  return { done: { ...item, meta: book ?? latest.declared_reading ?? p('plan.aNarration') } };
 }
 
 function prayerLine(widget: PrayerWidget | undefined): Line {
@@ -262,14 +267,14 @@ function prayerLine(widget: PrayerWidget | undefined): Line {
   const item: HomeItem = {
     key: 'prayer',
     icon: 'candle',
-    title: 'Pray today',
-    meta: `${widget.today.left ?? widget.today.cards - widget.today.prayed} left · about five minutes`,
+    title: p('plan.prayToday'),
+    meta: p('plan.prayerLeft', { n: widget.today.left ?? widget.today.cards - widget.today.prayed }),
     href: '/prayer/today',
     slot: 'any',
-    cta: 'Open today’s cards',
+    cta: p('plan.openPrayerCards'),
   };
   return widget.today.dealt && widget.today.done
-    ? { done: { ...item, meta: 'Today’s prayers are done.' } }
+    ? { done: { ...item, meta: p('plan.prayersDone') } }
     : { pending: item };
 }
 
@@ -289,11 +294,11 @@ function keeperLines(
     out.push({
       key: 'keeper-bread',
       icon: 'book',
-      title: 'The Daily Bread',
-      meta: 'Nothing is on the table · set a plan out',
+      title: p('plan.dailyBread'),
+      meta: p('plan.dailyBreadMeta'),
       href: '/admin#bread',
       slot: 'any',
-      cta: 'Set a plan out',
+      cta: p('plan.setPlanOut'),
     });
   }
   const school: SchoolWidget | null | undefined = widgets.school;
@@ -302,11 +307,11 @@ function keeperLines(
     out.push({
       key: 'keeper-school',
       icon: 'school',
-      title: 'School',
-      meta: `${grade.student_name}’s narration came back ${grade.grade}. Have a look`,
+      title: p('plan.school'),
+      meta: p('plan.gradeBack', { name: grade.student_name, grade: grade.grade }),
       href: '/school/keeper',
       slot: 'any',
-      cta: 'Open the School desk',
+      cta: p('plan.openSchoolDesk'),
     });
   }
   const grocery: GroceryWidget | undefined = widgets.grocery;
@@ -314,11 +319,11 @@ function keeperLines(
     out.push({
       key: 'keeper-grocery',
       icon: 'basket',
-      title: 'Groceries',
-      meta: `${plural(grocery.needs, 'thing')} on the list, ready to order`,
+      title: t('nav.groceries'),
+      meta: p('plan.groceryMeta', { things: plural(grocery.needs, t('plurals.thing'), t('plurals.things')) }),
       href: '/grocery',
       slot: 'any',
-      cta: 'Open the list',
+      cta: p('plan.openList'),
     });
   }
   const telly: TellyState | undefined = widgets.telly;
@@ -328,11 +333,11 @@ function keeperLines(
     out.push({
       key: 'keeper-telly',
       icon: 'tv',
-      title: 'The Telly is on',
+      title: p('plan.tellyOn'),
       meta: telly.line,
       href: '/telly/keeper',
       slot: 'any',
-      cta: 'Open the Telly desk',
+      cta: p('plan.openTellyDesk'),
     });
   }
   const gringotts: GringottsWidget | null | undefined = widgets.gringotts;
@@ -344,7 +349,7 @@ function keeperLines(
       meta: gringottsHomeMeta(gringotts),
       href: '/gringotts',
       slot: 'any',
-      cta: 'Open Gringotts',
+      cta: p('plan.openGringotts'),
     });
   }
   const asksWaiting = widgets.tasks?.koin_asks_waiting ?? 0;
@@ -352,34 +357,35 @@ function keeperLines(
     out.push({
       key: 'keeper-wall',
       icon: 'door',
-      title: 'The kitchen wall',
-      meta: `${asksWaiting} ${asksWaiting === 1 ? 'ask' : 'asks'} waiting in the shop`,
+      title: t('nav.kitchenWall'),
+      meta: p(asksWaiting === 1 ? 'plan.asksWaitingOne' : 'plan.asksWaitingMany', { n: asksWaiting }),
       href: '/wall-settings/asks',
       slot: 'any',
-      cta: 'Answer asks',
+      cta: p('plan.answerAsks'),
     });
   }
   return out;
 }
 
-const HOME_USD = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const homeUsd = () => new Intl.NumberFormat(intlLocale(), { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 });
 
 export function gringottsHomeMeta(w: GringottsWidget): string {
-  if (w.month_mismatch) return `Waiting for ${w.month_name}'s numbers`;
-  if (w.status === 'never_synced' || !w.category_name) return 'Waiting for the first sync';
-  const spent = HOME_USD.format(w.spent_dollars ?? 0);
+  const usd = homeUsd();
+  if (w.month_mismatch) return p('plan.waitingNumbers', { month: w.month_name });
+  if (w.status === 'never_synced' || !w.category_name) return p('plan.waitingFirstSync');
+  const spent = usd.format(w.spent_dollars ?? 0);
   let line: string;
   if (w.budget_dollars === null) {
-    line = `${w.category_name} · ${spent} so far · ${w.days_left_label}`;
+    line = `${w.category_name} · ${p('plan.soFar', { spent })} · ${w.days_left_label}`;
   } else {
-    const budget = HOME_USD.format(w.budget_dollars);
-    let paceText = 'on pace';
-    if (w.pace === 'over') paceText = `over by ${HOME_USD.format(w.diff_dollars ?? 0)}`;
-    else if (w.pace === 'at') paceText = 'at the budget';
-    else if (w.pace === 'ahead') paceText = `ahead of pace · ${HOME_USD.format(w.diff_dollars ?? 0)} left`;
+    const budget = usd.format(w.budget_dollars);
+    let paceText = p('plan.onPace');
+    if (w.pace === 'over') paceText = p('plan.overBy', { amount: usd.format(w.diff_dollars ?? 0) });
+    else if (w.pace === 'at') paceText = p('plan.atBudget');
+    else if (w.pace === 'ahead') paceText = p('plan.aheadOfPace', { amount: usd.format(w.diff_dollars ?? 0) });
     line = `${w.category_name} · ${spent} of ${budget} · ${w.days_left_label} · ${paceText}`;
   }
-  if (w.stale) line += ' · may be stale';
+  if (w.stale) line += ` · ${p('plan.mayBeStale')}`;
   return line;
 }
 
@@ -412,19 +418,22 @@ export function planDay(input: DayInput): DayPlan {
 }
 
 /** How each finished line is named in the all-done sentence, and whether it takes "are". */
-const DONE_WORDS: Partial<Record<HomeItem['key'], { words: string; plural: boolean }>> = {
-  bread: { words: 'your reading', plural: false },
-  verses: { words: 'your verses', plural: true },
-  school: { words: 'your narration', plural: false },
-  prayer: { words: 'today’s prayers', plural: true },
-};
+function doneWords(key: HomeItem['key']): { words: string; plural: boolean } | undefined {
+  switch (key) {
+    case 'bread': return { words: p('plan.doneReading'), plural: false };
+    case 'verses': return { words: p('plan.doneVerses'), plural: true };
+    case 'school': return { words: p('plan.doneNarration'), plural: false };
+    case 'prayer': return { words: p('plan.donePrayers'), plural: true };
+    default: return undefined;
+  }
+}
 
 /** "Your reading and your verses are done." */
 export function doneLine(done: readonly HomeItem[]): string {
   if (done.length === 0) return '';
-  const named = done.map((item) => DONE_WORDS[item.key] ?? { words: item.title.toLocaleLowerCase(), plural: false });
+  const named = done.map((item) => doneWords(item.key) ?? { words: item.title.toLocaleLowerCase(), plural: false });
   const plural = named.length > 1 || named[0]!.plural;
-  const sentence = `${joinWords(named.map((n) => n.words))} ${plural ? 'are' : 'is'} done.`;
+  const sentence = `${joinWords(named.map((n) => n.words))} ${plural ? t('home.areDone') : t('home.isDone')}`;
   return sentence[0]!.toLocaleUpperCase() + sentence.slice(1);
 }
 
@@ -461,24 +470,16 @@ export function isYoungReader(person: { role: Person['role']; birthday?: string 
   return age === null || age < 11;
 }
 
-const WEEKDAY = new Intl.DateTimeFormat('en-GB', { weekday: 'long' });
-const DAY_MONTH = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long' });
-
-/** "Saturday · 26 September" */
+/** "Saturday · 26 September" / "sábado · 26 de septiembre" */
 export function homeDateLine(now: Date, timeZone?: string): string {
-  if (timeZone) {
-    const weekday = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone });
-    const dayMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone });
-    return `${weekday.format(now)} · ${dayMonth.format(now)}`;
-  }
-  return `${WEEKDAY.format(now)} · ${DAY_MONTH.format(now)}`;
+  return formatHomeDateLine(now, timeZone);
 }
 
 export function greeting(now: Date): string {
   const h = now.getHours();
-  if (h >= 5 && h < 12) return 'Good morning';
-  if (h >= 12 && h < 17) return 'Good afternoon';
-  return 'Good evening';
+  if (h >= 5 && h < 12) return t('greet.morning');
+  if (h >= 12 && h < 17) return t('greet.afternoon');
+  return t('greet.evening');
 }
 
 /**
@@ -503,14 +504,14 @@ export function birthdayLine(
     .sort((a, b) => a.days - b.days)[0];
   if (!soon || soon.days > 30) return null;
   const when = soon.days === 0
-    ? 'today'
+    ? t('home.whenToday')
     : soon.days === 1
-      ? 'tomorrow'
+      ? t('home.whenTomorrow')
       : soon.days < 7
-        ? `on ${WEEKDAY.format(soon.next)}`
-        : `in ${soon.days} days`;
+        ? t('home.whenOnWeekday', { weekday: weekdayName(soon.next) })
+        : t('home.whenInDays', { n: soon.days });
   if (soon.person.id === meId) {
-    return soon.days === 0 ? `Happy birthday! You are ${soon.age} today.` : `You turn ${soon.age} ${when}.`;
+    return soon.days === 0 ? t('home.happyBirthdayAge', { age: soon.age }) : t('home.youTurn', { age: soon.age, when });
   }
-  return `${soon.person.name} turns ${soon.age} ${when}.`;
+  return t('home.turns', { name: soon.person.name, age: soon.age, when });
 }

@@ -26,12 +26,13 @@ import { MusicHomeCard } from './Music.tsx';
 import { TasksTodayCard } from './Tasks.tsx';
 import { PensieveHomeRow } from './PensieveHome.tsx';
 import { ZoneHome } from './ZoneMode.tsx';
+import { t } from '../../../shared/i18n/index.ts';
+import { Wordmark } from '../ui.tsx';
 import { footprint, kept, keptPage, recordFootprint } from '../kept.ts';
 
 type Props = { me: Person; go: (href: string) => void };
 
 const NONE: ReadonlySet<string> = new Set();
-const NOT_SURE = 'Not sure right now';
 
 export function Home({ me, go }: Props) {
   const [widgets, setWidgets] = useState<HomeWidgets | null>(() => keptPage(() => api.home())?.value.widgets ?? null);
@@ -68,7 +69,7 @@ export function Home({ me, go }: Props) {
   return (
     <div className={`home${young ? ' home-young' : ''}`} data-home-young={young ? 'true' : 'false'}>
       <div className="home-top touch-only">
-        <p className="home-wordmark">The <b>Burrow</b></p>
+        <p className="home-wordmark"><Wordmark /></p>
       </div>
 
       <header className="home-greet">
@@ -89,12 +90,12 @@ export function Home({ me, go }: Props) {
             <HomeKeepers items={plan.keepers} go={go} />
           </div>
           <div className="home-right">
-            {widgets.tasks ? <TasksTodayCard key={me.id} initial={widgets.tasks} phoneTitle="Tasks" hideZones={zoneCountdown} /> : null}
+            {widgets.tasks ? <TasksTodayCard key={me.id} initial={widgets.tasks} phoneTitle={t('nav.tasks')} hideZones={zoneCountdown} /> : null}
             {widgets.music ? (
               <MusicHomeCard initial={widgets.music} go={go} measure={(el) => recordFootprint('today.music', el)} />
             ) : withheld.has('widgets.music') ? (
               <section className="mu-home" aria-busy={homeFailed ? undefined : 'true'} style={{ minHeight: footprint('today.music') }}>
-                {homeFailed ? <p>{NOT_SURE}</p> : null}
+                {homeFailed ? <p>{t('portal.home.notSure')}</p> : null}
               </section>
             ) : null}
             <HomeHouse
@@ -125,23 +126,23 @@ export function HomeUpNext({ plan, go }: { plan: DayPlan; go: (href: string) => 
   if (!item) {
     if (plan.done.length > 0) {
       return (
-        <section className="home-sheet home-next home-alldone" aria-label="Up next">
+        <section className="home-sheet home-next home-alldone" aria-label={t('home.upNext')}>
           <Seal className="seal home-bigseal" />
-          <h2 className="home-next-title">All done for today.</h2>
+          <h2 className="home-next-title">{t('portal.home.allDone')}</h2>
           <p className="home-next-sub">{doneLine(plan.done)}</p>
         </section>
       );
     }
     return (
-      <section className="home-sheet home-next home-alldone" aria-label="Up next">
-        <h2 className="home-next-title">All clear.</h2>
-        <p className="home-next-sub">There is nothing waiting for you right now.</p>
+      <section className="home-sheet home-next home-alldone" aria-label={t('home.upNext')}>
+        <h2 className="home-next-title">{t('portal.home.allClear')}</h2>
+        <p className="home-next-sub">{t('portal.home.nothingWaiting')}</p>
       </section>
     );
   }
   return (
-    <section className="home-sheet home-next" aria-label="Up next" data-next={item.key}>
-      <p className="home-kick"><Icon name={item.icon} />{item.slot === 'evening' ? 'This evening' : 'Up next'}</p>
+    <section className="home-sheet home-next" aria-label={t('home.upNext')} data-next={item.key}>
+      <p className="home-kick"><Icon name={item.icon} />{item.slot === 'evening' ? t('portal.home.thisEvening') : t('home.upNext')}</p>
       <h2 className="home-next-title">{item.title}</h2>
       <p className="home-next-sub">{item.meta}</p>
       {item.note ? <p className="home-next-note">{item.note}</p> : null}
@@ -172,7 +173,7 @@ function HomeRow({ item, go, end }: { item: HomeItem; go: (href: string) => void
           {end === 'ring' ? (
             <>
               <span className="home-ring" aria-hidden="true" />
-              <span className="home-vh">not done yet</span>
+              <span className="home-vh">{t('portal.home.notDoneYet')}</span>
             </>
           ) : (
             <Icon name="chev" className="i home-chev" />
@@ -187,11 +188,11 @@ function HomeRow({ item, go, end }: { item: HomeItem; go: (href: string) => void
 export function HomeYoursToday({ plan, go }: { plan: DayPlan; go: (href: string) => void }) {
   if (plan.today.length === 0 && plan.invitations.length === 0) return null;
   const count = plan.toGo > 0
-    ? `${plan.done.length > 0 ? `${plan.done.length} done · ` : ''}${plan.toGo} to go`
+    ? `${plan.done.length > 0 ? `${t('portal.home.nDone', { n: plan.done.length })} · ` : ''}${t('portal.home.nToGo', { n: plan.toGo })}`
     : undefined;
   return (
     <section className="home-section" aria-labelledby="home-today">
-      <SectionHead id="home-today" title="Yours today" count={count} />
+      <SectionHead id="home-today" title={t('portal.home.yoursToday')} count={count} />
       <ul className="home-sheet home-rows">
         {plan.today.map((item) => <HomeRow key={item.key} item={item} go={go} end="ring" />)}
         {plan.invitations.map((item) => <HomeRow key={item.key} item={item} go={go} end="chev" />)}
@@ -210,7 +211,7 @@ function DoneRowContents({ item }: { item: HomeItem }) {
       </span>
       <span className="home-end">
         <Seal />
-        <span className="home-donetag">Done</span>
+        <span className="home-donetag">{t('common.done')}</span>
       </span>
     </>
   );
@@ -223,7 +224,7 @@ export function HomeDoneFold({ plan, go }: { plan: DayPlan; go: (href: string) =
     <details className="home-donefold" open={plan.next === null}>
       <summary>
         <Icon name="chev" className="i home-caret" />
-        Done today · {plan.done.length}
+        {t('home.doneToday')} · {plan.done.length}
       </summary>
       <ul className="home-sheet home-rows">
         {plan.done.map((item) => item.opens ? (
@@ -251,7 +252,7 @@ export function HomeKeepers({ items, go }: { items: HomeItem[]; go: (href: strin
       aria-labelledby="home-keepers"
       ref={(el) => recordFootprint('today.keepers', el)}
     >
-      <SectionHead id="home-keepers" title="For the Keepers" />
+      <SectionHead id="home-keepers" title={t('portal.home.forKeepers')} />
       <ul className="home-sheet home-rows">
         {items.map((item) => <HomeRow key={item.key} item={item} go={go} end="chev" />)}
       </ul>
@@ -283,16 +284,16 @@ export function HomeHouse({
   if (!calendar && !pensieve && !calendarHeld) return null;
   return (
     <section className="home-section" aria-labelledby="home-house">
-      <SectionHead id="home-house" title="The house" />
+      <SectionHead id="home-house" title={t('nav.house')} />
       <div className="home-sheet home-house">
         {calendar ? (
           <button className="home-hrow" type="button" data-href="/calendar" onClick={() => go('/calendar')}>
-            <span className="home-hk">Today</span>
+            <span className="home-hk">{t('nav.today')}</span>
             <span className="home-hv home-hv-cal" ref={(el) => recordFootprint('today.calendar', el)}><CalendarDayBody view={calendar} surface="card" now={now} /></span>
           </button>
         ) : calendarHeld ? (
           <button className="home-hrow" type="button" data-href="/calendar" onClick={() => go('/calendar')}>
-            <span className="home-hk">Today</span>
+            <span className="home-hk">{t('nav.today')}</span>
             <HeldValue id="today.calendar" className="home-hv home-hv-cal" failed={held?.failed === true} />
           </button>
         ) : null}
@@ -305,7 +306,7 @@ export function HomeHouse({
 function HeldValue({ id, className, failed }: { id: string; className: string; failed: boolean }) {
   return (
     <span className={className} aria-busy={failed ? undefined : 'true'} style={{ minHeight: footprint(id) }}>
-      {failed ? NOT_SURE : null}
+      {failed ? t('portal.home.notSure') : null}
     </span>
   );
 }
@@ -315,7 +316,7 @@ export function HomeReadTogether({ faces }: { faces: DevotionFace[] | null }) {
   if (!faces || faces.length === 0) return null;
   return (
     <section className="home-section" aria-labelledby="home-read">
-      <SectionHead id="home-read" title="Read together today" />
+      <SectionHead id="home-read" title={t('portal.home.readTogether')} />
       <div className="home-sheet">
         <ul className="home-faces">
           {faces.map((face) => (
@@ -326,12 +327,12 @@ export function HomeReadTogether({ faces }: { faces: DevotionFace[] | null }) {
               </span>
               <span className="home-face-name">{face.name}</span>
               <span className="home-face-state">
-                {face.read ? 'read' : <span className="home-vh">not yet</span>}
+                {face.read ? t('portal.home.read') : <span className="home-vh">{t('portal.home.notYet')}</span>}
               </span>
             </li>
           ))}
         </ul>
-        <p className="home-faces-cap"><Seal /> a seal means read today’s reading</p>
+        <p className="home-faces-cap"><Seal /> {t('portal.home.sealMeans')}</p>
       </div>
     </section>
   );

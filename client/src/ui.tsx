@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { formatLongDate, formatShortDate, t } from '../../shared/i18n/index.ts';
 
 /** The four printed corner ornaments. Chrome only — never on a work surface. */
 export function Corners() {
@@ -19,15 +20,26 @@ export function Corners() {
   );
 }
 
+/** True for the demo house in either language, so the styled two-word mark can be drawn. */
+export const isDemoHouseName = (name: string) => name === 'The Burrow' || name === 'La Madriguera';
+
+/** "The Burrow" / "La Madriguera" with the second word dropped-cap styled; any other house name is plain. */
+export function Wordmark({ houseName }: { houseName?: string | null }) {
+  const name = houseName?.trim() || t('brand.theBurrow');
+  if (!isDemoHouseName(name)) return <>{name}</>;
+  const [first, ...rest] = t('brand.theBurrow').split(' ');
+  return (
+    <>
+      {first} <span className="drop">{rest.join(' ')}</span>
+    </>
+  );
+}
+
 export function Masthead({ title, sub, small }: { title?: ReactNode; sub?: string; small?: boolean }) {
   return (
     <div className="masthead">
       <p className="wordmark" style={small ? { fontSize: 15 } : undefined}>
-        {title ?? (
-          <>
-            The <span className="drop">Burrow</span>
-          </>
-        )}
+        {title ?? <Wordmark />}
       </p>
       {sub ? <p className="subline">{sub}</p> : null}
       <div className="rule" />
@@ -92,8 +104,6 @@ export function Flourish() {
 /** "1 day", not "1 days". A wall panel is read by children learning to read. */
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-export const LONG_DATE = (d: Date) =>
-  d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+export const LONG_DATE = (d: Date) => formatLongDate(d);
 
-export const SHORT_DATE = (d: Date) =>
-  d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' });
+export const SHORT_DATE = (d: Date) => formatShortDate(d);

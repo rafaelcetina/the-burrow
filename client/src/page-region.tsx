@@ -9,6 +9,7 @@
 // Nothing here touches window or document at import time.
 
 import { useEffect, useState, type JSX } from 'react';
+import { formatClock, t } from '../../shared/i18n/index.ts';
 import {
   EARLIER_AFTER_MS,
   HOLD_CAP_MS,
@@ -502,9 +503,9 @@ export function PageMark(props: { readonly visit: VisitId }): null {
 
 function sinceWords(since: number): string {
   try {
-    return new Date(since).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    return formatClock(new Date(since), Intl.DateTimeFormat().resolvedOptions().timeZone);
   } catch {
-    return 'a little while ago';
+    return t('portal.ui.aWhileAgo');
   }
 }
 
@@ -517,8 +518,8 @@ export function EarlierCopyLine(): JSX.Element | null {
   return (
     <p className="earlier-copy" role="status">
       {copy.why === 'failed'
-        ? `The Burrow can't be reached right now. This is an earlier copy from ${when}.`
-        : `Still checking with the Burrow. This is an earlier copy from ${when}.`}
+        ? t('portal.ui.earlierFailed', { when })
+        : t('portal.ui.earlierSlow', { when })}
     </p>
   );
 }

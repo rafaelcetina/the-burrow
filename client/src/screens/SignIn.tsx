@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api.ts';
 import { Masthead } from '../ui.tsx';
+import { t } from '../../../shared/i18n/index.ts';
 
 const LAST_USERNAME = 'burrow:last-username';
 
@@ -20,7 +21,7 @@ export function SignIn({ onDone }: { onDone: () => void }) {
       localStorage.setItem(LAST_USERNAME, normalizedUsername);
       onDone();
     } catch (err) {
-      setNote(err instanceof Error ? err.message : 'that did not work');
+      setNote(err instanceof Error ? err.message : t('portal.signIn.failed'));
     } finally {
       setBusy(false);
     }
@@ -30,7 +31,7 @@ export function SignIn({ onDone }: { onDone: () => void }) {
     <div className="app">
       <div className="weave" />
       <div className="inner touch">
-        <Masthead sub="sign in" />
+        <Masthead sub={t('portal.signIn.sub')} />
         <div className="signin">
           <form
             aria-busy={busy}
@@ -39,7 +40,7 @@ export function SignIn({ onDone }: { onDone: () => void }) {
               void attempt();
             }}
           >
-            <label className="label" htmlFor="signin-username">Username</label>
+            <label className="label" htmlFor="signin-username">{t('portal.signIn.username')}</label>
             <input
               className="field"
               id="signin-username"
@@ -50,25 +51,25 @@ export function SignIn({ onDone }: { onDone: () => void }) {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              placeholder="first.last"
+              placeholder={t('portal.signIn.usernameHint')}
               required
               value={username}
               onChange={(event) => setUsername(event.currentTarget.value)}
             />
-            <label className="label" htmlFor="signin-password">Password</label>
+            <label className="label" htmlFor="signin-password">{t('portal.signIn.password')}</label>
             <input
               className="field"
               id="signin-password"
               name="password"
               type="password"
               autoComplete="current-password"
-              placeholder="password"
+              placeholder={t('portal.signIn.passwordHint')}
               required
               value={password}
               onChange={(event) => setPassword(event.currentTarget.value)}
             />
             <button className="cta" type="submit" disabled={busy}>
-              {busy ? 'Coming in…' : 'Come in'}
+              {busy ? t('common.comingIn') : t('common.comeIn')}
             </button>
           </form>
           <p className="notice" aria-live="polite">{note}</p>

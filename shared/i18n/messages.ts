@@ -3,6 +3,8 @@
  * English is kept so tests (BURROW_LANG=en) and any future switch stay cheap.
  */
 
+import { portalEn, portalEs, type PortalMessages } from './portal.ts';
+
 export type Messages = {
   common: {
     save: string;
@@ -158,6 +160,7 @@ export type Messages = {
     target: string;
     keeper: string;
   };
+  portal: PortalMessages;
   plurals: {
     day: string;
     days: string;
@@ -323,6 +326,7 @@ export const en: Messages = {
     target: 'That room could not be selected. Check the house connection.',
     keeper: 'Home speakers could not be loaded or saved. Try again in a moment.',
   },
+  portal: portalEn,
   plurals: {
     day: 'day',
     days: 'days',
@@ -488,6 +492,7 @@ export const es: Messages = {
     target: 'No se pudo elegir esa habitación. Revisa la conexión de la casa.',
     keeper: 'No se pudieron cargar ni guardar las bocinas de casa. Inténtalo en un momento.',
   },
+  portal: portalEs,
   plurals: {
     day: 'día',
     days: 'días',
