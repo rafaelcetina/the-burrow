@@ -330,7 +330,7 @@ describe('grocery kitchen panel lane', () => {
       onDraftChange: () => undefined,
       onSubmit: () => undefined,
     }));
-    expect(empty).toContain('Nothing is needed right now.');
+    expect(empty).toContain('No falta nada por ahora.');
   });
 
   test('an initial grocery load failure replaces the pending copy with one truthful error', () => {
@@ -347,7 +347,7 @@ describe('grocery kitchen panel lane', () => {
     }));
 
     expect(html).toContain(problem);
-    expect(html).not.toContain('Looking at the grocery list…');
+    expect(html).not.toContain('Revisando la lista de despensa…');
   });
 
   test('a successful add clears, refocuses, and replaces the list from authoritative state', async () => {
@@ -385,7 +385,7 @@ describe('grocery kitchen panel lane', () => {
     expect(applied).toEqual([authoritative]);
 
     // The 1920x1080 wall (run ISA burrow-wall-command-center) reads the list
-    // behind THE DAY. The kitchen kiosk, whose address carries ?voice=1, has
+    // behind EL DÍA. The kitchen kiosk, whose address carries ?voice=1, has
     // no keyboard and shows it read-only; every other screen that opens
     // /panel keeps the old add box, wired through this same function to the
     // same login-free add route (code review, 2026-11-21).
@@ -408,7 +408,7 @@ describe('grocery kitchen panel lane', () => {
     expect(wallDay).not.toMatch(/<input\b|<form\b|<textarea\b/);
   });
 
-  test('THE DAY: a minute\'s read that began before an add can never replace what the add\'s own refresh showed', async () => {
+  test('EL DÍA: a minute\'s read that began before an add can never replace what the add\'s own refresh showed', async () => {
     // Reviewer's order (2026-11-22): a periodic read is in flight with the old
     // list, an item is added and the add's refresh lands, then the old read lands.
     const before = { needs: 1, items: [{ id: 'g1', name: 'Eggs', qty_note: null }] } as unknown as GroceryPanelState;
@@ -443,7 +443,7 @@ describe('grocery kitchen panel lane', () => {
     expect(shown.at(-1)).toBe(before);
   });
 
-  test('THE DAY: an add\'s refresh that fails after a newer poll showed the list writes no error over it', async () => {
+  test('EL DÍA: an add\'s refresh that fails after a newer poll showed the list writes no error over it', async () => {
     // Reviewer's order (follow-up read): the add succeeds, its own refresh
     // stalls, the minute's poll loads the updated list, then the refresh fails.
     const after = { needs: 2, items: [{ id: 'g1', name: 'Eggs', qty_note: null }, { id: 'g2', name: 'Lemons', qty_note: null }] } as unknown as GroceryPanelState;
@@ -479,7 +479,7 @@ describe('grocery kitchen panel lane', () => {
     expect(problem).toBe('The item was added, but refreshing the grocery list failed.');
   });
 
-  test('THE DAY: the kiosk shows the list with no field; another screen gets the old add box', () => {
+  test('EL DÍA: the kiosk shows the list with no field; another screen gets the old add box', () => {
     const block = { needs: 1 };
     const state: GroceryPanelState = { needs: 1, items: [{ id: 'g1', name: 'Fresh Basil', qty_note: null }] } as unknown as GroceryPanelState;
     const kiosk = renderToStaticMarkup(createElement(WallGroceries, { state, needs: block.needs, problem: '' }));
@@ -529,7 +529,7 @@ describe('grocery kitchen panel lane', () => {
     }));
     expect(html).toContain('The item was added');
     expect(html).toContain('refreshing the grocery list failed');
-    expect(html).not.toContain('Looking at the grocery list…');
+    expect(html).not.toContain('Revisando la lista de despensa…');
 
     const panelSource = readFileSync(
       join(ROOT, 'client/src/screens/Panel.tsx'),
@@ -537,7 +537,7 @@ describe('grocery kitchen panel lane', () => {
     );
     expect(panelSource).not.toContain('this screen only\n * reads');
     expect(panelSource).not.toContain('one anonymous write');
-    // The wall's one anonymous grocery write is THE DAY's add box on a screen
+    // The wall's one anonymous grocery write is EL DÍA's add box on a screen
     // that is not the kiosk: WallDay is the only wall file that calls the
     // add route, and the shell, the home board and the other doors never do.
     const wallSource = (file: string) => readFileSync(join(ROOT, 'client/src/wall', file), 'utf8');

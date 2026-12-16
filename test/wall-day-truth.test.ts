@@ -83,7 +83,7 @@ describe('another day', () => {
     expect(html).toContain('For God so loved the world.');
   });
 
-  test('another day: THE DAY\'s Today page and FAMILY\'s board show none of Saturday', () => {
+  test('another day: EL DÍA\'s Today page and FAMILY\'s board show none of Saturday', () => {
     const shown = todaysPanel(SATURDAY_PANEL, SUNDAY);
     for (const view of ['day', 'family'] as const) {
       const html = renderToStaticMarkup(createElement(WallViewHost, { view, panel: shown, reload: async () => {}, onHome: () => {}, focusPerson: null }));
@@ -104,7 +104,7 @@ describe('another day', () => {
   test('another day: "none today" in the photo pane only from a read of today that has none', () => {
     const none = { ...SATURDAY_PANEL, blocks: { pensieve: { status: 'ok', asOf: '2026-11-21T09:40:00Z', slides: [] } } } as unknown as WallPanel;
     const day = renderToStaticMarkup(createElement(WallViewHost, { view: 'day', panel: none, reload: async () => {}, onHome: () => {}, focusPerson: null }));
-    expect(day).toContain('Aún no hay fotos de este día.');
+    expect(day).toContain('Todavía no hay fotos de este día.');
     expect(day).not.toContain('The Pensieve is not on the wall today.');
   });
 
@@ -146,7 +146,7 @@ describe('another day', () => {
 });
 
 describe('the house list', () => {
-  // THE DAY's grocery list has its own read, apart from the panel's; these are
+  // EL DÍA's grocery list has its own read, apart from the panel's; these are
   // the states that read can be in when the pane draws.
   const MILK_AND_EGGS = { needs: 2, items: [{ id: 'g1', name: 'Milk', qty_note: null }, { id: 'g2', name: 'Eggs', qty_note: '1 dozen' }] } as unknown as GroceryPanelState;
   const read = (state: GroceryPanelState | null, problem = ''): WallGroceryRead => ({

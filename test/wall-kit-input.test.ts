@@ -165,12 +165,12 @@ describe('the number pad collects a PIN or a number (ISC-119)', () => {
 });
 
 const pad = (value: string, rule: PadRule, more: Partial<Parameters<typeof NumberPadView>[0]> = {}) =>
-  renderToStaticMarkup(createElement(NumberPadView, { value, rule, refused: null, heading: 'Cora, your PIN', note: 'After 5 wrong PINs the pad rests.', onPress: noop, ...more }));
+  renderToStaticMarkup(createElement(NumberPadView, { value, rule, refused: null, heading: 'Cora, tu PIN', note: 'After 5 wrong PINs the pad rests.', onPress: noop, ...more }));
 
 describe('the number pad, as drawn', () => {
   test('a PIN shows its dots filled and open, and the count in words; twelve keys in the mockup\'s order', () => {
     const html = pad('12', PIN);
-    expect(html).toContain('<h2 class="wall-kit-pad-head">Cora, your PIN</h2>');
+    expect(html).toContain('<h2 class="wall-kit-pad-head">Cora, tu PIN</h2>');
     expect(html).toContain('aria-label="2 de 4 dígitos"');
     expect(count(html, /<i class="is-on"><\/i>/g)).toBe(2);
     expect(count(html, /<i><\/i>/g)).toBe(2);
@@ -269,9 +269,9 @@ describe('the day picker, as drawn', () => {
 
 describe('the time picker holds a start, a length or all day (ISC-61, ISC-119)', () => {
   test('the clock face reads twelve as midnight in the morning and noon in the afternoon', () => {
-    expect(timeParts(0)).toEqual({ hour: 12, minute: 0, half: 'a.m.' });
-    expect(timeParts(12 * 60)).toEqual({ hour: 12, minute: 0, half: 'p.m.' });
-    expect(timeParts(DEFAULT_TIME.start)).toEqual({ hour: 6, minute: 30, half: 'p.m.' });
+    expect(timeParts(0)).toEqual({ hour: 12, minute: 0, half: 'AM' });
+    expect(timeParts(12 * 60)).toEqual({ hour: 12, minute: 0, half: 'PM' });
+    expect(timeParts(DEFAULT_TIME.start)).toEqual({ hour: 6, minute: 30, half: 'PM' });
     const at: WallTime = { allDay: false, start: 18 * 60 + 30, length: 60 };
     expect(withHour(at, 12).start).toBe(12 * 60 + 30);
     expect(withHalf(withHour(at, 12), 'AM').start).toBe(30);

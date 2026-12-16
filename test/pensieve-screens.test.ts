@@ -232,7 +232,7 @@ describe('C30 the wall: one memory at a time, turning every 30 s (mockup A)', ()
   test('the turn is thirty seconds', () => {
     expect(PENSIEVE_TURN_MS).toBe(30_000);
     // The 1920x1080 wall (run ISA burrow-wall-command-center): the home board's
-    // photo card and THE DAY's Pensieve both turn on this interval, fed from
+    // photo card and EL DÍA's Pensieve both turn on this interval, fed from
     // the shell's one read of /api/panel.
     expect(source('client/src/wall/views/WallDay.tsx')).toContain('<PensieveWallSection block={blocks.pensieve} index={turn} now={now} onOpen={onMemories} />');
     expect(source('client/src/wall/views/WallDay.tsx')).toContain('usePensieveTurn(wallSlides(blocks.pensieve).length)');

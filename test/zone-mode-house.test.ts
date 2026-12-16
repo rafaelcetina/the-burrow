@@ -52,9 +52,9 @@ test('C19: the spoken lines carry the right names: finisher, who still has what,
   const said = (cue: string) => h.cues().filter(c => c.variables.cue === cue).map(c => c.variables.message);
   expect(said('finished')).toEqual(['Nora finished their zones!', 'Eli finished their zones!']);
   const open = 'Maya still has Kitchen. Leo still has Living Room and Study.';
-  expect(said('fifteen')).toEqual([`15 minutes left. ${open}`]);
-  expect(said('five')).toEqual([`Five minutes left. ${open}`]);
-  expect(said('one')).toEqual([`Last call! One minute left. ${open}`]);
+  expect(said('fifteen')).toEqual([`15 minutos restantes. ${open}`]);
+  expect(said('five')).toEqual([`Five minutos restantes. ${open}`]);
+  expect(said('one')).toEqual([`Última llamada! One minute left. ${open}`]);
   expect(said('buzzer')).toEqual([`Time's up! Zone mode is over. Nora and Eli finished. ${open}`]);
   // A finished girl is never named as still having a zone.
   for (const line of [...said('fifteen'), ...said('five'), ...said('one')]) for (const n of ['Nora', 'Eli']) expect(line).not.toContain(n);

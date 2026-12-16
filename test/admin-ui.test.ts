@@ -104,7 +104,7 @@ describe('keeper desk client policy', () => {
     expect(html).toContain("Marauder&#x27;s Map");
     expect(html.match(/type="checkbox"/g)).toHaveLength(2);
     expect(html).toMatch(/<input(?=[^>]*value="map")(?=[^>]*checked="")[^>]*>/);
-    expect(html).toContain('Disable this guest');
+    expect(html).toContain('Desactivar este invitado');
   });
 
   test('guest creation, one-time reveal, and family separation stay explicit', () => {

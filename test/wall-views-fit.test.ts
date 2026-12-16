@@ -178,7 +178,7 @@ function withStyleStub<T>(run: () => T): T {
   try { return run(); } finally { globalThis.getComputedStyle = saved; }
 }
 
-// ── THE DAY's house list: a grocery list far too long for its pane ───────────
+// ── EL DÍA's house list: a grocery list far too long for its pane ───────────
 
 /** A pane 700 px tall holding a grocery section of `rows` rows and the post. */
 function houseList(rows: number) {

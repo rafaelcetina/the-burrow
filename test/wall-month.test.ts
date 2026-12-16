@@ -1,5 +1,5 @@
 /**
- * THE DAY's Month page on the kitchen wall (run ISA burrow-wall-command-center,
+ * EL DÍA's Month page on the kitchen wall (run ISA burrow-wall-command-center,
  * ISC-102 to ISC-107, approved mockup design/wall-month-mockup.html).
  *
  *   route  the calendar's one login-free wall read: LAN only, mirrored days only,
@@ -1202,7 +1202,7 @@ describe('read: the page reads again on the wall\'s cadence and survives a faile
   });
 });
 
-describe('door: THE DAY opens on Month with Today one tap away (Alex, 2026-11-21)', () => {
+describe('door: EL DÍA opens on Month with Today one tap away (Alex, 2026-11-21)', () => {
   test('door: Month shows first, Today is a page button saying "tap to show", and Today\'s panes are still on the door', () => {
     expect(WALL_DAY_PAGES.map((p) => p.id)).toEqual(['today', 'month']);
     const html = dayDoor();

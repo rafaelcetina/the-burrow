@@ -114,7 +114,7 @@ export function NotePreview({
         className="note-preview-flip"
         onClick={onFlip}
       >
-        {shown ? 'Show front' : 'Flip to the back'}
+        {shown ? 'Ver el frente' : 'Voltear al reverso'}
       </button>
 
       {multiple ? (
@@ -122,7 +122,7 @@ export function NotePreview({
           <button
             type="button"
             className="note-preview-step"
-            aria-label="Previous card"
+            aria-label="Tarjeta anterior"
             onClick={() =>
               onStep((index - 1 + cards.length) % cards.length)
             }
@@ -133,7 +133,7 @@ export function NotePreview({
           <button
             type="button"
             className="note-preview-step"
-            aria-label="Next card"
+            aria-label="Tarjeta siguiente"
             onClick={() => onStep((index + 1) % cards.length)}
           >
             <Icon name="chev" />
@@ -475,6 +475,7 @@ function ImageGenerator({
     }
   }
 
+  const sideLabel = side === 'front' ? 'frente' : 'reverso';
   const action = illustrationButtonState(phase);
   const failure =
     phase === 'unavailable' || phase === 'cap' || phase === 'failed'
@@ -486,35 +487,35 @@ function ImageGenerator({
       <button
         type="button"
         className="pill ng-trigger"
-        aria-label={`Generate a ${side} illustration`}
+        aria-label={`Generar una ilustración del ${sideLabel}`}
         onClick={() => setOpen(true)}
       >
-        ✦ Generate
+        ✦ Generar
       </button>
     );
   }
 
   return (
-    <section className="ng-panel" aria-label={`Generate a ${side} illustration`}>
+    <section className="ng-panel" aria-label={`Generar una ilustración del ${sideLabel}`}>
       <div className="ng-heading">
-        <p className="label">Paint the {side}</p>
-        <button type="button" className="ng-close" onClick={() => setOpen(false)} aria-label="Close generator"><Icon name="close" /></button>
+        <p className="label">Pinta el {sideLabel}</p>
+        <button type="button" className="ng-close" onClick={() => setOpen(false)} aria-label="Cerrar generador"><Icon name="close" /></button>
       </div>
 
       <label className="ng-field" htmlFor={`ng-${side}-prompt`}>
-        <span>What should the picture show?</span>
+        <span>¿Qué debe mostrar la imagen?</span>
         <textarea
           id={`ng-${side}-prompt`}
           className="field area"
           rows={3}
           value={prompt}
           onChange={(event) => setPrompt(event.target.value)}
-          placeholder="a warm scene beside the Sea of Galilee"
+          placeholder="una escena cálida junto al mar de Galilea"
         />
       </label>
 
       <label className="ng-field" htmlFor={`ng-${side}-model`}>
-        <span>Painter</span>
+        <span>Pintor</span>
         <select
           id={`ng-${side}-model`}
           value={model}
@@ -531,12 +532,12 @@ function ImageGenerator({
           checked={houseStyle}
           onChange={(event) => setHouseStyle(event.target.checked)}
         />
-        <span>Use the Burrow house style</span>
+        <span>Usar el estilo de casa de The Burrow</span>
       </label>
 
       {phase === 'preview' && mediaId ? (
         <div className="ng-preview">
-          <img src={`/api/media/${mediaId}`} alt="Generated illustration preview" />
+          <img src={`/api/media/${mediaId}`} alt="Vista previa de la ilustración generada" />
           <div className="ng-actions">
             <button
               type="button"
@@ -547,10 +548,10 @@ function ImageGenerator({
                 setPhase('idle');
               }}
             >
-              Use it
+              Usarla
             </button>
             <button type="button" className="pill" onClick={() => void paint()}>
-              Paint again
+              Pintar otra vez
             </button>
           </div>
         </div>

@@ -625,7 +625,7 @@ describe('Undo, the rest of the review (S1, S4, T3, T5, T6, T9, T10)', () => {
     const phone = await (await h.say(spoken(41))).json();
     const off = await (await h.say(spoken(42))).json();
     h.google.answer = (call) => (call.method === 'GET' && call.url.endsWith(encodeURIComponent(raw(down.id))) ? 'lost' : undefined);
-    expect(await (await h.undo(down.id)).json()).toMatchObject({ state: 'not_removed', words: 'Google did not answer, so nothing changed. Try again in a minute.' });
+    expect(await (await h.undo(down.id)).json()).toMatchObject({ state: 'not_removed', words: 'Google did not answer, so nothing changed. Intentar de nuevo in a minute.' });
     h.google.answer = (call) => (call.method === 'DELETE' ? Response.json({ error: { code: 412 } }, { status: 412 }) : undefined);
     expect(await (await h.undo(phone.id)).json()).toMatchObject({ state: 'not_removed', words: 'It changed on a phone. Look again.' });
     h.google.answer = () => undefined;

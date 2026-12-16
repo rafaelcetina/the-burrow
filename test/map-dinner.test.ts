@@ -379,7 +379,7 @@ test.each(['ready', 'unset', 'invalid', 'no house'])(
     expect(guestView.status).toBe(200);
     const guestState = await guestView.json() as MapState;
     expect(JSON.stringify(guestState)).not.toContain('dinner');
-    expect(renderToStaticMarkup(createElement(MapView, { state: guestState, problem: '' }))).not.toContain('Call dinner');
+    expect(renderToStaticMarkup(createElement(MapView, { state: guestState, problem: '' }))).not.toContain('Llamar a cenar');
     const panel = await app.fetch(new Request('http://burrow.local/api/panel', { headers: { host: 'burrow.local' } }));
     expect(panel.status).toBe(200);
     expect(JSON.stringify((await panel.json()).blocks.map)).not.toContain('dinner');

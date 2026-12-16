@@ -290,8 +290,8 @@ export function ZoneHomeCard({ me, view, skew, onView, act = api.zoneControl, un
         <div className="zm-head">
           <span className="zm-broom" aria-hidden="true"><Icon name="broom" /></span>
           <div>
-            <h2 className="zm-title" id="zm-title">Zone mode</h2>
-            <p className="zm-sub">{minutes ?? 30} minutes. Pat calls it on every speaker, the lights turn zone blue, every screen counts down.</p>
+            <h2 className="zm-title" id="zm-title">Modo zonas</h2>
+            <p className="zm-sub">{minutes ?? 30} minutos. Pat lo anuncia en cada bocina, las luces se ponen azules de zona y cada pantalla cuenta atrás.</p>
           </div>
         </div>
         {locked ? <ZoneLockBlock lock={locked} canUnlock={view.can_control} busy={busy} onUnlock={() => void run('unlock')}
@@ -311,16 +311,16 @@ export function ZoneHomeCard({ me, view, skew, onView, act = api.zoneControl, un
   const confirm = ask ? zoneConfirm(ask, session.minutes) : null;
   return (
     <section className="home-sheet zm is-live" aria-labelledby="zm-title" data-zone="running" ref={measure}>
-      <h2 className="zm-live" id="zm-title"><span className="zm-dot" aria-hidden="true" />Zone mode is on · {session.part === 'morning' ? 'morning' : 'evening'}</h2>
+      <h2 className="zm-live" id="zm-title"><span className="zm-dot" aria-hidden="true" />Modo zonas activo · {session.part === 'morning' ? 'mañana' : 'noche'}</h2>
       <div className="zm-clockrow">
         <p className="zm-clock" role="timer" aria-label={clockLabel(left)}>{zoneClockText(left)}</p>
         <div className="zm-clockmeta">
-          <span><b>left</b> · ends <b>{zoneTime(session.ends_at)}</b></span>
+          <span><b>restan</b> · termina <b>{zoneTime(session.ends_at)}</b></span>
           <span>{capital(zoneStartedLine(session, me.name))}</span>
         </div>
       </div>
       <ZoneTrack session={session} serverNow={serverNow} variant="zm" />
-      <ul className="zm-faces" aria-label="The kids">
+      <ul className="zm-faces" aria-label="Los niños">
         {session.girls.map(girl => {
           const open = girl.open.length;
           return (
@@ -421,13 +421,13 @@ export function ZoneGirlView({ me, session, serverNow, today, problem = '', savi
   const doneCount = session.girls.filter(g => g.user_id === me.id ? finished || !!g.finished_at : !!g.finished_at).length;
   return (
     <div className="zg" data-zone="girl" data-no-page-motion="" ref={measure}>
-      <section className={`zg-banner${moment.lastCall ? ' is-lastcall' : ''}`} aria-label="Zone mode">
-        <p className="zg-live"><Icon name="broom" />Zone mode<Icon name="broom" className="i flip" /></p>
+      <section className={`zg-banner${moment.lastCall ? ' is-lastcall' : ''}`} aria-label="Modo zonas">
+        <p className="zg-live"><Icon name="broom" />Modo zonas<Icon name="broom" className="i flip" /></p>
         <p className="zg-clock" role="timer" aria-label={clockLabel(left)}>{zoneClockText(left)}</p>
-        <p className="zg-clock-l"><b>{moment.lastCall ? 'Last call' : 'minutes left'}</b> · ends <b>{zoneTime(session.ends_at, false)}</b></p>
+        <p className="zg-clock-l"><b>{moment.lastCall ? 'Última llamada' : 'minutos restantes'}</b> · termina <b>{zoneTime(session.ends_at, false)}</b></p>
         <ZoneTrack session={session} serverNow={serverNow} variant="zg" />
         {moment.banner ? <p className="zg-next zg-called"><b>★ {zoneCallBanner(moment.banner)} ★</b></p>
-          : moment.next ? <p className="zg-next">Next call: <b>{zoneCallNext(moment.next)}</b></p> : null}
+          : moment.next ? <p className="zg-next">Siguiente llamada: <b>{zoneCallNext(moment.next)}</b></p> : null}
       </section>
 
       {problem ? <p className="zg-toast" role="alert">{problem}</p> : null}

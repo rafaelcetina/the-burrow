@@ -130,12 +130,11 @@ for (const reason of ['nothing ready', 'ten minutes done'] as const) {
   for (const allowance of [1, 10]) for (const remaining of [0, 1, 12]) test(`stop: ${reason}, ${allowance} minutes, ${remaining} due recalls`, () => {
     const stopped = view({ task: null, stop: { reason, unservedDueRecalls: remaining }, spentMs: allowance * 60000, minutesLeft: 0 });
     const markup = html(practice(stopped, allowance));
-    const mins = `${allowance} ${allowance === 1 ? 'minuto' : 'minutos'}`;
-    const expected = reason === 'ten minutes done' ? `Unos ${mins} es buen lugar para pausar.`
+    const expected = reason === 'ten minutes done' ? `Unos ${allowance} ${allowance === 1 ? 'minuto' : 'minutos'} es buen lugar para pausar.`
       : 'Todo lo que estaba listo hoy terminó. Mañana habrá más.';
     expect(markup).toContain(escaped(expected)); expect(markup).not.toContain(reason);
-    expect(markup).toContain(`${allowance} de ${mins} usados`);
-    expect(markup).toContain(`unos ${mins}`);
+    expect(markup).toContain(`${allowance} de ${allowance} ${allowance === 1 ? 'minuto' : 'minutos'} usados`);
+    expect(markup).toContain(`unos ${allowance} ${allowance === 1 ? 'minuto' : 'minutos'}`);
     expect(markup).not.toContain('1 minutos'); expect(markup).not.toContain('due recalls left');
     if (remaining) expect(markup).toContain(`${remaining} ${remaining === 1 ? 'pasaje' : 'pasajes'} siguen esperando una prueba de memoria.`);
     else expect(markup).not.toContain('siguen esperando una prueba de memoria');
@@ -295,7 +294,7 @@ test('mode-off conflict refetches the queue and can return to legacy review; fai
   } finally { globalThis.fetch = original; }
 });
 
-test('pending and failed answers preserve the complete view; duplicate clicks submit once; Try again reuses the key', async () => {
+test('pending and failed answers preserve the complete view; duplicate clicks submit once; Intentar de nuevo reuses the key', async () => {
   const original = api.guidedAnswer;
   const originalStart = api.guidedStart;
   const initial = view({ task: task({ phase: 'answer', showWords: true }) });
@@ -405,7 +404,7 @@ test('Keeper settings send only the chosen fields; members see On/Off and minute
     find(keeper.render(), e => e.type === 'form')!.props.onSubmit({ preventDefault() {} }); await keeper.flush();
     expect(patches).toEqual([[{ guided_learning: true }, 'child'], [{ guided_minutes: 60 }, 'child']]);
     member.render(); await member.flush(); const markup = html(member.render());
-    expect(markup).toContain('On · 60 minutes a day'); expect(markup).not.toContain('<button'); expect(markup).not.toContain('<input');
+    expect(markup).toContain('Encendido · 60 minutos al día'); expect(markup).not.toContain('<button'); expect(markup).not.toContain('<input');
     expect(people).toEqual(['child', undefined]);
   } finally { keeper.close(); member.close(); api.guidedPrefs = original.get; api.setGuidedPrefs = original.set; }
 });
@@ -419,7 +418,7 @@ test('late settings response for an unmounted person cannot update a newly selec
   try {
     old.render(); await old.flush(); old.close(); next.render(); await next.flush();
     resolve({ guided_learning: true, guided_minutes: 60 }); await next.flush();
-    expect(html(next.render())).toContain('Off · 2 minutes a day');
+    expect(html(next.render())).toContain('Apagado · 2 minutos al día');
   } finally { next.close(); api.guidedPrefs = original; }
 });
 
