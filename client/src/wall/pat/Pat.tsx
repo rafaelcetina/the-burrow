@@ -25,11 +25,12 @@ import {
   initialPatState,
   patActive,
   patAvailable,
-  patButtonLine,
+  patDockLine,
   patButtonStatus,
   PAT_WORDS,
   type PatState,
 } from './machine.ts';
+import { t } from '../../../../shared/i18n/index.ts';
 import '../wall-pat.css';
 
 interface PatContextValue {
@@ -179,7 +180,7 @@ export function PatButton() {
 
 export function PatButtonView({ state, onTap }: { state: PatState; onTap: () => void }) {
   const status = patButtonStatus(state);
-  const line = patButtonLine(state);
+  const line = t(`wallUi.pat.${patDockLine(state)}`);
   return (
     <button
       type="button"

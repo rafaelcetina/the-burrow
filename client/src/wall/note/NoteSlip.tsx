@@ -25,6 +25,7 @@ import { wallNoteBoard, type NoteBoard } from './board.ts';
 import { readNote } from './ink.ts';
 import { NoteSheet } from './NoteSheet.tsx';
 import { NoteMark } from './marks.tsx';
+import { t } from '../../../../shared/i18n/index.ts';
 import './wall-note.css';
 
 export const READY: boolean = true;
@@ -51,22 +52,22 @@ export function NoteSlip({ note, onOpen, board: given, kit }: NoteSlipProps) {
       className="wall-note-slip"
       data-note-open=""
       data-note={has ? 'written' : 'none'}
-      aria-label={has ? 'The note: tap to read it full screen' : 'No note yet: tap to leave one'}
+      aria-label={has ? t('wallUi.note.ariaWritten') : t('wallUi.note.ariaEmpty')}
       onClick={onOpen}
     >
       <span className="wall-note-slip-pin" aria-hidden="true" />
-      <span className="wall-note-slip-label">THE NOTE</span>
+      <span className="wall-note-slip-label">{t('wallUi.note.title')}</span>
       {has ? (
         <span className="wall-note-slip-sheet"><NoteSheet strokes={strokes} className="wall-note-slip-ink" /></span>
       ) : (
         <span className="wall-note-slip-none">
           <span className="wall-note-slip-mark" aria-hidden="true"><KitPicture place="mark" name="note" on="card" size={52} kit={kit} /></span>
-          <b>No note yet</b>
+          <b>{t('wallUi.note.noNoteYet')}</b>
         </span>
       )}
       <span className="wall-note-slip-foot">
         <NoteMark kind={has ? 'arrow' : 'plus'} />
-        {has ? 'Tap to read' : 'Leave a note'}
+        {has ? t('wallUi.note.tapToRead') : t('wallUi.note.leaveNote')}
       </span>
     </button>
   );

@@ -6,6 +6,7 @@ import type { WallPlaceId } from './places.ts';
 import { HeaderWeather } from '../weather/HeaderWeather.tsx';
 import { HeaderRoomGate, useHeaderRoom } from '../weather/HeaderRoom.tsx';
 import { TimerControl } from '../timer-start/TimerControl.tsx';
+import { t } from '../../../../shared/i18n/index.ts';
 
 export type WallHeaderProps = {
   now: Date;
@@ -62,7 +63,7 @@ function WallHeaderRow({ now, lost, weather, places = [] }: WallHeaderProps) {
         THE BURROW
         {lost
           ? <small className="wall-lost" role="alert"><span className="wall-lost-mark" aria-hidden="true">!</span>{lost}</small>
-          : <small>{dateUnder ? clock.date : 'FAMILY PORTAL'}</small>}
+          : <small>{dateUnder ? clock.date : t('wallUi.header.familyPortal')}</small>}
       </div>
       {timers ? <TimerPills /> : null}
       {places.includes('timer') ? <div className="wall-place" data-place="timer"><TimerControl /></div> : null}

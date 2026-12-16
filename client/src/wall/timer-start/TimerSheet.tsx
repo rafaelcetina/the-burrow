@@ -20,6 +20,7 @@ import { KitPicture } from '../kit/KitPicture.tsx';
 import { NumberPad } from '../kit/NumberPad.tsx';
 import { problemWords, typedMinutes, type TimerSheetState, type TimerTap } from './flow.ts';
 import { lengthParts, nameWord, TIMER_LENGTHS, TIMER_NAME_CHOICES, TYPED_DIGITS, TYPED_MAX_MINUTES } from './presets.ts';
+import { t } from '../../../../shared/i18n/index.ts';
 import './wall-timer-start.css';
 
 /** The header's button: wide while the header has no timers, round beside them. */
@@ -30,12 +31,12 @@ export function TimerButtonView({ beside, onOpen }: { beside: boolean; onOpen: (
       className="wall-ts-button"
       data-timer-start="button"
       data-beside={beside ? 'true' : undefined}
-      aria-label="Start a timer"
+      aria-label={t('wallUi.timer.startAria')}
       // The stage is found at the tap, from the button itself: the sheet is drawn over the whole board.
       onClick={(event) => onOpen(event.currentTarget.closest<HTMLElement>('[data-wall="stage"]'))}
     >
       <KitPicture place="mark" name="timer" on="ground" size={beside ? 48 : 52} />
-      {beside ? <i className="wall-ts-plus" aria-hidden="true">+</i> : <b>TIMER</b>}
+      {beside ? <i className="wall-ts-plus" aria-hidden="true">+</i> : <b>{t('wallUi.timer.button')}</b>}
     </button>
   );
 }
@@ -103,24 +104,24 @@ export function TimerSheetView({ state, onTap, onTouch }: TimerSheetViewProps) {
   const resting = state.sending;
   return (
     <div className="wall-ts" data-timer-start="layer">
-      <button type="button" className="wall-ts-scrim" data-timer-start="scrim" data-no-press="" aria-label="Close the timer sheet" onClick={() => onTap({ kind: 'close' })} />
-      <section className="wall-ts-sheet" data-timer-start="sheet" role="dialog" aria-modal="true" aria-label="Start a timer" onPointerDown={onTouch}>
+      <button type="button" className="wall-ts-scrim" data-timer-start="scrim" data-no-press="" aria-label={t('wallUi.timer.closeSheet')} onClick={() => onTap({ kind: 'close' })} />
+      <section className="wall-ts-sheet" data-timer-start="sheet" role="dialog" aria-modal="true" aria-label={t('wallUi.timer.sheetAria')} onPointerDown={onTouch}>
         <div className="wall-ts-head">
           <h1 className="wall-ts-title">
             <KitPicture place="mark" name="timer" on="card" size={60} />
-            <span>Start a timer</span>
+            <span>{t('wallUi.timer.title')}</span>
             {state.problem
               ? <em className="wall-ts-problem" role="alert" data-timer-start="problem"><span className="wall-ts-problem-mark" aria-hidden="true">!</span>{problemWords(state.problem)}</em>
               : <em data-timer-start="how" aria-live="polite">{sheetHow(state)}</em>}
           </h1>
           <button type="button" className="wall-ts-close" data-timer-start="close" onClick={() => onTap({ kind: 'close' })}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
-            Close
+            {t('wallUi.timer.close')}
           </button>
         </div>
         <div className="wall-ts-body">
           <div className="wall-ts-left">
-            <div className="wall-ts-step"><i>1</i>Name it <em>if you like</em></div>
+            <div className="wall-ts-step"><i>1</i>{t('wallUi.timer.stepName')} <em>{t('wallUi.timer.stepNameHint')}</em></div>
             <div className="wall-ts-grid" data-timer-start="names">
               {TIMER_NAME_CHOICES.map((choice) => {
                 const on = state.name === choice.key;
@@ -134,7 +135,7 @@ export function TimerSheetView({ state, onTap, onTouch }: TimerSheetViewProps) {
               })}
             </div>
             <div className="wall-ts-gap" />
-            <div className="wall-ts-step"><i>2</i>How long <em data-timer-start="length-hint">{lengthHint(state)}</em></div>
+            <div className="wall-ts-step"><i>2</i>{t('wallUi.timer.stepLength')} <em data-timer-start="length-hint">{lengthHint(state)}</em></div>
             <div className="wall-ts-grid" data-timer-start="lengths">
               {TIMER_LENGTHS.map((minutes) => {
                 const { value, unit } = lengthParts(minutes);
@@ -154,12 +155,12 @@ export function TimerSheetView({ state, onTap, onTouch }: TimerSheetViewProps) {
               max={TYPED_MAX_MINUTES}
               value={state.typed}
               onChange={(value) => onTap({ kind: 'typed', value })}
-              heading={<span className="wall-ts-step">Or type it <em>in minutes</em></span>}
+              heading={<span className="wall-ts-step">{t('wallUi.timer.stepType')} <em>{t('wallUi.timer.stepTypeHint')}</em></span>}
               unit="min"
               disabled={resting}
             />
             <button type="button" className="wall-ts-start" data-timer-start="start" data-go={start.go ? 'true' : undefined} disabled={!start.go || resting} onClick={() => onTap({ kind: 'start-typed' })}>
-              <b>START</b>
+              <b>{t('wallUi.timer.start')}</b>
               <span>{start.line}</span>
             </button>
             <p className="wall-ts-hint">{voiceLine(state)}</p>

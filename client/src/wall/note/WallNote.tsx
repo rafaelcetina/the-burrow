@@ -62,6 +62,7 @@ import { fitCanvas, inkContext, tokenColours } from './NoteSheet.tsx';
 import { createNotePad, type NotePad } from './pad.ts';
 import { clearWords, HOLD_AFTER_LINE, noteHolds, savingWords, undoLeftWords, undoWords } from './words.ts';
 import { wallNoteUse, type NoteUse } from './use.ts';
+import { t } from '../../../../shared/i18n/index.ts';
 import './wall-note.css';
 
 export const READY: boolean = true;
@@ -243,15 +244,15 @@ export function WallNote({ panel, onHome, board: given, use: givenUse, kit }: Wa
   return (
     <div className="wall-note" data-wall-note="">
       <header className="wall-note-bar">
-        <button type="button" className="wall-home-btn" data-wall-home="" aria-label="Close the note: back to the board" onClick={onHome}>
+        <button type="button" className="wall-home-btn" data-wall-home="" aria-label={t('wallUi.note.closeBoard')} onClick={onHome}>
           <NoteMark kind="close" />
-          <span>CLOSE</span>
+          <span>{t('wallUi.note.close')}</span>
         </button>
         <div className="wall-note-name">
           <span className="wall-note-name-mark" aria-hidden="true"><KitPicture place="mark" name="note" on="ground" size={64} kit={kit} /></span>
           <div>
-            <h1>THE NOTE</h1>
-            <p>THE FAMILY&rsquo;S OWN · IT STAYS UNTIL IT IS CLEARED</p>
+            <h1>{t('wallUi.note.title')}</h1>
+            <p>{t('wallUi.note.tagline')}</p>
           </div>
         </div>
         <button type="button" className="wall-note-act" data-note-undo="" disabled={!undo.can} onClick={() => board.undo()}>
@@ -268,7 +269,7 @@ export function WallNote({ panel, onHome, board: given, use: givenUse, kit }: Wa
         <section className="wall-note-paper" aria-label="The note">
           <span className="wall-note-pin wall-note-pin-l" aria-hidden="true" />
           <span className="wall-note-pin wall-note-pin-r" aria-hidden="true" />
-          <p className="wall-note-head" aria-hidden="true">THE FAMILY&rsquo;S NOTE</p>
+          <p className="wall-note-head" aria-hidden="true">{t('wallUi.note.familyNote')}</p>
           <div
             className="wall-note-pad"
             data-note-pad=""

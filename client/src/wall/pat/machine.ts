@@ -439,14 +439,22 @@ export function patNextDeadline(state: PatState): number | null {
   return times.length ? Math.min(...times) : null;
 }
 
-/** The small line under PAT on her button, in words (ISC-59, ISC-98). */
-export function patButtonLine(state: PatState): string {
-  if (!state.wanted) return 'lives on the kitchen wall';
-  if (inTurn(state)) return 'tap to stop';
-  if (state.link !== 'open') return "can't hear right now";
-  if (state.muted) return 'microphone is off';
-  if (state.haConnected === false) return "can't reach the house";
-  return 'say "Hey Pat" or tap';
+export type PatDockLine =
+  | 'dockAway'
+  | 'dockTapStop'
+  | 'dockCantHear'
+  | 'dockMuted'
+  | 'dockNoHouse'
+  | 'dockReady';
+
+/** Which wallUi.pat string belongs under PAT on her button (ISC-59, ISC-98). */
+export function patDockLine(state: PatState): PatDockLine {
+  if (!state.wanted) return 'dockAway';
+  if (inTurn(state)) return 'dockTapStop';
+  if (state.link !== 'open') return 'dockCantHear';
+  if (state.muted) return 'dockMuted';
+  if (state.haConnected === false) return 'dockNoHouse';
+  return 'dockReady';
 }
 
 /** Which look her button wears, so a state is told by a word and a mark, never colour alone. */

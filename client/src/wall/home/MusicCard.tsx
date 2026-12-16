@@ -5,6 +5,7 @@ import { wallKeepRoom, wallMusicChips, wallNowPlaying, wallPlayRooms } from './m
 import { useWallMusic, type WallMusic } from './useWallMusic.ts';
 import { MusicAsk, MusicSheet } from './MusicSheet.tsx';
 import { t } from '../../../../shared/i18n/index.ts';
+import { wallSpeakerName } from './speaker-name.ts';
 
 const BACK = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zM20 5v14L9.5 12z" /></svg>;
 const NEXT = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 5H18v14h-2.5zM4 5l10.5 7L4 19z" /></svg>;
@@ -88,8 +89,9 @@ export function MusicCard({
 
   const state = live.state;
   const { chips, more } = wallMusicChips(state.lists);
-  const chosenNames = state.rooms.filter((r) => chosen.includes(r.id) && r.playable).map((r) => r.name);
-  const where = chosenNames.length ? chosenNames.join(' + ') : state.rooms.find((r) => r.id === state.home)?.name ?? t('wallUi.music.theKitchen');
+  const chosenNames = state.rooms.filter((r) => chosen.includes(r.id) && r.playable).map((r) => wallSpeakerName(r.name));
+  const home = state.rooms.find((r) => r.id === state.home);
+  const where = chosenNames.length ? chosenNames.join(' + ') : (home ? wallSpeakerName(home.name) : t('wallUi.music.theKitchen'));
   const play = (list: WallMusicList) => {
     const rooms = wallPlayRooms(state, chosen);
     live.run((confirmation) => api.panelMusicPlay(list.id, rooms, confirmation));

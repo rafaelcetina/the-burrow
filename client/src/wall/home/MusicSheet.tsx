@@ -7,6 +7,7 @@ import {
 } from './music-live.ts';
 import type { WallMusic, WallMusicQuestion } from './useWallMusic.ts';
 import { t } from '../../../../shared/i18n/index.ts';
+import { wallSpeakerName } from './speaker-name.ts';
 
 /**
  * The Rooms sheet over the home board (run ISA burrow-wall-command-center F5:
@@ -61,6 +62,7 @@ export function MusicSheet({
             <h3 className="wall-music-col-head">{t('wallUi.music.rooms')} <em>{reachable.length ? t('wallUi.musicSheet.nChosen', { n: reachable.length }) : t('wallUi.musicSheet.noneChosen')}</em></h3>
             <ul className="wall-music-rooms">
               {state.rooms.map((room) => {
+                const label = wallSpeakerName(room.name);
                 const picked = chosen.includes(room.id) && room.playable;
                 const words = !room.playable
                   ? room.reason ?? t('wallUi.musicSheet.notAnswering')
@@ -78,17 +80,17 @@ export function MusicSheet({
                     >
                       <span className="wall-music-mark" aria-hidden="true">{picked ? '✓' : room.playable ? '' : '⊘'}</span>
                       <span className="wall-music-room-words">
-                        <b>{room.name}</b>
+                        <b>{label}</b>
                         <em>{words}</em>
                       </span>
                       <span className="wall-music-room-chosen">{picked ? t('wallUi.musicSheet.chosen') : room.playable ? t('wallUi.musicSheet.choose') : t('wallUi.musicSheet.unavailable')}</span>
                     </button>
                     {room.playable ? (
                       <span className="wall-music-volume">
-                        <button type="button" className="wall-music-vol" aria-label={t('wallUi.musicSheet.quieter', { name: room.name })} data-music="quieter" disabled={live.busy || room.volume <= 0}
+                        <button type="button" className="wall-music-vol" aria-label={t('wallUi.musicSheet.quieter', { name: label })} data-music="quieter" disabled={live.busy || room.volume <= 0}
                           onClick={() => live.run(() => api.panelMusicControl(room.id, 'volume', wallVolumeStep(room.volume, -1)))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10.75h14v2.5H5z" /></svg></button>
                         <span className="wall-music-level">{wallVolumeWords(room.volume)}</span>
-                        <button type="button" className="wall-music-vol" aria-label={t('wallUi.musicSheet.louder', { name: room.name })} data-music="louder" disabled={live.busy || room.volume >= 1}
+                        <button type="button" className="wall-music-vol" aria-label={t('wallUi.musicSheet.louder', { name: label })} data-music="louder" disabled={live.busy || room.volume >= 1}
                           onClick={() => live.run(() => api.panelMusicControl(room.id, 'volume', wallVolumeStep(room.volume, 1)))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.75 5h2.5v5.75H19v2.5h-5.75V19h-2.5v-5.75H5v-2.5h5.75z" /></svg></button>
                       </span>
                     ) : null}

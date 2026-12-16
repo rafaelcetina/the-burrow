@@ -1,6 +1,12 @@
 import type { TasksBoard } from '../../api.ts';
-import { TASK_PART_LABEL } from '../../tasks-client.ts';
+import type { TaskPart } from '../../api.ts';
 import { t } from '../../../../shared/i18n/index.ts';
+
+const WALL_TASK_PART: Record<Exclude<TaskPart, 'anytime'>, 'wallUi.tasks.partMorning' | 'wallUi.tasks.partAfternoon' | 'wallUi.tasks.partEvening'> = {
+  morning: 'wallUi.tasks.partMorning',
+  afternoon: 'wallUi.tasks.partAfternoon',
+  evening: 'wallUi.tasks.partEvening',
+};
 
 /**
  * One ring per child on the home board (ISC-17, ISC-18). A ring counts exactly
@@ -43,5 +49,6 @@ export function taskRings(board: TasksBoard): TaskRing[] {
 /** The card's small label: the count covers the whole day; the part of the day that is now, when the board has one. */
 export function tasksPartLine(board: TasksBoard): string {
   if (board.current_part === 'anytime') return t('wallUi.tasks.today');
-  return t('wallUi.tasks.todayPartNow', { part: TASK_PART_LABEL[board.current_part].toLowerCase() });
+  const part = board.current_part;
+  return t('wallUi.tasks.todayPartNow', { part: t(WALL_TASK_PART[part]) });
 }

@@ -1,5 +1,6 @@
 import type { WallMusicList, WallMusicResult, WallMusicRoom, WallMusicState } from '../../api.ts';
 import { t } from '../../../../shared/i18n/index.ts';
+import { wallSpeakerName } from './speaker-name.ts';
 
 /**
  * The home board's Music card in pass 2 (run ISA burrow-wall-command-center
@@ -69,14 +70,15 @@ export function wallNowPlaying(state: WallMusicState, shown: string | null = nul
   const lead = leaders.sort((a, b) => rank(a) - rank(b) || state.rooms.indexOf(a) - state.rooms.indexOf(b))[0];
   if (!lead) return null;
   const others = Math.max(0, lead.members.length - 1);
-  const rooms = others === 0 ? lead.name : (others === 1 ? t('wallUi.music.roomPlusOne', { name: lead.name }) : t('wallUi.music.roomPlusN', { name: lead.name, n: others }));
+  const roomName = wallSpeakerName(lead.name);
+  const rooms = others === 0 ? roomName : (others === 1 ? t('wallUi.music.roomPlusOne', { name: roomName }) : t('wallUi.music.roomPlusN', { name: roomName, n: others }));
   const title = lead.title.trim();
   const status = lead.state === 'Playing' ? 'playing' : 'paused';
   return {
     room: lead.id,
     // A speaker with no title says which speaker and whether it plays, and invents no track (ISC-164).
     title: title || rooms,
-    by: lead.artist.trim() || (title ? lead.name : status === 'playing' ? t('wall.musicPlaying') : t('wall.musicPaused')),
+    by: lead.artist.trim() || (title ? roomName : status === 'playing' ? t('wall.musicPlaying') : t('wall.musicPaused')),
     rooms,
     state: status,
     members: lead.members,
