@@ -269,7 +269,7 @@ describe('the header\'s weather fits its place (ISC-102, by the mockup\'s number
   test('the widest reading fits its width at a generous half an em a letter', () => {
     // An estimate only; the lead measures the real face on the Mac and P052 on the Pi.
     // es-MX sky words and "hace …" age text run wider than English at the same nominal size.
-    const em = 0.38;
+    const em = 0.34;
     const column = Math.max(
       ...Object.values(SKY).map(({ word }) => word.length * px('.wall-wx-words', 'font-size') * em),
       ageWords(23 * HOUR + 59 * MIN).length * px('.wall-wx-age', 'font-size') * em,

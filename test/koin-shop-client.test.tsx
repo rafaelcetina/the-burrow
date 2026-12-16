@@ -53,7 +53,7 @@ describe('the shop behind her PIN (ISC-82, ISC-84, ISC-122, ISC-126)', () => {
     expect([...html.matchAll(/class="koin-item-words">([^<]+)</g)].map((m) => m[1])).toEqual(['Puedes pedirlo', '25 apartado', 'faltan 7']);
     // Ask for it only where she can get it; the one asked for waits.
     expect(html.match(/>Pídelo<\/button>/g)).toHaveLength(1);
-    expect(html).toContain('<span class="koin-item-state">Waiting for Mom or Dad</span>');
+    expect(html).toContain('<span class="koin-item-state">Esperando a mamá o papá</span>');
     expect(html).toContain('25 apartados, esperando');
     expect(html).toContain('<b>A made-up ice cream trip</b><span>Esperando a mamá o papá · pediste a las');
     // Nothing at the wall says yes, sends back, prices or gives (ISC-89).
@@ -126,7 +126,7 @@ describe('the shop behind her PIN (ISC-82, ISC-84, ISC-122, ISC-126)', () => {
     try {
       await act(async () => { root.render(createElement(KoinShopPage, { request, user: 'u-cora', parent: false })); });
       await act(async () => { await Bun.sleep(0); });
-      const askBtn = dom.container.querySelectorAll('button').find((b) => b.textContent === 'Ask for it')!;
+      const askBtn = dom.container.querySelectorAll('button').find((b) => b.textContent === 'Pídelo')!;
       const props = Object.entries(askBtn).find(([k]) => k.startsWith('__reactProps$'))![1] as { onClick: () => void };
       await act(async () => { props.onClick(); });
       await act(async () => { await Bun.sleep(0); });
@@ -177,11 +177,11 @@ describe('both answers show on the wall (ISC-83)', () => {
     expect(no).toContain('data-outcome="no"');
     expect(no).toContain('Daddy said not this time');
     expect(no).toContain('Your 20 Koin came back to you.');
-    expect(no).toContain('You have 23 to spend. You can ask again another day.');
+    expect(no).toContain('Tienes 23 para gastar. Puedes pedir otro día.');
     const yes = shopView({ sheet: SHOP.answered[1]! });
     expect(yes).toContain('Mommy said yes!');
     expect(yes).toContain('The A made-up board game is yours.');
-    expect(yes).toContain('>Hooray</button>');
+    expect(yes).toContain('>¡Genial!</button>');
     const list = shopView();
     expect(list).toContain('<b>A made-up late night</b><span>Daddy said not this time</span>');
     expect(list).toContain('<b>A made-up board game</b><span>Mommy said yes!</span>');

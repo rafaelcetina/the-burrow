@@ -269,9 +269,9 @@ describe('the day picker, as drawn', () => {
 
 describe('the time picker holds a start, a length or all day (ISC-61, ISC-119)', () => {
   test('the clock face reads twelve as midnight in the morning and noon in the afternoon', () => {
-    expect(timeParts(0)).toEqual({ hour: 12, minute: 0, half: 'a.m.' });
-    expect(timeParts(12 * 60)).toEqual({ hour: 12, minute: 0, half: 'p.m.' });
-    expect(timeParts(DEFAULT_TIME.start)).toEqual({ hour: 6, minute: 30, half: 'p.m.' });
+    expect(timeParts(0)).toEqual({ hour: 12, minute: 0, half: 'AM' });
+    expect(timeParts(12 * 60)).toEqual({ hour: 12, minute: 0, half: 'PM' });
+    expect(timeParts(DEFAULT_TIME.start)).toEqual({ hour: 6, minute: 30, half: 'PM' });
     const at: WallTime = { allDay: false, start: 18 * 60 + 30, length: 60 };
     expect(withHour(at, 12).start).toBe(12 * 60 + 30);
     expect(withHalf(withHour(at, 12), 'AM').start).toBe(30);
@@ -280,11 +280,11 @@ describe('the time picker holds a start, a length or all day (ISC-61, ISC-119)',
   });
 
   test('the time in words, as the event card writes it', () => {
-    expect(timeWords(DEFAULT_TIME)).toBe('6:30 – 7:30 PM');
-    expect(timeWords({ allDay: false, start: 10 * 60 + 30, length: 90 })).toBe('10:30 AM – 12:00 PM');
-    expect(timeWords({ allDay: false, start: 23 * 60 + 30, length: 60 })).toBe('11:30 PM – 12:30 AM the next day');
-    expect(timeWords({ ...DEFAULT_TIME, allDay: true })).toBe('all day');
-    expect([30, 60, 90, 120, 180, 135].map(lengthWords)).toEqual(['30 min', '1 hour', '1½ hours', '2 hours', '3 hours', '2 hours 15 min']);
+    expect(timeWords(DEFAULT_TIME)).toBe('6:30 – 7:30 p.m.');
+    expect(timeWords({ allDay: false, start: 10 * 60 + 30, length: 90 })).toBe('10:30 a.m. – 12:00 p.m.');
+    expect(timeWords({ allDay: false, start: 23 * 60 + 30, length: 60 })).toBe('11:30 p.m. – 12:30 a.m. al día siguiente');
+    expect(timeWords({ ...DEFAULT_TIME, allDay: true })).toBe('todo el día');
+    expect([30, 60, 90, 120, 180, 135].map(lengthWords)).toEqual(['30 min', '1 hora', '1½ horas', '2 horas', '3 horas', '2 horas 15 min']);
   });
 
   test('the hands point at the time and the hours sit round the face, twelve at the top', () => {

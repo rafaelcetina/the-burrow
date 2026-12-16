@@ -43,7 +43,7 @@ test('now playing: a group shows once by its leader with its title, and the card
 test('controls: back, pause and next are on the card while music plays, each a labelled button', () => {
   const html = card(house([room(KITCHEN, 'Kitchen', { state: 'Playing', title: 'Psalm 23' })]));
   for (const label of ['Anterior', 'Pausa', 'Siguiente']) expect(html).toContain(`aria-label="${label}"`);
-  expect(card(house([room(KITCHEN, 'Kitchen', { state: 'Pausado', title: 'Psalm 23' })]))).toContain('aria-label="Reproducir"');
+  expect(card(house([room(KITCHEN, 'Kitchen', { state: 'Paused', title: 'Psalm 23' })]))).toContain('aria-label="Reproducir"');
 });
 
 test('idle: with nothing playing the card says "Nothing playing" in words and offers no player buttons', () => {
@@ -120,7 +120,7 @@ test('controls: with two rooms playing, Pause keeps the card on the room it paus
   const { wallKeepRoom } = await import('../client/src/wall/home/music-live.ts');
   const BEDROOM = 'media_player.starter_primary_bedroom';
   const both = house([
-    room(KITCHEN, 'Kitchen', { state: 'Pausado', title: 'Carol of the Bells' }),
+    room(KITCHEN, 'Kitchen', { state: 'Paused', title: 'Carol of the Bells' }),
     room(BEDROOM, 'Master Bedroom', { state: 'Playing', title: 'Hamilton' }),
   ]);
   const now = 1_000_000;
