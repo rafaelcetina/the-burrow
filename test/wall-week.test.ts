@@ -1,5 +1,5 @@
 /**
- * THE DAY's Week page on the kitchen wall (run ISA wall-kit F2,
+ * EL DÍA's Week page on the kitchen wall (run ISA wall-kit F2,
  * ISC-20 to ISC-29, ISC-104; approved mockup beats-2-week.html). Every name,
  * place and title here is made up.
  *

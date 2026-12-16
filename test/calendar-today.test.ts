@@ -509,7 +509,7 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
   test('the one Home tree and the Panel read the payload by name', () => {
     const homeSource = source('client/src/screens/Home.tsx');
     // The 1920x1080 wall (run ISA burrow-wall-command-center): the home board's
-    // Today card and THE DAY's calendar both read the shell's one /api/panel answer.
+    // Today card and EL DÍA's calendar both read the shell's one /api/panel answer.
     const panelSource = source('client/src/wall/views/WallDay.tsx');
     const homeBoardSource = source('client/src/wall/home/HomeBoard.tsx');
     const todayCardSource = source('client/src/wall/home/TodayCard.tsx');
@@ -538,7 +538,7 @@ describe('The Calendar · today on the home screen, the pill, and the kitchen pa
     // the shell's reader is the only one that reads /api/panel.
     expect(readerSource).toContain('export const PANEL_POLL_MS = 45_000;');
     expect(todayCardSource).not.toMatch(/setInterval\(|\bapi\.(?!ts')|fetch\(/);
-    // THE DAY's one timer is the grocery list's own read, never the calendar's.
+    // EL DÍA's one timer is the grocery list's own read, never the calendar's.
     expect(panelSource.match(/setInterval\(/g) ?? []).toHaveLength(1);
     // Since the list's reads became ordered (an old read never replaces what an add showed),
     // the timer calls the list's own poll, and that list reads the grocery state and nothing else.

@@ -69,13 +69,13 @@ describe('ISC-19 saved tick: the read after a save goes out at once', () => {
   });
 });
 
-describe('ISC-196 command answer: THE HOUSE takes the answer to a command the home board sent', () => {
+describe('ISC-196 command answer: LA CASA takes the answer to a command the home board sent', () => {
   const SPEAKER = 'media_player.fixture_kitchen';
   const speaker = (state: string) => ({ entity_id: SPEAKER, kind: 'media', room: 'kitchen', floor: 1, x: 1, y: 1, hero: 0, room_x: null, room_y: null, display_name: 'Kitchen speaker', state }) as MapDevice;
   const block = (state: string) => ({ dogs: { room: null, at: null, mode: 'den' }, spells: [], spellZones: [], roomArt: {}, floors: [], devices: [speaker(state)] }) as unknown as MapPanelBlock;
 
-  test('command answer: Pause on home, THE HOUSE opened before it returns with a Map read in flight, shows paused', async () => {
-    // The panel on screen was read at `panelAsked`; THE HOUSE opens from it and its own Map read goes out.
+  test('command answer: Pause on home, LA CASA opened before it returns with a Map read in flight, shows paused', async () => {
+    // The panel on screen was read at `panelAsked`; LA CASA opens from it and its own Map read goes out.
     const panelAsked = createAnswerOrder().ask();
     let state: MapPanelBlock | null = block('playing');
     const reads: ((block: MapPanelBlock) => void)[] = [];
@@ -102,7 +102,7 @@ describe('ISC-196 command answer: THE HOUSE takes the answer to a command the ho
       setProblem: () => {},
       reload: async () => {},
     });
-    // The patched panel carries its read's number, older than THE HOUSE's own read, so it is refused: that alone left Playing.
+    // The patched panel carries its read's number, older than LA CASA's own read, so it is refused: that alone left Playing.
     house.fromPanel(patched!, panelAsked);
     expect(state!.devices[0]!.state).toBe('playing');
     house.answered(handed!.device, handed!.at);
@@ -117,7 +117,7 @@ describe('ISC-196 command answer: THE HOUSE takes the answer to a command the ho
     expect(state!.devices[0]!.state).toBe('playing');
   });
 
-  test('command answer: the shell numbers the answer as it arrives and hands it to the door host, and THE HOUSE takes it', () => {
+  test('command answer: the shell numbers the answer as it arrives and hands it to the door host, and LA CASA takes it', () => {
     const page = source('client/src/wall/WallPage.tsx');
     expect(page).toMatch(/setHouseAnswer\(\{ device: entity, at: [a-zA-Z]+\.ask\(\) \}\)/);
     expect(page).toContain('houseAnswer={houseAnswer}');
@@ -129,8 +129,8 @@ describe('ISC-196 command answer: THE HOUSE takes the answer to a command the ho
 describe('ISC-197 cold start: a door opened before the house has answered', () => {
   const host = (view: WallDoor, panel: WallPanel | null) =>
     renderToStaticMarkup(createElement(WallViewHost, { view, panel, reload: async () => {}, onHome: () => {}, focusPerson: null }));
-  // What each door draws of its own once it is open: THE DAY's Month page and
-  // THE HOUSE's Map read the house themselves; FAMILY's pages are its own.
+  // What each door draws of its own once it is open: EL DÍA's Month page and
+  // LA CASA's Map read the house themselves; FAMILY's pages are its own.
   const OWN: Record<WallDoor, string> = { day: 'wall-month-body', family: 'wall-family', house: 'wall-house' };
 
   test('cold start: with no panel yet, every door opens its own screen and starts its own reads, never a loading line', () => {

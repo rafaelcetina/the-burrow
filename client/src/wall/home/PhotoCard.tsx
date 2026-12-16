@@ -76,12 +76,12 @@ function Photo({ view, onOpen, onError }: {
       </span>
       <span className="wall-cap"><b>{view.caption}</b><span>{view.ago}</span></span>
       {/* The same word THE DAY's photo carries: this card opens. Only on the card that is a control. */}
-      {onOpen ? <span className="wall-photo-word">Open</span> : null}
+      {onOpen ? <span className="wall-photo-word">Abrir</span> : null}
     </>
   );
   if (!onOpen) return photo;
   return (
-    <button type="button" className="wall-photo-open" data-photo-open="" aria-label={`${view.caption}, ${view.ago}. Open the photos from this day.`} disabled={!loaded} onClick={() => onOpen(view.src)}>
+    <button type="button" className="wall-photo-open" data-photo-open="" aria-label={`${view.caption}, ${view.ago}. Abrir las fotos de este día.`} disabled={!loaded} onClick={() => onOpen(view.src)}>
       {photo}
     </button>
   );

@@ -66,9 +66,9 @@ describe('F1 · opening (ISC-1 to ISC-4)', () => {
     const card = renderToStaticMarkup(createElement(PhotoCard, { block: BLOCK, index: 0, onOpen: noop }));
     expect(card).toMatch(/<button type="button" class="wall-photo-open" data-photo-open=""[^>]*>.*<img[^>]* src="\/api\/panel\/m\/pensieve\/asset\/[0-9a-f-]+\/preview"[^>]*>.*<\/button>/s);
     expect(card).toContain(`src="${SLIDES[0]!.src}"`);
-    expect(card).toContain('Open the photos from this day.');
-    // The card says it opens, in a word on the photo, as THE DAY's photo does; the old card with no handler says nothing.
-    expect(card).toMatch(/<span class="wall-photo-word">Open<\/span><\/button>/);
+    expect(card).toContain('Abrir las fotos de este día.');
+    // The card says it opens, in a word on the photo, as EL DÍA's photo does; the old card with no handler says nothing.
+    expect(card).toMatch(/<span class="wall-photo-word">Abrir<\/span><\/button>/);
     expect(renderToStaticMarkup(createElement(PhotoCard, { block: BLOCK, index: 0 }))).not.toContain('wall-photo-word');
     expect(source('client/src/wall/home/PhotoCard.tsx')).toContain('onClick={() => onOpen(view.src)}');
     // Without a handler the card is the old card, with no control.
@@ -84,11 +84,11 @@ describe('F1 · opening (ISC-1 to ISC-4)', () => {
     expect(third).toContain(`<figure class="wall-mem-frame" data-mem-photo="${id(2)}"`);
   });
 
-  test('opens from the day: THE DAY\'s photo is a control with the word Open on it, on the photo showing, once that photo has loaded', () => {
+  test('opens from the day: EL DÍA\'s photo is a control with the word Open on it, on the photo showing, once that photo has loaded', () => {
     const shown = new Set([SLIDES[1]!.src]);
     const pane = renderToStaticMarkup(createElement(PensieveWallPane, { block: BLOCK, index: 1, onOpen: noop, loaded: shown }));
     // The photo's own frame is the button: the pictures are inside it, with the word, and the pane gains no row.
-    expect(pane).toMatch(new RegExp(`<button type="button" class="pv-one pv-open" data-pensieve-open=""[^>]*>.*<img class="on" src="${SLIDES[1]!.src}"[^>]*>.*<span class="pv-open-word">Open</span></button>`, 's'));
+    expect(pane).toMatch(new RegExp(`<button type="button" class="pv-one pv-open" data-pensieve-open=""[^>]*>.*<img class="on" src="${SLIDES[1]!.src}"[^>]*>.*<span class="pv-open-word">Abrir</span></button>`, 's'));
     expect(pane).not.toMatch(/<button[^>]*\sdisabled/);
     expect(pane).toContain('Un día como hoy, 2018');
     expect(pane).not.toContain('<div class="pv-one">');

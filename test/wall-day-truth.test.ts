@@ -83,7 +83,7 @@ describe('another day', () => {
     expect(html).toContain('For God so loved the world.');
   });
 
-  test('another day: THE DAY\'s Today page and FAMILY\'s board show none of Saturday', () => {
+  test('another day: EL DÍA\'s Today page and FAMILY\'s board show none of Saturday', () => {
     const shown = todaysPanel(SATURDAY_PANEL, SUNDAY);
     for (const view of ['day', 'family'] as const) {
       const html = renderToStaticMarkup(createElement(WallViewHost, { view, panel: shown, reload: async () => {}, onHome: () => {}, focusPerson: null }));
@@ -146,7 +146,7 @@ describe('another day', () => {
 });
 
 describe('the house list', () => {
-  // THE DAY's grocery list has its own read, apart from the panel's; these are
+  // EL DÍA's grocery list has its own read, apart from the panel's; these are
   // the states that read can be in when the pane draws.
   const MILK_AND_EGGS = { needs: 2, items: [{ id: 'g1', name: 'Milk', qty_note: null }, { id: 'g2', name: 'Eggs', qty_note: '1 dozen' }] } as unknown as GroceryPanelState;
   const read = (state: GroceryPanelState | null, problem = ''): WallGroceryRead => ({

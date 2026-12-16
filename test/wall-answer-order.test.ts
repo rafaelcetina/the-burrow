@@ -167,7 +167,7 @@ const lampOn = (state: MapPanelBlock | null) => state?.devices.find((device) => 
 const speakerIn = (state: MapPanelBlock | null) => state?.devices.find((device) => device.entity_id === HOUSE_SPEAKER)?.state;
 
 /**
- * THE HOUSE's map controller and its periodic poll, as WallHouse wires them,
+ * LA CASA's map controller and its periodic poll, as WallHouse wires them,
  * with every read held until the test answers it and the poll's timer and the
  * page's visibility under the test's hand.
  */
@@ -212,7 +212,7 @@ function houseRig(panelAsked: number, start: MapPanelBlock = houseMap('off')) {
 /** A number on the page's answer-order count, as the panel reader gives the read it applies. */
 const pageMoment = () => createAnswerOrder().ask();
 
-describe('THE HOUSE map (WallHouse.tsx)', () => {
+describe('LA CASA map (WallHouse.tsx)', () => {
   test('a periodic read that saw the lamp off never turns it back off after the toggle and its refresh showed it on', async () => {
     const house = houseRig(pageMoment());
     house.poll(); // the periodic read captures the lamp while it is off
@@ -340,7 +340,7 @@ describe('THE HOUSE map (WallHouse.tsx)', () => {
   });
 });
 
-test('the wall page hands THE HOUSE when its panel read was asked', () => {
+test('the wall page hands LA CASA when its panel read was asked', () => {
   const page = readFileSync(join(import.meta.dir, '../client/src/wall/WallPage.tsx'), 'utf8');
   const host = readFileSync(join(import.meta.dir, '../client/src/wall/views/WallViewHost.tsx'), 'utf8');
   expect(page).toContain('setBoard({ panel: next, asked });');
@@ -453,7 +453,7 @@ describe('the Family board (TasksWall.tsx)', () => {
   });
 });
 
-describe('THE HOUSE and the panel reader number from one page-wide count (review read 3, WallHouse.tsx:56)', () => {
+describe('LA CASA and the panel reader number from one page-wide count (review read 3, WallHouse.tsx:56)', () => {
   /** The real panel reader, every load held, recording what it applies and when that read was asked. */
   function panelRig() {
     const answers: ((panel: WallPanel) => void)[] = [];
@@ -473,7 +473,7 @@ describe('THE HOUSE and the panel reader number from one page-wide count (review
     page.answers[0]!(panelCarrying(houseMap('off')));
     await opened;
     const house = houseRig(page.applied[0]!.asked);
-    // THE HOUSE stays open: its own poll runs far more often than the panel reader.
+    // LA CASA stays open: its own poll runs far more often than the panel reader.
     for (let i = 0; i < 25; i += 1) {
       house.poll();
       house.reads.at(-1)!.resolve(houseMap('off'));
@@ -588,11 +588,11 @@ describe('a girl\'s open list (OpenWallList, TasksWall.tsx)', () => {
   });
 });
 
-describe('THE DAY\'s grocery list (WallDay.tsx, ISC-180)', () => {
+describe('EL DÍA\'s grocery list (WallDay.tsx, ISC-180)', () => {
   const empty = { needs: 0, items: [] } as unknown as GroceryPanelState;
   const eggs = { needs: 1, items: [{ id: 'g1', name: 'Eggs', qty_note: null }] } as unknown as GroceryPanelState;
 
-  /** THE DAY's list with every read held open for the test: the lists it showed and its problem line. */
+  /** EL DÍA's list with every read held open for the test: the lists it showed and its problem line. */
   function groceryRig(add: () => Promise<unknown> = async () => undefined) {
     const reads: { resolve: (state: GroceryPanelState) => void; reject: (error: Error) => void }[] = [];
     const shown: GroceryPanelState[] = [];

@@ -176,7 +176,7 @@ describe('ISC-93 no carry over: a day with no dinner says nothing; yesterday\'s 
               for (const owlery of [undefined, { flights: [], broadcasts: [], note: null }, { flights: [], broadcasts: [], note: MADE_UP_NOTE }]) {
               // Lane H (adding an event at the wall) is joined too: dormant with no wall key (no `adds`), and with
               // the wall's key set, `adds` on the block and every other event one the wall added (`added_by`);
-              // its place is THE DAY's bar, never the Today card, so the Today card is the live card's.
+              // its place is EL DÍA's bar, never the Today card, so the Today card is the live card's.
               for (const wall of [false, true]) {
               // Burrow Koin on the wall is joined too: no Tasks block, a board where nobody is switched on to earn,
               // and one where every girl earns, one of them owing; its places are the Tasks card's, under each

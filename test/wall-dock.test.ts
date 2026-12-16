@@ -1,6 +1,6 @@
 /**
  * The wall's doors (run ISA burrow-wall-command-center, pass 1, views lane):
- * what THE DAY, FAMILY and THE HOUSE open, the idle return, and Zone Mode's
+ * what EL DÍA, FAMILY and LA CASA open, the idle return, and Zone Mode's
  * hold on the wall. Timing runs on a fake clock through the pure controller;
  * the views are rendered to markup. What needs a layout engine (fit, the
  * 300 ms paint, the PIN pad's size) is measured in a real browser, not here.
@@ -287,7 +287,7 @@ describe('ISC-29 and ISC-30 each door opens a full-stage view with one Home cont
   }
 });
 
-describe('ISC-33 THE DAY opens today\'s calendar with the Pensieve\'s photos and the house list', () => {
+describe('ISC-33 EL DÍA opens today\'s calendar with the Pensieve\'s photos and the house list', () => {
   test('day: calendar with its who-is-home line, photos, bread, groceries, post, copywork, stickers', () => {
     const html = render('day');
     expect(html).toContain('class="cal-panel"');
@@ -385,7 +385,7 @@ describe('ISC-13 each block behind a door is on that door', () => {
       for (const door of doors) {
         if (!places.includes(door)) continue;
         expect(wallDoorBlocks(door)).toContain(block);
-        if (block === 'map' || block === 'christmas') continue; // THE HOUSE's map needs a full map block; its own test below.
+        if (block === 'map' || block === 'christmas') continue; // LA CASA's map needs a full map block; its own test below.
         expect(render(door), `${block} behind ${door}`).toContain(marks[block]!);
         checked++;
       }
@@ -393,7 +393,7 @@ describe('ISC-13 each block behind a door is on that door', () => {
     expect(checked).toBeGreaterThan(4);
   });
 
-  test('reachable: THE HOUSE with no map says so in words instead of an empty stage', () => {
+  test('reachable: LA CASA with no map says so in words instead of an empty stage', () => {
     const html = render('house');
     expect(html).toContain('El mapa no está en la pared hoy.');
   });
@@ -586,7 +586,7 @@ describe('ISC-2 behind FAMILY: whole rows, the rest counted in words or paged', 
     expect(VIEWS_CSS).toMatch(/\.tasks-wall-hosted \.tasks-list-more\.btn \{[^}]*min-height: 72px;/);
   });
 
-  test('ISC-4 behind THE HOUSE: the floor switch and the spells keep 64 px at any zoom', () => {
+  test('ISC-4 behind LA CASA: the floor switch and the spells keep 64 px at any zoom', () => {
     const rule = VIEWS_CSS.match(/\.wall-view \.wall-house \.map-floor-switch button,\s*\n\.wall-view \.wall-house \.map-spell-button \{([^}]*)\}/)?.[1] ?? '';
     expect(rule).toContain('min-width: calc(64px / var(--wall-pane-zoom, 1));');
     expect(rule).toContain('min-height: calc(64px / var(--wall-pane-zoom, 1));');

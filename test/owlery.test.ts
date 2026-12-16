@@ -1885,7 +1885,7 @@ describe('owlery client surface contract', () => {
     const apiSource = client('api.ts');
     const home = client('screens/Home.tsx');
     // The 1920x1080 wall (run ISA burrow-wall-command-center) draws the post
-    // behind THE DAY: WallDay.tsx is where the old Panel's post section lives.
+    // behind EL DÍA: WallDay.tsx is where the old Panel's post section lives.
     const panel = client('wall/views/WallDay.tsx');
     const contract = client('wall/contract.ts');
 
@@ -1909,7 +1909,7 @@ describe('owlery client surface contract', () => {
     expect(panel).toContain('post.broadcasts.map');
     expect(panel).toContain('<LayeredLetter');
     expect(panel).toContain('Las cartas selladas siguen selladas. La pared solo sabe que voló un búho.');
-    // Its approved position: one tap from the home board, behind THE DAY; since 2026-11-22 the home board also
+    // Its approved position: one tap from the home board, behind EL DÍA; since 2026-11-22 the home board also
     // carries the family's note from this block (run ISA wall-kit F6, mockup beats-1-home).
     expect(contract).toContain("owlery: ['home', 'day'],");
     expect(panel.indexOf('className="ow-panel-post"')).toBeGreaterThan(-1);

@@ -177,14 +177,15 @@ export function rankYear(items: readonly StoredItem[]): StoredItem[] {
   return video ? [...chosen, video] : chosen;
 }
 
-const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
-  'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+const WORDS = ['cero', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez',
+  'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte'];
 
-/** "last year", "seven years ago", "21 years ago". */
+/** "el año pasado", "hace siete años", "hace 21 años". */
 export function agoWords(years: number): string {
-  if (years <= 0) return 'this year';
-  if (years === 1) return 'last year';
-  return `${WORDS[years] ?? String(years)} years ago`;
+  if (years <= 0) return 'este año';
+  if (years === 1) return 'el año pasado';
+  const word = WORDS[years];
+  return word ? `hace ${word} años` : `hace ${years} años`;
 }
 
 const MOUNT = '/api/m/pensieve';

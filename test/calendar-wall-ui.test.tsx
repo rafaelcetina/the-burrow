@@ -177,7 +177,7 @@ describe('the screens', () => {
     expect(page).not.toContain('<i aria-hidden="true">{one.initial}</i>');
   });
 
-  test('THE DAY shows Agregar evento only once the server says the wall can add: dormant with no wall key', () => {
+  test('EL DÍA shows Agregar evento only once the server says the wall can add: dormant with no wall key', () => {
     const without = renderToStaticMarkup(createElement(WallDayDoor, { panel: panel(false), onHome: () => {} }));
     const withAdds = renderToStaticMarkup(createElement(WallDayDoor, { panel: panel(true), onHome: () => {} }));
     expect(without).not.toContain('Agregar evento');

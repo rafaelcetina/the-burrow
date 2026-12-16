@@ -168,8 +168,8 @@ describe('ISC-42, ISC-43: her button', () => {
   });
 
   test('tap stop behind a door: her card is a stop control while she is up, and gone when she is idle', () => {
-    // The PAT button sits on the home board's dock only; on THE DAY, FAMILY or
-    // THE HOUSE the card is what a finger can reach.
+    // The PAT button sits on the home board's dock only; on EL DÍA, FAMILY or
+    // LA CASA the card is what a finger can reach.
     const card = (state: PatState) => renderToStaticMarkup(createElement(PatLayerView, { state, onStop: () => {} }));
     const r = rig();
     expect(card(r.feed.state())).not.toContain('data-pat="stop"');
