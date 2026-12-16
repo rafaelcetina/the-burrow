@@ -234,7 +234,7 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
   const rings = board ? taskRings(board) : [];
   const headline = (
     <div className="wall-front-hl">
-      <span className="wall-front-headline">{lead ? leadHeadline(lead.shown.slide.year, now) : 'No Live Photos Today'}</span>
+      <span className="wall-front-headline">{lead ? leadHeadline(lead.shown.slide.year, now) : 'Hoy no hay Live Photos'}</span>
       {lead ? <span className="wall-front-byline">from the family album</span> : null}
     </div>
   );
@@ -329,7 +329,7 @@ export function FrontPageView({ panel, now, lost, lead, timers, leaving = false,
                         {ahead.rows.map((row) => (
                           <div key={row.id} className="wall-front-e" data-front-event={row.kind}>
                             <div className="wall-front-etop">
-                              <time>{row.time}{row.kind === 'next' ? <span className="wall-front-soon">{row.flag === 'Happening now' ? 'now' : 'next'}</span> : null}</time>
+                              <time>{row.time}{row.kind === 'next' ? <span className="wall-front-soon">{row.flag === 'En este momento' ? 'ahora' : 'siguiente'}</span> : null}</time>
                               <EventPeople title={row.title} past={false} work={workOf(calendar, row.id)} />
                             </div>
                             <Fitted className="wall-front-et" sizes={TITLE_SIZES} text={row.title} />

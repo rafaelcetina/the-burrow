@@ -1,5 +1,7 @@
 import type { CalendarDayView, CalendarEvent, CalendarFeed } from '../../api.ts';
 import { HOUSE_TZ, houseDay } from './header.ts';
+import { COMMON } from '../../../../shared/ui-es.ts';
+import { formatClock, LOCALE } from '../../../../shared/locale.ts';
 
 /**
  * Which of today's events the wall's Today card shows, and what it says about
@@ -18,19 +20,19 @@ export type TodayRowKind = 'allday' | 'past' | 'next' | 'later';
 export type TodayRow = {
   id: string;
   kind: TodayRowKind;
-  /** "All day", or the event's clock label ("6:30 PM"); empty when the server sent none. */
+  /** "Todo el día", or the event's clock label; empty when the server sent none. */
   time: string;
   title: string;
-  /** The words that mark a current or upcoming row: "Next up", "Now", or "Happening now". */
+  /** The words that mark a current or upcoming row. */
   flag: string | null;
 };
 export type TodayView = {
   rows: TodayRow[];
   /** Events left off the card. */
   hidden: number;
-  /** "+3 more" (with how many are earlier), or null when everything fits. */
+  /** "+3 más", or null when everything fits. */
   more: string | null;
-  /** The card's small label: "3 things". */
+  /** The card's small label: "3 cosas". */
   count: string;
   /** Set only when there are no events: what the day is, in words. */
   empty: string | null;
@@ -54,7 +56,7 @@ export const TODAY_NOTICES_PAD_PX = 8;
 /** The card's height less its padding and its label: 400 - 2 x 26 - 26. */
 export const TODAY_BUDGET = 322;
 
-const CLOCK = new Intl.DateTimeFormat('en-US', { timeZone: HOUSE_TZ, hour: 'numeric', minute: '2-digit' });
+const CLOCK = (at: number) => formatClock(at, HOUSE_TZ);
 
 function instant(value: string | null): number | null {
   if (!value) return null;
@@ -70,11 +72,13 @@ function isPast(event: CalendarEvent, now: number): boolean {
 
 function feedNotice(feed: CalendarFeed): string | null {
   if (feed.state === 'not_connected') return null;
-  if (feed.state === 'disconnected') return `${feed.label} calendar is not connected`;
-  if (feed.state === 'paused') return `${feed.label} calendar is paused`;
+  if (feed.state === 'disconnected') return `El calendario ${feed.label} no está conectado`;
+  if (feed.state === 'paused') return `El calendario ${feed.label} está en pausa`;
   if (!feed.stale) return null;
   const at = instant(feed.last_synced_at);
-  return at === null ? `${feed.label} calendar has not synced yet` : `${feed.label} calendar last checked ${CLOCK.format(at)}`;
+  return at === null
+    ? `El calendario ${feed.label} aún no se ha sincronizado`
+    : `El calendario ${feed.label} se revisó por última vez ${CLOCK(at)}`;
 }
 
 function fresh(feed: CalendarFeed): boolean {
@@ -85,9 +89,10 @@ function fresh(feed: CalendarFeed): boolean {
 function emptyLine(feeds: readonly CalendarFeed[]): string {
   const wired = feeds.filter((feed) => feed.state !== 'not_connected');
   const good = wired.filter(fresh);
-  if (good.length === 0) return 'Not sure what is on today';
-  if (good.length === wired.length) return 'Nothing on the calendar today';
-  return `Nothing on the ${good.map((feed) => feed.label).join(' or ')} calendar today`;
+  if (good.length === 0) return 'No estoy seguro de qué hay hoy';
+  if (good.length === wired.length) return 'Nada en el calendario hoy';
+  const names = good.map((feed) => feed.label).join(' o ');
+  return `Nada en el calendario ${names} hoy`;
 }
 
 /**
@@ -105,13 +110,13 @@ export function todayCard(
   const feeds = view.feeds ?? [];
   const notices = feeds.some((feed) => feed.state !== 'not_connected')
     ? feeds.map(feedNotice).filter((line): line is string => line !== null)
-    : ['The calendar is not connected yet'];
+    : ['El calendario aún no está conectado'];
   const noticePx = notices.length === 0 ? 0 : TODAY_NOTICES_PAD_PX + notices.length * TODAY_NOTICE_PX;
 
   // A calendar held from another house day (the wall lost the house overnight)
   // never lists that day's events under the header's date.
   if (view.date !== houseDay(now)) {
-    return { rows: [], hidden: 0, more: null, count: '', empty: 'Not sure what is on today', notices, usedPx: noticePx };
+    return { rows: [], hidden: 0, more: null, count: '', empty: 'No estoy seguro de qué hay hoy', notices, usedPx: noticePx };
   }
 
   const allDay = view.events.filter((event) => event.all_day);
@@ -125,11 +130,11 @@ export function todayCard(
   const nextIndex = futureIndex >= 0 ? futureIndex : timed.findIndex((event) => !isPast(event, at));
   const row = (event: CalendarEvent, kind: TodayRowKind): TodayRow => {
     const started = (instant(event.start) ?? at) <= at;
-    const flag = kind === 'next' ? (started ? 'Happening now' : 'Next up') : null;
+    const flag = kind === 'next' ? (started ? 'En este momento' : COMMON.nextUp) : null;
     return {
       id: event.id,
       kind,
-      time: kind === 'allday' ? 'All day' : kind === 'later' && started ? 'Now' : event.start_label ?? '',
+      time: kind === 'allday' ? 'Todo el día' : kind === 'later' && started ? COMMON.now : event.start_label ?? '',
       title: event.title,
       flag,
     };
@@ -163,17 +168,22 @@ export function todayCard(
   const hidden = total - kept.size;
   if (hidden > 0) used += TODAY_MORE_PX;
   const more = hidden === 0 ? null : hiddenEarlier > 0 && hiddenEarlier < hidden
-    ? `+${hidden} more (${hiddenEarlier} earlier)`
-    : hiddenEarlier === hidden ? `+${hidden} earlier` : `+${hidden} more`;
+    ? `+${hidden} más (${hiddenEarlier} antes)`
+    : hiddenEarlier === hidden ? `+${hidden} antes` : `+${hidden} más`;
   const rows = [...allDayRows, ...timedRows].filter((entry) => kept.has(entry));
 
   return {
     rows,
     hidden,
     more,
-    count: total === 0 ? '' : total === 1 ? '1 thing' : `${total} things`,
+    count: total === 0 ? '' : total === 1 ? '1 cosa' : `${total} cosas`,
     empty: total === 0 ? emptyLine(feeds) : null,
     notices,
     usedPx: used + noticePx,
   };
+}
+
+/** Fold keys for notice lines (feed labels from the server may be English). */
+export function foldNoticeKey(text: string): string {
+  return text.normalize('NFC').toLocaleLowerCase(LOCALE);
 }

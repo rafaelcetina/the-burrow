@@ -14,6 +14,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import { KitIcon } from './KitIcon.tsx';
+import { COMMON } from '../../../../shared/ui-es.ts';
 import { dayAfter, dayPage, pageOf, WEEK_HEADS } from './pickers.ts';
 import './wall-kit.css';
 
@@ -35,7 +36,7 @@ export type DayPickerProps = {
   question?: string;
 };
 
-export function DayPicker({ today, value, onChange, last, about, question = 'Which day?' }: DayPickerProps) {
+export function DayPicker({ today, value, onChange, last, about, question = '¿Qué día?' }: DayPickerProps) {
   const [page, setPage] = useState(() => (value ? pageOf(today, value) : 0));
   // A quick pick shows the two weeks it lands in; the value is read at the tap, never inside an updater.
   const pick = (day: string) => {
@@ -64,17 +65,17 @@ export function DayPickerView({ today, value, page, last, about, question, onPic
     <div className="wall-kit-days" role="group" aria-label={question}>
       <div className="wall-kit-days-head">
         <span className="wall-kit-ask">{question}</span>
-        {quick(today, 'Today')}
-        {quick(tomorrow, 'Tomorrow')}
+        {quick(today, COMMON.today)}
+        {quick(tomorrow, COMMON.tomorrow)}
         <span className="wall-kit-range">{shown.range}</span>
         {shown.earlier ? (
-          <button type="button" className="wall-kit-bar-btn" aria-label="Two weeks earlier" onClick={() => onPage(shown.page - 1)}>
-            <KitIcon name="earlier" /><span>Earlier</span>
+          <button type="button" className="wall-kit-bar-btn" aria-label="Dos semanas antes" onClick={() => onPage(shown.page - 1)}>
+            <KitIcon name="earlier" /><span>Antes</span>
           </button>
         ) : null}
         {shown.later ? (
-          <button type="button" className="wall-kit-bar-btn" aria-label="Two weeks later" onClick={() => onPage(shown.page + 1)}>
-            <span>Later</span><KitIcon name="later" />
+          <button type="button" className="wall-kit-bar-btn" aria-label="Dos semanas después" onClick={() => onPage(shown.page + 1)}>
+            <span>Después</span><KitIcon name="later" />
           </button>
         ) : null}
       </div>

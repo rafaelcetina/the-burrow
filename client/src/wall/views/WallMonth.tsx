@@ -18,6 +18,8 @@ import { EventPeople } from '../people/EventPeople.tsx';
 import { EventRings } from '../people/EventRings.tsx';
 import { facesChosen, useWallPeople } from '../people/faces.tsx';
 import { eventFaces } from '../people/match.ts';
+import { WEEKDAYS_SHORT } from '../../../../shared/locale.ts';
+import { COMMON } from '../../../../shared/ui-es.ts';
 import { DayForecast } from '../weather/DayForecast.tsx';
 import {
   capLanes,
@@ -47,7 +49,7 @@ import {
 import { layoutFor, planSheet, SHEET_START, sheetPage, type SheetLayout, type SheetProbe } from './day-sheet.ts';
 import { fitPageWords, windowStarts } from './fit-rows.ts';
 
-const WEEKDAY_HEADS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'] as const;
+const WEEKDAY_HEADS = WEEKDAYS_SHORT.map((d) => d.toUpperCase());
 
 // ── reading ──
 
@@ -101,15 +103,15 @@ export function WorkCase({ label }: { label?: string }) {
 
 export function WallMonthNav({ model, onMove, onThisMonth }: { model: MonthModel; onMove: (delta: number) => void; onThisMonth: () => void }) {
   return (
-    <nav className="wall-month-nav" aria-label="Months">
-      <button type="button" className="wall-month-step" data-month-move="-1" aria-label={`The month before: ${model.prev}`} onClick={() => onMove(-1)}>
+    <nav className="wall-month-nav" aria-label="Meses">
+      <button type="button" className="wall-month-step" data-month-move="-1" aria-label={`Mes anterior: ${model.prev}`} onClick={() => onMove(-1)}>
         <Arrow way="left" /><span>{model.prev}</span>
       </button>
-      <button type="button" className="wall-month-title" data-month-title="" aria-label={model.thisMonth ? `${model.title}, this month` : `${model.title}: back to this month`} onClick={onThisMonth}>
+      <button type="button" className="wall-month-title" data-month-title="" aria-label={model.thisMonth ? `${model.title}, este mes` : `${model.title}: volver a este mes`} onClick={onThisMonth}>
         <b>{model.title}</b>
         <small>{model.sub}</small>
       </button>
-      <button type="button" className="wall-month-step" data-month-move="1" aria-label={`The month after: ${model.next}`} onClick={() => onMove(1)}>
+      <button type="button" className="wall-month-step" data-month-move="1" aria-label={`Mes siguiente: ${model.next}`} onClick={() => onMove(1)}>
         <span>{model.next}</span><Arrow way="right" />
       </button>
     </nav>
@@ -126,10 +128,10 @@ function cellClass(cell: MonthCell): string {
 }
 
 function cellLabel(cell: MonthCell, longName: string, unsure: boolean): string {
-  if (cell.kept === 'before' || cell.kept === 'after') return `${longName}: not kept on the wall`;
-  if (cell.kept === 'unread') return `${longName}${cell.today ? ', today' : ''}: not sure what is on`;
-  const what = cell.count ? `${cell.count} ${cell.count === 1 ? 'thing' : 'things'}` : unsure ? 'not sure what is on' : 'nothing on';
-  return `${longName}${cell.today ? ', today' : ''}: ${what}`;
+  if (cell.kept === 'before' || cell.kept === 'after') return `${longName}: no se guarda en la pared`;
+  if (cell.kept === 'unread') return `${longName}${cell.today ? `, ${COMMON.today.toLowerCase()}` : ''}: no estoy seguro de qué hay`;
+  const what = cell.count ? `${cell.count} ${cell.count === 1 ? 'cosa' : 'cosas'}` : unsure ? 'no estoy seguro de qué hay' : 'nada';
+  return `${longName}${cell.today ? `, ${COMMON.today.toLowerCase()}` : ''}: ${what}`;
 }
 
 /**
@@ -152,7 +154,7 @@ function Chip({ chip, work, model }: { chip: MonthChip; work: string; model: Mon
         <time>{chip.time}</time>
         {/* Real spaces either side of the dates, so the line breaks between words, never inside the title. */}
         {chip.dates ? <>{' '}<time className="wall-month-dates">{chip.dates}</time>{' '}</> : null}
-        {chip.work ? <WorkCase label={owner ? `${owner}'s work` : 'Work'} /> : null}
+        {chip.work ? <WorkCase label={owner ? `trabajo de ${owner}` : 'Trabajo'} /> : null}
         {chip.title}
       </span>
       <MonthFaces title={chip.title} work={chip.work} model={model} size="chip" />
@@ -211,7 +213,7 @@ function Week({ week, model, shown, longName, onOpen, showQuiet, weather, now }:
             <span className={`wall-month-num ${state}`.trim()} aria-hidden="true">
               <b>{cell.date}</b>
               {cell.monthLabel ? <i>{cell.monthLabel}</i> : null}
-              {cell.today ? <i className="wall-month-today-word">TODAY</i> : null}
+              {cell.today ? <i className="wall-month-today-word">{COMMON.today.toUpperCase()}</i> : null}
               {cell.kept === 'before' ? <em>not kept</em> : cell.kept === 'after' ? <em>not yet</em> : cell.kept === 'unread' ? <em>not sure</em> : null}
               {/* A day gone by is never in the forecast; a day the wall does not keep shows none. */}
               {cell.past || cell.kept === 'before' || cell.kept === 'after' ? null : (
@@ -317,12 +319,12 @@ export function WallMonth({ model, data, kept, failed, now, visible, weather }: 
             <div><b>{overlay.title}</b><span>{overlay.body}</span></div>
           </div>
         ) : null}
-        <div className="wall-month-more wall-month-probe" data-month-probe="" aria-hidden="true">+9 more</div>
+        <div className="wall-month-more wall-month-probe" data-month-probe="" aria-hidden="true">+9 más</div>
       </div>
       <footer className="wall-month-foot">
-        <span><i className="wall-month-key-family" aria-hidden="true" />Family</span>
-        <span><i className="wall-month-key-work" aria-hidden="true" /><WorkCase />{workOwner(model.work) ? <>{model.work}&rsquo;s work</> : 'Work'}</span>
-        <span><i className="wall-month-key-bar" aria-hidden="true" />All day, or several days</span>
+        <span><i className="wall-month-key-family" aria-hidden="true" />Familia</span>
+        <span><i className="wall-month-key-work" aria-hidden="true" /><WorkCase />{workOwner(model.work) ? <>trabajo de {model.work}</> : 'Trabajo'}</span>
+        <span><i className="wall-month-key-bar" aria-hidden="true" />Todo el día, o varios días</span>
         <span className={`wall-month-sync${model.status.warn ? ' is-warn' : ''}`} role="status" data-month-status="">
           <svg className="wall-month-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
             <path d={model.status.warn ? 'M24 8v20M24 37v2' : 'M10 25l9 9 19-20'} />
@@ -404,7 +406,7 @@ function probeSheet(sheet: HTMLElement): SheetProbe & { done: () => void } {
 
 /** The line above a row's title: 'Next up' or 'Day 2 of 3', then an event's dates when it lasts a week or longer. */
 function rowLead(row: DayRow): string | null {
-  return [row.next ? 'Next up' : row.nth, row.span].filter(Boolean).join(' · ') || null;
+  return [row.next ? COMMON.nextUp : row.nth, row.span].filter(Boolean).join(' · ') || null;
 }
 
 export function WallDaySheet({ card, mark, onClose, start = SHEET_START, extra = null }: {
@@ -446,15 +448,15 @@ export function WallDaySheet({ card, mark, onClose, start = SHEET_START, extra =
     <>
       {/* A full-stage layer: the press never dims or scales it (the backdrop rule, ISC-99). It is a place
           to tap, not a stop for Tab: the card is the dialog (ISC-167). */}
-      <button type="button" className="wall-month-scrim" data-month-scrim="" data-no-press="" aria-label="Close this day" tabIndex={-1} onClick={onClose} />
+      <button type="button" className="wall-month-scrim" data-month-scrim="" data-no-press="" aria-label="Cerrar este día" tabIndex={-1} onClick={onClose} />
       <section ref={sheet} className={`wall-month-sheet${shown.pages > 1 ? ' is-paged' : ''}`} role="dialog" aria-modal="true" aria-label={card.title} data-month-sheet={card.day} data-sheet-step={fit.step}>
         <div className="wall-month-sheet-head">
           <div>
             <h2>{card.title}</h2>
-            <p>{card.today ? <b>TODAY</b> : null}{card.sub}</p>
+            <p>{card.today ? <b>{COMMON.today.toUpperCase()}</b> : null}{card.sub}</p>
             {extra ? <div className="wall-month-sheet-extra">{extra}</div> : null}
           </div>
-          <button type="button" className="wall-month-close" data-month-close="" aria-label="Close this day" autoFocus onClick={onClose}>
+          <button type="button" className="wall-month-close" data-month-close="" aria-label="Cerrar este día" autoFocus onClick={onClose}>
             <svg className="wall-month-ico" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M12 12l24 24M36 12L12 36" /></svg>
             CLOSE
           </button>

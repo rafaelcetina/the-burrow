@@ -1,3 +1,5 @@
+import { LOCALE, formatClock, formatLongDate, normalizeSpaces } from '../../../../shared/locale.ts';
+
 /**
  * The house's clock for the wall (ISC-27) and its "lost the house" line (ISC-92).
  * The wall reads the time in the house's zone whatever zone the device is in:
@@ -26,7 +28,7 @@ export function setHouseTimeZone(tz: string | null | undefined): string {
   const trimmed = typeof tz === 'string' ? tz.trim() : '';
   if (trimmed) {
     try {
-      new Intl.DateTimeFormat('en-US', { timeZone: trimmed });
+      new Intl.DateTimeFormat(LOCALE, { timeZone: trimmed });
       configuredHouseTz = trimmed;
     } catch {
       // ignore invalid IANA zone
@@ -45,23 +47,13 @@ export const CLOCK_TICK_MS = 15_000;
 export const LOST_AFTER_MS = 5 * 60_000;
 
 const timeFormatters = new Map<string, Intl.DateTimeFormat>();
-const dateFormatters = new Map<string, Intl.DateTimeFormat>();
 const dayFormatters = new Map<string, Intl.DateTimeFormat>();
 
 function getTimeFormatter(zone: string): Intl.DateTimeFormat {
   let fmt = timeFormatters.get(zone);
   if (!fmt) {
-    fmt = new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: 'numeric', minute: '2-digit', hour12: true });
+    fmt = new Intl.DateTimeFormat(LOCALE, { timeZone: zone, hour: 'numeric', minute: '2-digit', hour12: true });
     timeFormatters.set(zone, fmt);
-  }
-  return fmt;
-}
-
-function getDateFormatter(zone: string): Intl.DateTimeFormat {
-  let fmt = dateFormatters.get(zone);
-  if (!fmt) {
-    fmt = new Intl.DateTimeFormat('en-GB', { timeZone: zone, weekday: 'long', day: 'numeric', month: 'long' });
-    dateFormatters.set(zone, fmt);
   }
   return fmt;
 }
@@ -69,7 +61,7 @@ function getDateFormatter(zone: string): Intl.DateTimeFormat {
 function getDayFormatter(zone: string): Intl.DateTimeFormat {
   let fmt = dayFormatters.get(zone);
   if (!fmt) {
-    fmt = new Intl.DateTimeFormat('en-US', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' });
+    fmt = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' });
     dayFormatters.set(zone, fmt);
   }
   return fmt;
@@ -84,7 +76,7 @@ export function houseDay(now: Date): string {
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
-export type HouseClock = { time: string; half: 'AM' | 'PM'; date: string };
+export type HouseClock = { time: string; half: string; date: string };
 
 export function houseClock(now: Date): HouseClock {
   const zone = houseTimeZone();
@@ -92,9 +84,14 @@ export function houseClock(now: Date): HouseClock {
   const parts = getTimeFormatter(zone).formatToParts(now);
   const hour = parts.find((part) => part.type === 'hour')?.value ?? '';
   const minute = parts.find((part) => part.type === 'minute')?.value ?? '';
-  const period = (parts.find((part) => part.type === 'dayPeriod')?.value ?? '').toUpperCase();
-  // en-GB writes "Saturday 21 November"; strip the comma some engines put after the weekday.
-  return { time: `${hour}:${minute}`, half: period.startsWith('P') ? 'PM' : 'AM', date: getDateFormatter(zone).format(now).replace(',', '') };
+  const period = normalizeSpaces(parts.find((part) => part.type === 'dayPeriod')?.value ?? '');
+  const date = capitalizeDate(formatLongDate(now.getTime(), zone));
+  return { time: `${hour}:${minute}`, half: period, date };
+}
+
+function capitalizeDate(text: string): string {
+  if (!text) return text;
+  return text.charAt(0).toLocaleUpperCase(LOCALE) + text.slice(1);
 }
 
 /**
@@ -105,7 +102,7 @@ export function houseClock(now: Date): HouseClock {
  */
 export function houseLostLine(heardAt: number | null, openedAt: number, now: number): string | null {
   if (now - (heardAt ?? openedAt) < LOST_AFTER_MS) return null;
-  if (heardAt === null) return 'Never heard from the house';
-  const { time, half } = houseClock(new Date(heardAt));
-  return `Lost the house · last heard ${time} ${half}`;
+  if (heardAt === null) return 'Nunca hubo respuesta de la casa';
+  const heard = formatClock(heardAt, houseTimeZone());
+  return `Sin la casa · última vez ${heard}`;
 }

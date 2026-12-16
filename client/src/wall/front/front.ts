@@ -24,6 +24,7 @@
  * headline and caption (year, how long ago, who, where), and the day's news.
  */
 import type { CalendarDayView, PensieveFront, PensieveSlide, WallPerson } from '../../api.ts';
+import { capitalize, formatBroadsheetDate, formatClock, MONTHS_LONG, normalizeSpaces } from '../../../../shared/locale.ts';
 import { pensieveSrc } from '../../pensieve.ts';
 import { HOUSE_TZ, houseDay } from '../home/header.ts';
 import { todayCard, type TodayRow } from '../home/today.ts';
@@ -123,22 +124,21 @@ export function inNightHours(now: Date, rest: { from: string; to: string }): boo
 
 // ---------------------------------------------------------------- the masthead
 
-const DATE = new Intl.DateTimeFormat('en-US', { timeZone: HOUSE_TZ, weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
-const CLOCK = new Intl.DateTimeFormat('en-US', { timeZone: HOUSE_TZ, hour: 'numeric', minute: '2-digit' });
+/** "domingo, 22 de noviembre de 2026" in the house's zone. */
+export const frontDate = (now: Date) => capitalize(formatBroadsheetDate(now.getTime(), HOUSE_TZ));
 
-/** "Sunday, November 22, 2026" in the house's zone. */
-export const frontDate = (now: Date) => DATE.format(now);
-
-/** The clock in the masthead's ear: "3:42" and "PM". */
+/** The clock in the masthead's ear: "3:42" and "p.m.". */
 export function frontClock(now: Date): { time: string; half: string } {
-  const [time = '', half = ''] = CLOCK.format(now).split(/\s+/);
-  return { time, half };
+  const parts = formatClock(now.getTime(), HOUSE_TZ).split(/\s+/);
+  const half = parts.pop() ?? '';
+  const time = parts.join(' ');
+  return { time, half: normalizeSpaces(half) };
 }
 
 /** The edition the hour makes: morning until noon, afternoon until five, then evening. */
-export function frontEdition(now: Date): 'Morning' | 'Afternoon' | 'Evening' {
+export function frontEdition(now: Date): 'Mañana' | 'Tarde' | 'Noche' {
   const at = houseMinutes(now);
-  return at < 12 * 60 ? 'Morning' : at < 17 * 60 ? 'Afternoon' : 'Evening';
+  return at < 12 * 60 ? 'Mañana' : at < 17 * 60 ? 'Tarde' : 'Noche';
 }
 
 const ROMAN: [number, string][] = [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']];
@@ -162,41 +162,46 @@ export function frontIssue(now: Date): string {
 
 // ---------------------------------------------------------------- the lead photograph
 
-const UNITS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen',
-  'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
-const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const UNITS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce',
+  'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve'];
+const TENS = ['', '', 'veinte', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
 
-/** A count in words, as a newspaper sets it: "eight", "twenty-one". Past 99 it is the number. */
+/** A count in words, as a newspaper sets it: "ocho", "veintiuno". Past 99 it is the number. */
 export function countWords(value: number): string {
   if (!Number.isInteger(value) || value < 0 || value > 99) return String(value);
   if (value < 20) return UNITS[value]!;
   const unit = value % 10;
-  return `${TENS[Math.floor(value / 10)]}${unit ? `-${UNITS[unit]}` : ''}`;
+  if (value < 30 && unit > 0) return `veinti${UNITS[unit]}`;
+  return `${TENS[Math.floor(value / 10)]}${unit ? ` y ${UNITS[unit]}` : ''}`;
 }
 
-const title = (words: string) => words.replace(/(^|[\s-])([a-z])/g, (_, gap: string, letter: string) => `${gap}${letter.toUpperCase()}`);
+const title = (words: string) => capitalize(words);
 
-/** How long ago a year of this day was, in words: "eight years ago", "a year ago". */
+/** How long ago a year of this day was, in words. */
 export function agoWords(year: number, now: Date): string {
   const years = Number(houseDay(now).slice(0, 4)) - year;
-  if (years <= 0) return 'earlier this year';
-  return years === 1 ? 'a year ago' : `${countWords(years)} years ago`;
+  if (years <= 0) return 'antes este año';
+  return years === 1 ? 'hace un año' : `hace ${countWords(years)} años`;
 }
 
-/** The lead's headline: "Eight Years Ago Today". */
+/** The lead's headline. */
 export function leadHeadline(year: number, now: Date): string {
   const years = Number(houseDay(now).slice(0, 4)) - year;
-  if (years <= 0) return 'Earlier This Year';
-  return years === 1 ? 'One Year Ago Today' : `${title(countWords(years))} Years Ago Today`;
+  if (years <= 0) return 'Antes este año';
+  return years === 1 ? 'Hace un año, hoy' : `Hace ${countWords(years)} años, hoy`;
 }
 
-/** Names as a sentence: "Cora", "Mama and Cora", "Papa, Mama and Cora". */
+/** Names as a sentence: "Cora", "Mama y Cora", "Papa, Mama y Cora". */
 export function inWords(names: readonly string[]): string {
   if (names.length <= 1) return names[0] ?? '';
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
 }
 
-const MONTH_DAY = new Intl.DateTimeFormat('en-US', { timeZone: HOUSE_TZ, month: 'long', day: 'numeric' });
+const monthDayCaption = (now: Date) => {
+  const day = houseDay(now);
+  const at = new Date(`${day}T12:00:00Z`);
+  return `${at.getUTCDate()} de ${MONTHS_LONG[at.getUTCMonth()]}`;
+};
 
 /**
  * The caption under the lead (ISC-44, ISC-130): who is in it, as the Pensieve's
@@ -206,7 +211,7 @@ const MONTH_DAY = new Intl.DateTimeFormat('en-US', { timeZone: HOUSE_TZ, month: 
  */
 export function leadCaption(slide: PensieveSlide, now: Date): { who: string | null; when: string } {
   const who = slide.people.length ? inWords(slide.people) : null;
-  const when = [`${MONTH_DAY.format(now)}, ${slide.year}`, agoWords(slide.year, now), slide.place].filter(Boolean).join(' · ');
+  const when = [`${monthDayCaption(now)}, ${slide.year}`, agoWords(slide.year, now), slide.place].filter(Boolean).join(' · ');
   return { who, when };
 }
 
@@ -273,8 +278,8 @@ export function dayAhead(calendar: CalendarDayView | null | undefined, now: Date
 
 /** The day ahead's headline: "Three More Things Today". */
 export function aheadHeadline(count: number): string {
-  if (count === 0) return 'Nothing More on the Calendar Today';
-  return count === 1 ? 'One More Thing Today' : `${title(countWords(count))} More Things Today`;
+  if (count === 0) return 'Nada más en el calendario hoy';
+  return count === 1 ? 'Una cosa más hoy' : `${title(countWords(count))} cosas más hoy`;
 }
 
 /** Whether the calendar's news can be printed as today's: it is here, it is today's, and every feed is in step. */
@@ -287,5 +292,5 @@ export function calendarHeard(calendar: CalendarDayView | null | undefined, now:
 /** When the calendar was last heard from, in the house's clock, or null. */
 export function heardAt(calendar: CalendarDayView | null | undefined): string | null {
   const at = calendar?.synced_at ? Date.parse(calendar.synced_at) : NaN;
-  return Number.isFinite(at) ? CLOCK.format(at) : null;
+  return Number.isFinite(at) ? formatClock(at, HOUSE_TZ) : null;
 }
