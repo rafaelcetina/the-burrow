@@ -78,7 +78,7 @@ const dormant = (ctx: Ctx) => requireSwitched(ctx.db);
 /** A person who exists and is not switched off; anyone else is "no such person". */
 function existingPerson(db: DB, id: string): string {
   const person = getUser(db, id);
-  if (!person || person.disabled_at) throw notFound('no such person');
+  if (!person || person.disabled_at) throw notFound('no hay esa persona');
   return person.id;
 }
 
@@ -162,7 +162,7 @@ export function mayCreateDecks(actor: Actor): boolean {
 
 function studyDeck(db: DB, slug: string): DeckRow {
   const deck = getDeckBySlug(db, slug);
-  if (!deck) throw notFound('no such deck');
+  if (!deck) throw notFound('no hay deck');
   return deck;
 }
 
@@ -285,7 +285,7 @@ type Body = Record<string, unknown>;
 
 async function bodyOf(ctx: Ctx): Promise<Body> {
   const raw = await ctx.body<unknown>({ optional: true });
-  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) throw badRequest('expected a JSON object');
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) throw badRequest('se esperaba a JSON object');
   return raw as Body;
 }
 
@@ -472,7 +472,7 @@ export const studyRoutes: Route[] = [
       dormant(ctx);
       const b = await bodyOf(ctx);
       const name = text(b.name, 'a deck name').trim();
-      if (hasLineBreak(name) || name.length > 80) throw badRequest('a deck name is one line of at most 80 characters');
+      if (hasLineBreak(name) || name.length > 80) throw badRequest('a deck name is one line of como máximo 80 caracteres');
       const { slug } = studyDeckIdentity(name);
       if (!slug) throw badRequest('a deck name needs a letter or a number');
       const person = actorPerson(ctx.actor);
@@ -513,7 +513,7 @@ export const studyRoutes: Route[] = [
       if (typeof b.rating !== 'number' || !RATINGS.has(b.rating)) throw badRequest('a grade is 1, 2, 3 or 4');
       const duration = b.duration_ms === undefined || b.duration_ms === null ? null : b.duration_ms;
       if (duration !== null && (typeof duration !== 'number' || !Number.isInteger(duration) || duration < 0)) {
-        throw badRequest('duration_ms is a whole number of milliseconds');
+        throw badRequest('duration_ms is a número entero of milliseconds');
       }
       const clock = clockNow();
       const result = answer(ctx.db, {
@@ -568,7 +568,7 @@ export const studyRoutes: Route[] = [
       dormant(ctx);
       const person = studyPerson(ctx);
       const b = await bodyOf(ctx);
-      if (typeof b.action !== 'string' || !ACTIONS.has(b.action)) throw badRequest('no such card action');
+      if (typeof b.action !== 'string' || !ACTIONS.has(b.action)) throw badRequest('no hay card action');
       const clock = clockNow();
       const cardId = ctx.params.id!;
       const result = cardAction(ctx.db, {
@@ -624,7 +624,7 @@ export const studyRoutes: Route[] = [
         if (!mapped) throw badRequest(`deck options: no option ${key}`);
         change[mapped] = value;
       }
-      if (Object.keys(change).length === 0) throw badRequest('deck options: nothing to change');
+      if (Object.keys(change).length === 0) throw badRequest('deck options: nada que change');
       const result = changeDeckOptions(ctx.db, {
         deckId: deck.id,
         change: change as OptionsChange,
@@ -650,7 +650,7 @@ export const studyRoutes: Route[] = [
       const b = await bodyOf(ctx);
       const value = b.new_per_day;
       if (value !== null && (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > 9999)) {
-        throw badRequest('new_per_day is a whole number from 0 to 9999, or null for the deck\'s number');
+        throw badRequest('new_per_day is a número entero from 0 to 9999, or null for the deck\'s number');
       }
       const clock = clockNow();
       const at = new Date(clock.now).toISOString();
@@ -690,7 +690,7 @@ export const studyRoutes: Route[] = [
       const person = studyPerson(ctx);
       const deck = studyDeck(ctx.db, ctx.params.slug!);
       const b = await bodyOf(ctx);
-      if (typeof b.studying !== 'boolean') throw badRequest('studying is true or false');
+      if (typeof b.studying !== 'boolean') throw badRequest('studying is true o false');
       const studying = b.studying;
       const clock = clockNow();
       const at = new Date(clock.now).toISOString();
@@ -804,8 +804,8 @@ export const studyRoutes: Route[] = [
       const b = await bodyOf(ctx);
       const reference = text(b.reference, 'a reference').trim();
       const verse = text(b.text, 'the verse');
-      if (reference.length > 120 || hasLineBreak(reference)) throw badRequest('a reference is one line of at most 120 characters');
-      if (verse.length > 20_000) throw badRequest('a verse is at most 20000 characters');
+      if (reference.length > 120 || hasLineBreak(reference)) throw badRequest('a reference is one line of como máximo 120 caracteres');
+      if (verse.length > 20_000) throw badRequest('a verse is como máximo 20000 caracteres');
       let built;
       let edited: Pile | null = null;
       try {
@@ -874,7 +874,7 @@ export const studyRoutes: Route[] = [
       dormant(ctx);
       parentBehind(ctx);
       const verse = getVerse(ctx.db, ctx.params.id!);
-      if (!verse) throw notFound('no such verse');
+      if (!verse) throw notFound('no hay verse');
       if (waitingOn(ctx.db, verse.id) > 0) {
         throw new HttpError(409, `${verse.reference} already has meaning questions waiting for a parent`, 'drafts_waiting');
       }

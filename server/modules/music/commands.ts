@@ -131,9 +131,9 @@ export async function playMusic(ctx: Ctx, user: string | null, raw: unknown) {
   const b = raw as { room?: unknown; rooms?: unknown; item?: unknown; enqueue?: unknown; confirmation?: unknown; shuffle?: unknown };
   const room = roomId(b?.room); const item = musicItem(b.item);
   const enqueue = b.enqueue === undefined ? 'replace' : b.enqueue;
-  if (typeof enqueue !== 'string' || !['replace', 'play', 'next', 'add'].includes(enqueue) || b.shuffle !== undefined && typeof b.shuffle !== 'boolean') throw badRequest('Choose Play now, Play next or Add to Up next.');
+  if (typeof enqueue !== 'string' || !['replace', 'play', 'next', 'add'].includes(enqueue) || b.shuffle !== undefined && typeof b.shuffle !== 'boolean') throw badRequest('Elige play now, play next or add to up next.');
   const chosen = b.rooms === undefined ? [room] : b.rooms;
-  if (!Array.isArray(chosen) || !chosen.length || chosen.length > 8 || new Set(chosen).size !== chosen.length || !chosen.includes(room)) throw badRequest('Choose the rooms to play in.');
+  if (!Array.isArray(chosen) || !chosen.length || chosen.length > 8 || new Set(chosen).size !== chosen.length || !chosen.includes(room)) throw badRequest('Elige the rooms to play in.');
   const selected = chosen.map(roomId);
   // Covers bootstrap, queue reads, a cold MA play and confirmation within the router's 30 s.
   const signal = AbortSignal.any([ctx.req.signal, AbortSignal.timeout(25000)]);
@@ -230,7 +230,7 @@ export async function controlMusic(ctx: Ctx, raw: unknown) {
   if (typeof b.action !== 'string' || !Object.hasOwn(actions, b.action)
     || ['seek', 'volume'].includes(b.action) && (typeof b.value !== 'number' || !Number.isFinite(b.value) || b.value < 0 || b.value > (b.action === 'volume' ? 1 : 86400))
     || ['mute', 'shuffle'].includes(b.action) && typeof b.value !== 'boolean'
-    || b.action === 'repeat' && (typeof b.value !== 'string' || !['off', 'all', 'one'].includes(b.value))) throw badRequest('That player control is not available.');
+    || b.action === 'repeat' && (typeof b.value !== 'string' || !['off', 'all', 'one'].includes(b.value))) throw badRequest('Eso player control no es available.');
   const client = await sharedHomeAssistant(); if (!client) throw new HttpError(503, 'The house connection is not available. Ask a parent to check it.');
   const signal = AbortSignal.any([ctx.req.signal, AbortSignal.timeout(8000)]);
   if (!await client.observeEntities([room], signal)) throw new HttpError(503, 'That room could not be checked. Try again in a moment.');
@@ -267,9 +267,9 @@ export async function controlMusic(ctx: Ctx, raw: unknown) {
 export async function groupMusic(ctx: Ctx, user: string | null, raw: unknown) {
   const b = raw as { room?: unknown; rooms?: unknown; ungroup?: unknown; confirmation?: unknown };
   const room = roomId(b?.room);
-  if (b.ungroup !== undefined && typeof b.ungroup !== 'boolean') throw badRequest('Choose Group or Ungroup.');
+  if (b.ungroup !== undefined && typeof b.ungroup !== 'boolean') throw badRequest('Elige group or ungroup.');
   const selected = b.ungroup ? [room] : b.rooms;
-  if (!Array.isArray(selected) || !selected.length || selected.length > 8 || !selected.includes(room) || new Set(selected).size !== selected.length) throw badRequest('Choose the rooms to group.');
+  if (!Array.isArray(selected) || !selected.length || selected.length > 8 || !selected.includes(room) || new Set(selected).size !== selected.length) throw badRequest('Elige the rooms to group.');
   selected.forEach(roomId);
   const client = await sharedHomeAssistant(); if (!client) throw new HttpError(503, 'The house connection is not available. Ask a parent to check it.');
   const signal = AbortSignal.any([ctx.req.signal, AbortSignal.timeout(8000)]);

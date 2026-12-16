@@ -114,7 +114,7 @@ function applied(state: CardState, req: CardActionRequest, today: string): { sta
     case 'set_due': {
       const days = req.days;
       if (typeof days !== 'number' || !Number.isInteger(days) || days < 0 || days > MAX_SET_DUE_DAYS) {
-        throw badRequest('a due date is a whole number of days from today, 0 or more');
+        throw badRequest('a due date is a número entero of days from today, 0 or more');
       }
       // Anki's `set_due_date` with FSRS: the card becomes a review due that many days ahead, its
       // interval the days since its last answer plus those days (a card never answered: the days,
@@ -136,7 +136,7 @@ function applied(state: CardState, req: CardActionRequest, today: string): { sta
       };
     }
     default:
-      throw badRequest('no such card action');
+      throw badRequest('no hay card action');
   }
 }
 
@@ -211,9 +211,9 @@ export type OptionsChangeRequest = {
 export function changeDeckOptions(db: DB, req: OptionsChangeRequest): { action: ActionRow; options: DeckOptions } {
   requireSwitched(db);
   return db.transaction(() => {
-    if (!getDeck(db, req.deckId)) throw notFound('no such deck');
+    if (!getDeck(db, req.deckId)) throw notFound('no hay deck');
     const current = getDeckOptions(db, req.deckId);
-    if (!current) throw notFound('that deck has no options');
+    if (!current) throw notFound('eso deck has no options');
     const at = new Date(req.clock.now).toISOString();
     const known = new Set(Object.keys(current));
     for (const key of Object.keys(req.change)) {

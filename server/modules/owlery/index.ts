@@ -94,7 +94,7 @@ function hasKeys(value: Record<string, unknown>, required: readonly string[]): b
 
 function validPortrait(portrait: unknown): number {
   if (!Number.isInteger(portrait) || (portrait as number) < 1 || (portrait as number) > 4) {
-    throw badRequest('choose one of the four owls');
+    throw badRequest('elige one of the four owls');
   }
   return portrait as number;
 }
@@ -103,7 +103,7 @@ function validOwlName(name: unknown): string {
   if (typeof name !== 'string') throw badRequest('give her a name');
   const trimmed = name.trim();
   if (trimmed.length < 1 || trimmed.length > 40) {
-    throw badRequest('an owl name must be between 1 and 40 characters');
+    throw badRequest('an owl name debe ser between 1 and 40 caracteres');
   }
   return trimmed;
 }
@@ -195,7 +195,7 @@ function parseStamps(input: unknown): { json: string | null; value: LetterStamps
       (stamp.slot as number) > 3 ||
       slots.has(stamp.slot as number)
     ) {
-      throw badRequest('choose one stamp for each of the four corners');
+      throw badRequest('elige one stamp for each of the four corners');
     }
     slots.add(stamp.slot as number);
     return { g: stamp.g, slot: stamp.slot as number };
@@ -256,7 +256,7 @@ function parseObjects(input: unknown): { json: string | null; value: LetterObjec
       y < 0 ||
       y > 1000
     ) {
-      throw badRequest('positioned object coordinates must be from 0 to 1000');
+      throw badRequest('positioned object coordinates debe ser from 0 to 1000');
     }
 
     if (object.type === 'stamp') {
@@ -280,7 +280,7 @@ function parseObjects(input: unknown): { json: string | null; value: LetterObjec
       }
       stampCount++;
       if (stampCount > MAX_POSITIONED_STAMPS) {
-        throw badRequest('a letter can carry at most ten positioned stamps');
+        throw badRequest('a letter can carry como máximo ten positioned stamps');
       }
       return {
         id,
@@ -302,11 +302,11 @@ function parseObjects(input: unknown): { json: string | null; value: LetterObjec
       }
       const text = object.text.trim();
       if (text.length < 1 || text.length > MAX_POSITIONED_TEXT_LENGTH) {
-        throw badRequest('positioned text must be between 1 and 2000 characters');
+        throw badRequest('positioned text debe ser between 1 and 2000 caracteres');
       }
       textCount++;
       if (textCount > MAX_POSITIONED_TEXTS) {
-        throw badRequest('a letter can carry at most eight positioned text boxes');
+        throw badRequest('a letter can carry como máximo eight positioned text boxes');
       }
       return { id, type: 'text', x, y, text };
     }
@@ -336,7 +336,7 @@ export function claimOwl(
   if (owlFor(db, userId)) throw badRequest('this person already has an owl');
   // guests: already filters guests: SQL restricts the household roster
   if (!db.query("SELECT 1 FROM users WHERE id = ? AND role <> 'guest'").get(userId)) {
-    throw badRequest('choose somebody who lives here');
+    throw badRequest('elige somebody who lives here');
   }
   const chosenPortrait = validPortrait(portrait);
   const chosenName = validOwlName(name);
@@ -411,9 +411,9 @@ export function sendLetter(
   at = new Date(),
   flightSeconds?: number,
 ): string {
-  if (!input || typeof input !== 'object') throw badRequest('say what the owl should carry');
+  if (!input || typeof input !== 'object') throw badRequest('di what the owl should carry');
   const owl = owlFor(db, sender);
-  if (!owl) throw badRequest('choose your owl first');
+  if (!owl) throw badRequest('primero elige tu búho');
   if (owlAway(db, sender, at)) {
     throw badRequest(
       `${owl.name} is still away — she can carry the next letter when she's home`,
@@ -421,14 +421,14 @@ export function sendLetter(
   }
 
   const audience = input.audience;
-  if (typeof audience !== 'string' || !audience) throw badRequest('choose who it is for');
+  if (typeof audience !== 'string' || !audience) throw badRequest('elige who it is for');
   if (audience === sender) throw badRequest('send this one to somebody else');
   if (
     audience !== 'everyone' &&
     // guests: already filters guests: SQL restricts the household roster
     !db.query("SELECT 1 FROM users WHERE id = ? AND role <> 'guest'").get(audience)
   ) {
-    throw badRequest('choose somebody who lives here');
+    throw badRequest('elige somebody who lives here');
   }
 
   let bodyText: string | null = null;
@@ -467,13 +467,13 @@ export function sendLetter(
     ) {
       throw badRequest('the voice length is malformed');
     }
-    if (input.voice_seconds > 60) throw badRequest('voice can be at most 60 seconds');
+    if (input.voice_seconds > 60) throw badRequest('voice can be como máximo 60 seconds');
     const media = db
       .query<{ kind: string; bytes: number }, [string]>(
         'SELECT kind, bytes FROM media WHERE id = ?',
       )
       .get(input.voice_media_id);
-    if (!media || media.kind !== 'audio') throw badRequest('the voice must be an audio file');
+    if (!media || media.kind !== 'audio') throw badRequest('the voice debe ser an audio file');
     if (media.bytes > MAX_VOICE_BYTES) throw badRequest('the voice is too large');
     voiceMediaId = input.voice_media_id;
     voiceSeconds = input.voice_seconds;
@@ -520,7 +520,7 @@ export function openLetter(db: DB, userId: string, letterId: string, at = new Da
         WHERE id = ? AND audience = ? AND deliver_at <= ?`,
     )
     .get(letterId, userId, at.toISOString());
-  if (!row) throw notFound('no such letter');
+  if (!row) throw notFound('no hay letter');
   if (row.opened_at !== null) return false;
   db.query('UPDATE owlery_letters SET opened_at = ? WHERE id = ? AND opened_at IS NULL').run(
     at.toISOString(),
@@ -1109,9 +1109,9 @@ function editOwl(
   patch: { portrait?: unknown; name?: unknown },
 ): { owl: Owl; changed: { portrait: boolean; name: boolean } } {
   const existing = owlFor(db, userId);
-  if (!existing) throw notFound('no such owl');
+  if (!existing) throw notFound('no hay owl');
   if (patch.portrait === undefined && patch.name === undefined) {
-    throw badRequest('say what should change');
+    throw badRequest('di qué quieres cambiar');
   }
   const portrait =
     patch.portrait === undefined ? existing.portrait : validPortrait(patch.portrait);
@@ -1245,7 +1245,7 @@ export const owlery: BurrowModule = {
       handler: (ctx) => {
         const me = mine(ctx);
         const row = oneLetter(ctx.db, me, ctx.params.id!, new Date());
-        if (!row) throw notFound('no such letter');
+        if (!row) throw notFound('no hay letter');
         return serializeLetter(ctx.db, row, me);
       },
     },

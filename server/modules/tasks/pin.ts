@@ -26,7 +26,7 @@ async function writePin(db: DB, user: string, pin: unknown, authorize: () => voi
       string
     ]>('SELECT pin_hash FROM tasks_pins WHERE user_id=?').get(p.id)?.pin_hash;
     if (existing && await Bun.password.verify(pin, existing))
-      throw badRequest('choose a different PIN for each person');
+      throw badRequest('elige a different PIN for each person');
   }
   db.transaction(() => {
     authorize();
@@ -101,7 +101,7 @@ export function wallActor(db: DB, req: Request): {
 } {
   const token = req.headers.get('x-burrow-wall-session');
   if (!token || token.length > 200)
-    throw forbidden('open your list with your PIN');
+    throw forbidden('abre tu lista con tu PIN');
   const hash = sha256(token);
   const row = db.query<{
     user_id: string;
@@ -112,7 +112,7 @@ export function wallActor(db: DB, req: Request): {
     string
   ]>('SELECT * FROM tasks_wall_sessions WHERE token_hash=?').get(hash);
   if (!row || row.expires_at <= Date.now())
-    throw new HttpError(403, 'open your list with your PIN');
+    throw new HttpError(403, 'abre tu lista con tu PIN');
   const actor = getUser(db, row.by_person), target = getUser(db, row.user_id);
   if (!actor || actor.disabled_at || actor.role === 'guest' || !target || target.disabled_at || target.role === 'guest' || (row.parent && actor.role !== 'admin'))
     throw forbidden('open your list again');

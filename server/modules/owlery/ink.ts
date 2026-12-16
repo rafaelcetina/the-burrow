@@ -19,7 +19,7 @@ export function inkPoints(raw: unknown): [number, number][] {
       point[1] < 0 ||
       point[1] > 1000
     ) {
-      throw badRequest('drawing points must be whole numbers from 0 to 1000');
+      throw badRequest('drawing points debe ser número enteros from 0 to 1000');
     }
     return [point[0], point[1]] as [number, number];
   });

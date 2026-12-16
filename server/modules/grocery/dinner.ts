@@ -35,6 +35,7 @@ import { now } from '../../lib/ids.ts';
 import { encodeMarker } from '../../lib/marker.ts';
 import { exactKeys, markerRowsByLine, remapUser, validDay, validIso } from '../../lib/restore.ts';
 import type { Ctx, ExportFile, RestorePeople, Route, ViewCtx } from '../../module.ts';
+import { WEEKDAYS_LONG } from '../../../shared/locale.ts';
 import { houseTimeZone } from '../calendar/time.ts';
 
 /** The days a dinner may be set for: today and the next seven (ISC-91). */
@@ -92,53 +93,61 @@ const INVISIBLE = /[\p{Cc}\p{Cf}]/u;
  * empty box; so is anything invisible.
  */
 export function dishText(value: unknown): string {
-  if (typeof value !== 'string') throw badRequest('dinner needs a line of words');
+  if (typeof value !== 'string') throw badRequest('la cena necesita una línea de palabras');
   const dish = value.replace(/\s+/g, ' ').trim();
-  if (!dish) throw badRequest('dinner needs a line of words');
-  if (PICTURE.test(dish)) throw badRequest('dinner is words only: the kitchen wall cannot draw emoji');
-  if (INVISIBLE.test(dish)) throw badRequest('dinner is words only');
+  if (!dish) throw badRequest('la cena necesita una línea de palabras');
+  if (PICTURE.test(dish)) throw badRequest('la cena es solo palabras: la pared de la cocina no puede dibujar emoji');
+  if (INVISIBLE.test(dish)) throw badRequest('la cena es solo palabras');
   // The export writes a dish on its own line beside its `<!-- grocery-dinner:… -->` marker, so a dish may never open a comment.
-  if (dish.includes('<!--')) throw badRequest('dinner is words only');
-  if ([...dish].length > DISH_MAX) throw badRequest(`dinner is one short line: ${DISH_MAX} letters at most`);
+  if (dish.includes('<!--')) throw badRequest('la cena es solo palabras');
+  if ([...dish].length > DISH_MAX) throw badRequest(`la cena es una línea corta: máximo ${DISH_MAX} letras`);
   return dish;
 }
 
 /** A day a dinner may be set for, against today's house day; refused in words otherwise. */
 export function dinnerDay(value: unknown, today: string): string {
-  if (!validDay(value)) throw badRequest('a dinner day is written YYYY-MM-DD');
-  if (value < today) throw badRequest('that day has gone by');
-  if (value > addDays(today, DINNER_DAYS_AHEAD)) throw badRequest(`dinner can be set ${DINNER_DAYS_AHEAD} days ahead at most`);
+  if (!validDay(value)) throw badRequest('el día de la cena se escribe AAAA-MM-DD');
+  if (value < today) throw badRequest('ese día ya pasó');
+  if (value > addDays(today, DINNER_DAYS_AHEAD)) throw badRequest(`la cena se puede poner con ${DINNER_DAYS_AHEAD} días de anticipación como máximo`);
   return value;
 }
 
-const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
+const WEEKDAYS_EN = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
 const weekdayOf = (day: string) => new Date(`${day}T00:00:00.000Z`).getUTCDay();
 
+const foldDayWord = (word: string) => word.normalize('NFC').toLocaleLowerCase('es-MX');
+
 /**
- * The day Pat heard: nothing, "today" or "tonight" is today; "tomorrow" is
- * tomorrow; a weekday's name is the next such day, today included; a
- * YYYY-MM-DD is itself. Each is then held to the window.
+ * The day Pat heard: nothing, "hoy" / "esta noche" / today / tonight is today;
+ * "mañana" / tomorrow is tomorrow; a weekday name is the next such day, today
+ * included; a YYYY-MM-DD is itself. Each is then held to the window.
  */
 export function spokenDay(value: unknown, today: string): string {
   if (value === undefined || value === null || value === '') return today;
-  if (typeof value !== 'string') throw badRequest('a dinner day is a word or YYYY-MM-DD');
-  const word = value.trim().toLowerCase();
-  if (word === 'today' || word === 'tonight') return today;
-  if (word === 'tomorrow') return addDays(today, 1);
-  const weekday = WEEKDAYS.indexOf(word as (typeof WEEKDAYS)[number]);
-  if (weekday !== -1) return addDays(today, (weekday - weekdayOf(today) + 7) % 7);
+  if (typeof value !== 'string') throw badRequest('el día de la cena es una palabra o AAAA-MM-DD');
+  const word = foldDayWord(value.trim());
+  if (word === 'today' || word === 'tonight' || word === 'hoy' || word === 'esta noche') return today;
+  if (word === 'tomorrow' || word === 'mañana' || word === 'manana') return addDays(today, 1);
+  const weekday = WEEKDAYS_LONG.indexOf(word as (typeof WEEKDAYS_LONG)[number]);
+  if (weekday === -1) {
+    const en = WEEKDAYS_EN.indexOf(word as (typeof WEEKDAYS_EN)[number]);
+    if (en !== -1) return addDays(today, (en - weekdayOf(today) + 7) % 7);
+  } else {
+    return addDays(today, (weekday - weekdayOf(today) + 7) % 7);
+  }
   return dinnerDay(word, today);
 }
 
-/** What Pat says back: "Dinner tonight is tacos." */
+/** What Pat says back: "La cena de esta noche es tacos." */
 export function saidBack(day: string, today: string, dish: string): string {
   const ahead = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000);
-  const name = WEEKDAYS[weekdayOf(day)]!;
-  const when = ahead === 0 ? 'tonight'
-    : ahead === 1 ? 'tomorrow'
-      : ahead === 7 ? `next ${name[0]!.toUpperCase()}${name.slice(1)}`
-        : `on ${name[0]!.toUpperCase()}${name.slice(1)}`;
-  return `Dinner ${when} is ${dish}.`;
+  const name = WEEKDAYS_LONG[weekdayOf(day)]!;
+  const cap = name.charAt(0).toLocaleUpperCase('es-MX') + name.slice(1);
+  const when = ahead === 0 ? 'de esta noche'
+    : ahead === 1 ? 'de mañana'
+      : ahead === 7 ? `del próximo ${cap}`
+        : `del ${cap}`;
+  return `La cena ${when} es ${dish}.`;
 }
 
 // ---------------------------------------------------------------- the store
@@ -156,9 +165,9 @@ export function dinnersAhead(db: DB, today: string): GroceryDinner[] {
     const anyRow = db.query<{ one: number }, []>('SELECT 1 AS one FROM grocery_dinners LIMIT 1').get();
     if (!anyRow) {
       return [
-        { day: today, dish: 'Crispy beef tacos with cilantro lime rice' },
-        { day: addDays(today, 1), dish: 'Wood-fired margherita pizza night' },
-        { day: addDays(today, 2), dish: 'Lemon herb roast chicken and potatoes' },
+        { day: today, dish: 'Tacos de res crujientes con arroz al cilantro' },
+        { day: addDays(today, 1), dish: 'Pizza margarita al horno de leña' },
+        { day: addDays(today, 2), dish: 'Pollo al limón con papas al horno' },
       ];
     }
   }
@@ -228,7 +237,7 @@ export type DinnerState = ReturnType<typeof dinnerState>;
 
 async function objectBody(ctx: Ctx): Promise<Record<string, unknown>> {
   const body = await ctx.body<unknown>();
-  if (!body || typeof body !== 'object' || Array.isArray(body)) throw badRequest('dinner needs a line of words');
+  if (!body || typeof body !== 'object' || Array.isArray(body)) throw badRequest('la cena necesita una línea de palabras');
   return body as Record<string, unknown>;
 }
 

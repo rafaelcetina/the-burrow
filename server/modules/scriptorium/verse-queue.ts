@@ -576,7 +576,7 @@ export function writeVerseState(db: DB, state: VerseState): void {
 function candidateFor(db: DB, userId: string, noteId: string): Candidate {
   ensureVerseStates(db, userId);
   const found = verseCandidatesFor(db, userId).find((c) => c.note_id === noteId);
-  if (!found) throw notFound('that verse is not on your shelf');
+  if (!found) throw notFound('eso verse is not on your shelf');
   return found;
 }
 
@@ -598,14 +598,14 @@ export function gradeVerse(
 ): VerseGradeResult {
   requireOldScheduler(db, userId);
   if (!Number.isInteger(rating) || rating < 0 || rating > 4) {
-    throw badRequest('rating must be 0 for a read-through or 1–4 for an answer');
+    throw badRequest('rating debe ser 0 for a read-through or 1–4 for an answer');
   }
   const candidate = candidateFor(db, userId, noteId);
   const level = Math.max(0, Math.min(candidate.level, candidate.max_level));
   const rung = candidate.rungs[level];
-  if (!rung) throw badRequest('that verse has no ladder yet');
+  if (!rung) throw badRequest('eso verse has no ladder yet');
   if (rating === 0 && level !== 0) {
-    throw badRequest('a read-through is only the first time you meet a verse');
+    throw badRequest('a read-through is solo the first time you meet a verse');
   }
   if (rating >= 1 && level === 0) {
     throw badRequest('read the verse through before answering it');
@@ -618,11 +618,11 @@ export function gradeVerse(
     candidate.session_day === dayKey(at) &&
     candidate.shows >= MAX_SHOWS_PER_DAY
   ) {
-    throw badRequest('that verse is done for today');
+    throw badRequest('eso verse is done for today');
   }
 
   const cardId = cardForRung(candidate.rungs, rung);
-  if (!cardId) throw badRequest('that verse has no cards to record against');
+  if (!cardId) throw badRequest('eso verse has no cards to record against');
 
   // Idempotent within the window, and keyed on the VERSE rather than the card,
   // because two rungs of one verse a second apart is the double tap this

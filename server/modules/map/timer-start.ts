@@ -247,7 +247,7 @@ export function createTimerStartApi(deps: TimerStartDeps): (ctx: PanelApiCtx) =>
 
     if (!isRecord(body) || Object.keys(body).toSorted().join() !== 'id,name,seconds' || typeof body.id !== 'string' || !REQUEST_ID.test(body.id)) {
       record(ctx.db, action, 'bad_request', null, false);
-      throw badRequest('expected { id, seconds, name }');
+      throw badRequest('se esperaba { id, seconds, name }');
     }
     const key = `${ctx.subPath}:${body.id}`;
     const repeat = answered.get(key);

@@ -68,7 +68,7 @@ function sweep(db: DB, at = Date.now()): LeaseState {
 
 function parseClientId(value: unknown): string {
   if (typeof value !== 'string' || !CLIENT_ID.test(value)) {
-    throw badRequest('client_id must be an 8 to 128 character tab id');
+    throw badRequest('client_id debe ser an 8 to 128 character tab id');
   }
   return value;
 }
@@ -93,7 +93,7 @@ function parseDeviceIds(value: unknown): string[] {
 
 function parseKind(value: unknown): DeviceControlKind {
   if (!['switch', 'remote', 'music', 'book'].includes(String(value))) {
-    throw badRequest('kind must be switch, remote, music, or book');
+    throw badRequest('kind debe ser switch, remote, music, or book');
   }
   return value as DeviceControlKind;
 }
@@ -194,12 +194,12 @@ export function authorizeDeviceCommand(
   const state = sweep(db);
   const deviceIds = [...new Set(rawDeviceIds)];
   if (deviceIds.length < 1 || deviceIds.some(id => !ENTITY_ID.test(id))) {
-    throw badRequest('A known device target is required.');
+    throw badRequest('A known device target es obligatorio.');
   }
   const suppliedClient = identity.clientId !== undefined;
   const suppliedToken = identity.controlToken !== undefined;
   if (suppliedClient !== suppliedToken) {
-    throw badRequest('client_id and control_token must be provided together');
+    throw badRequest('client_id and control_token debe ser provided together');
   }
   if (suppliedToken) {
     const lease = boundLease(state, identity.personId, identity.clientId, identity.controlToken);
@@ -224,7 +224,7 @@ export function authorizeUnknownDeviceCommand(
   const suppliedClient = identity.clientId !== undefined;
   const suppliedToken = identity.controlToken !== undefined;
   if (suppliedClient !== suppliedToken) {
-    throw badRequest('client_id and control_token must be provided together');
+    throw badRequest('client_id and control_token debe ser provided together');
   }
   if (suppliedToken) boundLease(state, identity.personId, identity.clientId, identity.controlToken);
   if (state.byToken.size > 0) {

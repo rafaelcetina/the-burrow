@@ -103,7 +103,7 @@ export function readFields(db: DB, kind: NoteKind, value: unknown): { fields: St
   if (kind === 'cloze') {
     const text = fieldNodes(db, o.text, 'Text', kind);
     const numbers = clozeNumbers(text);
-    if (numbers.length === 0) throw badRequest('a Cloze card needs at least one {{c1::...}} blank in Text');
+    if (numbers.length === 0) throw badRequest('a Cloze card needs al menos one {{c1::...}} blank in Text');
     if (numbers.length > MAX_CLOZES || numbers.at(-1)! > MAX_CLOZES) throw badRequest(`a Cloze card has at most ${MAX_CLOZES} blanks`);
     fields = { text, extra: fieldNodes(db, o.extra, 'Extra', kind) };
   } else {
@@ -158,8 +158,8 @@ export function saveVerse(
   if (input.deck.kind !== 'verses') throw badRequest(`${input.deck.name} is not a verses deck; add a card to it instead`);
   const reference = input.reference.trim().replace(/\s+/g, ' ');
   const text = verseText(input.text);
-  if (!reference || reference.length > 120) throw badRequest('a reference is one line of at most 120 characters');
-  if (!referenceKey(reference)) throw badRequest('a reference is required');
+  if (!reference || reference.length > 120) throw badRequest('a reference is one line of como máximo 120 caracteres');
+  if (!referenceKey(reference)) throw badRequest('a reference es obligatorio');
   if (text.length > MAX_FIELD_CHARS) throw badRequest(`a verse is at most ${MAX_FIELD_CHARS} characters`);
   let pile: Pile;
   try {
@@ -277,7 +277,7 @@ export function addNote(
 export function editNote(db: DB, input: { noteId: string; fields: unknown; person: string | null; at: string }): NoteRow {
   requireSwitched(db);
   const note = getNote(db, input.noteId);
-  if (!note) throw notFound('no such card');
+  if (!note) throw notFound('no hay card');
   const { fields, media } = readFields(db, note.kind, input.fields);
   return db.transaction(() => {
     updateNoteFields(db, note.id, fields, input.person, input.at);
@@ -303,7 +303,7 @@ export function editNote(db: DB, input: { noteId: string; fields: unknown; perso
 export function deleteNote(db: DB, noteId: string): { note: NoteRow; cards: string[] } {
   requireSwitched(db);
   const note = getNote(db, noteId);
-  if (!note) throw notFound('no such card');
+  if (!note) throw notFound('no hay card');
   return db.transaction(() => {
     const cards = cardsOfNote(db, note.id).map((c) => c.id);
     for (const cardId of cards) {

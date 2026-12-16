@@ -45,11 +45,11 @@ export function itemFields(b: Record<string, unknown>, partial: boolean): Partia
     throw badRequest(partial ? 'change the name, the picture or the price' : 'send a name, a picture and a price');
   const out: Partial<Omit<ShopItem, 'id'>> = {};
   if ('name' in b) {
-    if (typeof b.name !== 'string' || !b.name.trim() || b.name.trim().length > 60) throw badRequest('a name of up to 60 letters');
+    if (typeof b.name !== 'string' || !b.name.trim() || b.name.trim().length > 60) throw badRequest('a name of hasta 60 letras');
     out.name = b.name.trim();
   }
   if ('picture' in b) {
-    if (!isShopPicture(b.picture)) throw badRequest('choose a picture from the painted set');
+    if (!isShopPicture(b.picture)) throw badRequest('elige a picture from the painted set');
     out.picture = b.picture;
   }
   if ('price' in b) {
@@ -67,7 +67,7 @@ export function addItem(db: DB, fields: Omit<ShopItem, 'id'>): ShopItem {
 
 export function changeItem(db: DB, id: string, fields: Partial<Omit<ShopItem, 'id'>>): ShopItem {
   const old = itemRow(db, id);
-  if (!old || old.archived_at) throw notFound('that is not in the shop');
+  if (!old || old.archived_at) throw notFound('eso is not in the shop');
   const next = { ...old, ...fields };
   db.query('UPDATE tasks_koin_items SET name = ?, picture = ?, price = ?, updated_at = ? WHERE id = ?').run(next.name, next.picture, next.price, now(), id);
   return { id, name: next.name, picture: next.picture, price: next.price };
@@ -76,7 +76,7 @@ export function changeItem(db: DB, id: string, fields: Partial<Omit<ShopItem, 'i
 /** Out of the shop: kept, because a request names it; a request already waiting for it can still be answered. */
 export function takeOutItem(db: DB, id: string): void {
   const old = itemRow(db, id);
-  if (!old) throw notFound('that is not in the shop');
+  if (!old) throw notFound('eso is not in the shop');
   if (!old.archived_at) db.query('UPDATE tasks_koin_items SET archived_at = ?, updated_at = ? WHERE id = ?').run(now(), now(), id);
 }
 
@@ -172,7 +172,7 @@ export type AnswerResult = { state: 'done'; outcome: Outcome; user_id: string } 
 /** A parent's yes or no to one request (see the file's head). `by` is that parent; the phone gate has already run. */
 export function answerRequest(db: DB, seq: number, yes: boolean, r: { by: string; actor: string }): AnswerResult {
   const hold = db.query<Hold, [number]>("SELECT seq, user_id, amount, item_id, item_name, at FROM tasks_koin WHERE seq = ? AND kind = 'hold'").get(seq);
-  if (!hold) throw notFound('no such request');
+  if (!hold) throw notFound('no hay request');
   const already = (): AnswerResult => {
     const answer = answerOf(db, seq)!;
     // guests: filtered by helper: the name of the parent who answered first goes through nameFor for the parent answering now

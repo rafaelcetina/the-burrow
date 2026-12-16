@@ -42,8 +42,8 @@ export function assertWellFormedJson(value: unknown): void {
   while (pending.length) {
     const item = pending.pop();
     if (typeof item === 'string') {
-      if (!item.isWellFormed()) throw badRequest('That text has a broken character.');
-      if (item.includes('\0')) throw badRequest('That text contains a NUL character.');
+      if (!item.isWellFormed()) throw badRequest('Eso text has a broken character.');
+      if (item.includes('\0')) throw badRequest('Eso text contains a NUL character.');
     } else if (item && typeof item === 'object') {
       for (const [key, child] of Object.entries(item)) pending.push(key, child);
     }

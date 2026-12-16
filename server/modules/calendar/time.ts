@@ -11,7 +11,9 @@
  * stand in a different zone without a fresh process.
  */
 
-/** The configurable house timezone: `BURROW_TZ`, then the local system timezone, then `'America/Chicago'`. */
+import { LOCALE, normalizeSpaces } from '../../../shared/locale.ts';
+
+/** The configurable house timezone: `BURROW_TZ`, then the local system timezone, then `'America/Mexico_City'`. */
 export function houseTimeZone(): string {
   return (
     (process.env.BURROW_TZ || '').trim() ||
@@ -47,7 +49,7 @@ function dayFormatter(zone: string): Intl.DateTimeFormat {
 function clockFormatter(zone: string): Intl.DateTimeFormat {
   let fmt = clockFormatters.get(zone);
   if (!fmt) {
-    fmt = new Intl.DateTimeFormat('en-US', {
+    fmt = new Intl.DateTimeFormat(LOCALE, {
       timeZone: zone,
       hour: 'numeric',
       minute: '2-digit',
@@ -82,19 +84,13 @@ export function dayOf(ms: number, zone = tz()): string {
 }
 
 /**
- * `2:00 PM`.
+ * `2:00 p.m.` in es-MX (12-hour).
  *
- * ICU puts U+202F (narrow no-break space) before the meridiem in recent
- * versions and a plain space in older ones. Both are normalised to one ASCII
- * space, because the contract's example is literally `'2:00 PM'` and a label
- * that renders identically but compares unequal is the worst kind of drift.
+ * ICU may use narrow no-break space before the meridiem; normalise to one ASCII
+ * space so labels compare stably across engines.
  */
 export function clockLabel(ms: number, zone = tz()): string {
-  return clockFormatter(zone)
-    .format(new Date(ms))
-    .replace(/[   ]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return normalizeSpaces(clockFormatter(zone).format(new Date(ms)));
 }
 
 /**

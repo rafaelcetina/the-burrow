@@ -330,7 +330,7 @@ export function saveZoneSettings(db: DB, body: Record<string, unknown>, at: numb
   const next = zoneSettings(db);
   if (body.minutes !== undefined) {
     if (!Number.isInteger(body.minutes) || Number(body.minutes) < 5 || Number(body.minutes) > 120)
-      throw badRequest('minutes must be a whole number from 5 to 120');
+      throw badRequest('minutes debe ser a número entero from 5 to 120');
     next.minutes = Number(body.minutes);
   }
   if (body.music !== undefined) {

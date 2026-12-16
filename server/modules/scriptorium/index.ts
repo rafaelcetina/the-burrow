@@ -155,7 +155,7 @@ function assertNoteHeadingLines(input: Pick<NoteInput, 'prompt' | 'reference'>):
 
 function assertTags(tags: string | null | undefined): void {
   if (tags && (tags.includes('-->') || hasLineBreak(tags))) {
-    throw badRequest('tags cannot contain a line break or -->');
+    throw badRequest('tags no se puede contain a line break or -->');
   }
 }
 
@@ -191,7 +191,7 @@ function isPreviewMasks(value: unknown): value is number[][] {
 function previewNote(input: PreviewNoteInput): NoteRow {
   const draft = validateNote(input);
   if (input.masks !== undefined && !isPreviewMasks(input.masks)) {
-    throw badRequest('preview masks must be arrays of word indexes');
+    throw badRequest('preview masks debe ser arrays of word indexes');
   }
   const masks =
     draft.kind === 'verse'
@@ -540,13 +540,13 @@ function deckBySlug(db: DB, slug: string): DeckRow {
   const deck = db
     .query<DeckRow, [string]>('SELECT id, slug, name, description FROM decks WHERE slug = ?')
     .get(slug);
-  if (!deck) throw notFound('no such deck');
+  if (!deck) throw notFound('no hay deck');
   return deck;
 }
 
 function noteById(db: DB, id: string): NoteRow & { deck_id: string; created_by: string | null } {
   const note = db.query<NoteRow & { deck_id: string; created_by: string | null }, [string]>('SELECT * FROM notes WHERE id = ?').get(id);
-  if (!note) throw notFound('no such note');
+  if (!note) throw notFound('no hay note');
   return note;
 }
 
@@ -567,7 +567,7 @@ function safeMedia(raw: string | null | undefined): NoteMedia | null {
  * otherwise save silently as a note nobody can ever study.
  */
 function validateNote(b: Partial<NoteInput> | null): NoteInput & { kind: NoteKind } {
-  if (!b) throw badRequest('nothing to save');
+  if (!b) throw badRequest('nada que save');
   assertNoteHeadingLines(b);
   assertTags(b.tags);
   const kind: NoteKind = isNoteKind(b.kind) ? b.kind : 'basic';
@@ -579,7 +579,7 @@ function validateNote(b: Partial<NoteInput> | null): NoteInput & { kind: NoteKin
     throw badRequest('the front of the card is empty');
   }
   if (kind === 'cloze' && clozeOrdinals(text).length === 0) {
-    throw badRequest('a cloze card needs at least one {{c1::blank}}');
+    throw badRequest('a cloze card needs al menos one {{c1::blank}}');
   }
   if (kind === 'verse' && !b.reference?.trim()) {
     throw badRequest('a verse needs a reference');
@@ -659,12 +659,12 @@ function illustrateInput(input: unknown): {
   raw: boolean;
 } {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
-    throw badRequest('prompt and model are required');
+    throw badRequest('prompt and model son obligatorios');
   }
   const body = { ...(input as Record<string, unknown>) };
   body.model = normalizeImageModel(body.model);
   if (typeof body.prompt !== 'string' || !body.prompt.trim()) {
-    throw badRequest('prompt is required');
+    throw badRequest('prompt es obligatorio');
   }
   if (
     typeof body.model !== 'string' ||
@@ -673,7 +673,7 @@ function illustrateInput(input: unknown): {
     throw badRequest(`model must be one of ${IMAGE_MODELS.join(', ')}`);
   }
   if (body.raw !== undefined && typeof body.raw !== 'boolean') {
-    throw badRequest('raw must be true or false');
+    throw badRequest('raw debe ser true o false');
   }
   return {
     prompt: body.prompt.trim(),
@@ -924,7 +924,7 @@ function draftById(db: DB, id: string): DraftRow {
   const row = db
     .query<DraftRow, [string]>('SELECT * FROM draft_sets WHERE id = ?')
     .get(id);
-  if (!row) throw notFound('no such draft');
+  if (!row) throw notFound('no hay draft');
   return row;
 }
 
@@ -1320,7 +1320,7 @@ export const scriptorium: BurrowModule = {
       handler: async (ctx) => {
         const body = await ctx.body<{ ref?: unknown }>();
         if (typeof body?.ref !== 'string' || !body.ref.trim()) {
-          throw badRequest('ref is required');
+          throw badRequest('ref es obligatorio');
         }
         const passage = resolvePassage(body.ref);
         if (passage.kind === 'error') throw notFound(passage.message);
@@ -1400,14 +1400,14 @@ export const scriptorium: BurrowModule = {
         const passage = draftPassage(row);
         const body = await ctx.body<Record<string, unknown>>();
         if (!body || typeof body !== 'object' || Array.isArray(body)) {
-          throw badRequest('say what should change');
+          throw badRequest('di qué quieres cambiar');
         }
         if (
           body.action !== undefined &&
           body.action !== 'regenerate' &&
           body.action !== 'illustrate'
         ) {
-          throw badRequest('action must be regenerate or illustrate');
+          throw badRequest('action debe ser regenerate or illustrate');
         }
 
         let next: IlluminatorDraftPayload;
@@ -1434,11 +1434,11 @@ export const scriptorium: BurrowModule = {
           let customSubject: string | undefined;
           if (body.prompt !== undefined) {
             if (typeof body.prompt !== 'string') {
-              throw badRequest('prompt must be text');
+              throw badRequest('prompt debe ser text');
             }
             const trimmed = body.prompt.trim();
             if (trimmed.length > 300) {
-              throw badRequest('keep the painting prompt under 300 characters');
+              throw badRequest('keep the painting prompt under 300 caracteres');
             }
             customSubject = trimmed.length ? trimmed : undefined;
           }
@@ -1483,12 +1483,12 @@ export const scriptorium: BurrowModule = {
           const index = previous.components.findIndex(
             (component) => component.id === body.component_id,
           );
-          if (index < 0) throw notFound('no such draft component');
+          if (index < 0) throw notFound('no hay draft component');
           const component = previous.components[index]!;
           let changed = component;
           if (body.set_aside !== undefined) {
             if (typeof body.set_aside !== 'boolean') {
-              throw badRequest('set_aside must be true or false');
+              throw badRequest('set_aside debe ser true o false');
             }
             changed = { ...changed, set_aside: body.set_aside };
           }
@@ -1511,11 +1511,11 @@ export const scriptorium: BurrowModule = {
                   : body.text
                 : body.answer;
             if (typeof prompt !== 'string' || !prompt.trim()) {
-              throw badRequest('the question prompt cannot be empty');
+              throw badRequest('the question prompt no se puede be empty');
             }
             assertNoteHeadingLines({ prompt });
             if (typeof answer !== 'string' || !answer.trim()) {
-              throw badRequest('the question answer cannot be empty');
+              throw badRequest('the question answer no se puede be empty');
             }
             changed = {
               ...changed,
@@ -1525,19 +1525,19 @@ export const scriptorium: BurrowModule = {
               edited: true,
             };
           }
-          if (changed === component) throw badRequest('say what should change');
+          if (changed === component) throw badRequest('di qué quieres cambiar');
           const components = [...previous.components];
           components[index] = changed;
           next = { ...previous, components };
           action = editing ? 'edit' : body.set_aside ? 'set-aside' : 'restore';
         } else if (typeof body.user_id === 'string') {
           if (typeof body.checked !== 'boolean') {
-            throw badRequest('checked must be true or false');
+            throw badRequest('checked debe ser true o false');
           }
           const learnerIndex = previous.learners.findIndex(
             (learner) => learner.id === body.user_id,
           );
-          if (learnerIndex < 0) throw notFound('no such learner in this draft');
+          if (learnerIndex < 0) throw notFound('no hay learner in this draft');
           const deck = deckBySlug(ctx.db, 'family-verses');
           if (!isDeckMember(ctx.db, deck.id, body.user_id)) {
             throw badRequest(
@@ -1553,7 +1553,7 @@ export const scriptorium: BurrowModule = {
           next = { ...previous, learners };
           action = 'learner';
         } else {
-          throw badRequest('say what should change');
+          throw badRequest('di qué quieres cambiar');
         }
 
         let saved: DraftRow;
@@ -1613,7 +1613,7 @@ export const scriptorium: BurrowModule = {
           ) ||
           new Set(body.user_ids).size !== body.user_ids.length
         ) {
-          throw badRequest('user_ids must name at least one learner once');
+          throw badRequest('user_ids must name al menos one learner once');
         }
         const selectedIds = new Set(body.user_ids);
         const currentMembers = learnersFor(ctx.db, deck.id).filter(
@@ -1641,7 +1641,7 @@ export const scriptorium: BurrowModule = {
           (component) => !component.set_aside,
         );
         if (!activeVerse.length && !activeQuestions.length) {
-          throw badRequest('set at least one card back on the desk before approving');
+          throw badRequest('set al menos one card back on the desk before approving');
         }
         for (const question of activeQuestions) {
           if (!question.prompt.trim() || !question.answer.trim()) {
@@ -1655,7 +1655,7 @@ export const scriptorium: BurrowModule = {
             ),
           ).size !== activeQuestions.length
         ) {
-          throw badRequest('question prompts must be unique');
+          throw badRequest('question prompts debe ser unique');
         }
 
         const result = ctx.db.transaction(() => {
@@ -1998,8 +1998,8 @@ export const scriptorium: BurrowModule = {
           return { ...out, remaining: dueCount(ctx.db, user) };
         }
 
-        if (!body?.card_id) throw badRequest('card_id or note_id is required');
-        if (!GRADES.includes(body.rating as Grade)) throw badRequest('rating must be 1–4');
+        if (!body?.card_id) throw badRequest('card_id or note_id es obligatorio');
+        if (!GRADES.includes(body.rating as Grade)) throw badRequest('rating debe ser 1–4');
         const out = gradeCard(
           ctx.db,
           user,
@@ -2123,11 +2123,11 @@ export const scriptorium: BurrowModule = {
           throw forbidden('a grown-up chooses guided learning and its minutes');
         }
         if (b?.guided_learning !== undefined && typeof b.guided_learning !== 'boolean') {
-          throw badRequest('guided_learning must be true or false');
+          throw badRequest('guided_learning debe ser true o false');
         }
         if (b?.guided_minutes !== undefined &&
           (typeof b.guided_minutes !== 'number' || !Number.isFinite(b.guided_minutes))) {
-          throw badRequest('guided_minutes must be a number');
+          throw badRequest('guided_minutes debe ser a number');
         }
         const next = setPrefs(ctx.db, user, b ?? {});
         audit(ctx.db, ctx.actor, 'scriptorium.prefs', user, b ?? {});
@@ -2227,7 +2227,7 @@ export const scriptorium: BurrowModule = {
       handler: async (ctx) => {
         const body = await ctx.body<{ learn_in_order?: unknown }>();
         if (typeof body?.learn_in_order !== 'boolean') {
-          throw badRequest('learn_in_order must be true or false');
+          throw badRequest('learn_in_order debe ser true o false');
         }
         const deck = deckBySlug(ctx.db, ctx.params.slug!);
         ctx.db.query('UPDATE decks SET learn_in_order = ? WHERE id = ?')
@@ -2455,14 +2455,14 @@ export const scriptorium: BurrowModule = {
         ];
         const b = await ctx.body<{ user?: unknown; action?: unknown; deck?: unknown }>();
         if (typeof b?.user !== 'string' || !b.user.trim()) {
-          throw badRequest('user is required');
+          throw badRequest('user es obligatorio');
         }
         if (b.deck !== undefined && typeof b.deck !== 'string') {
-          throw badRequest('deck must be a string');
+          throw badRequest('deck debe ser a string');
         }
         const user = b.user.trim();
         requireOldScheduler(ctx.db, user);
-        if (!getUser(ctx.db, user)) throw notFound('no such person');
+        if (!getUser(ctx.db, user)) throw notFound('no hay esa persona');
         if (typeof b.action !== 'string' || !allowed.includes(b.action as BulkAction)) {
           throw badRequest(`action must be one of ${allowed.join(', ')}`);
         }
@@ -2470,7 +2470,7 @@ export const scriptorium: BurrowModule = {
         let deckId: string | null = null;
         if (action === 'forget-deck') {
           const deck = b.deck?.trim();
-          if (!deck) throw badRequest('deck is required for forget-deck');
+          if (!deck) throw badRequest('deck es obligatorio for forget-deck');
           deckId = deckBySlug(ctx.db, deck).id;
         }
 

@@ -115,9 +115,9 @@ async function reachable(chosen: string[]): Promise<string[]> {
 }
 
 function chosenRooms(raw: unknown): string[] {
-  if (!Array.isArray(raw) || raw.length === 0 || raw.length > 8) throw badRequest('Choose the rooms to play in.');
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > 8) throw badRequest('Elige the rooms to play in.');
   const ids = raw.map(roomId);
-  if (new Set(ids).size !== ids.length) throw badRequest('Choose the rooms to play in.');
+  if (new Set(ids).size !== ids.length) throw badRequest('Elige the rooms to play in.');
   return ids;
 }
 
@@ -131,7 +131,7 @@ export async function musicPanelApi(ctx: PanelApiCtx): Promise<Response | null> 
     if (!inNets(ctx.ip || '127.0.0.1', nets)) throw notFound();
     const body = await ctx.body<{ room?: unknown; action?: unknown; value?: unknown }>();
     if (typeof body?.action !== 'string' || !['play', 'pause', 'next', 'back', 'volume'].includes(body.action)) {
-      throw badRequest('That player control is not on the wall.');
+      throw badRequest('Eso player control no es on the wall.');
     }
     const result = await controlMusic(wallCtx(ctx), { room: body.room, action: body.action, value: body.value });
     audit(ctx.db, WALL_ACTOR, 'music.panel.control', null, { action: body.action, outcome: outcomeOf(result) });
@@ -143,7 +143,7 @@ export async function musicPanelApi(ctx: PanelApiCtx): Promise<Response | null> 
     if (!inNets(ctx.ip || '127.0.0.1', nets)) throw notFound();
     const body = await ctx.body<{ id?: unknown; rooms?: unknown; confirmation?: unknown }>();
     const list = wallLists(ctx.db).find((l) => l.id === body?.id);
-    if (!list) throw badRequest('Only music someone in the family has hearted plays from the wall.');
+    if (!list) throw badRequest('Solo music alguien de la familia has hearted plays from the wall.');
     const rooms = await reachable(body.rooms === undefined ? [wallHomeRoom()] : chosenRooms(body.rooms));
     if (!rooms.length) throw badRequest("Can't reach those rooms. Check the speakers are plugged in, or choose another room.");
     const item: MusicItem = { ...list, art: null };

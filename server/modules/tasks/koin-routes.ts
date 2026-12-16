@@ -42,7 +42,7 @@ function koinReader(ctx: Ctx): string {
 /** A household member, read live: only the kids have Koin (never a parent or a guest). */
 function girl(db: DB, id: unknown): string {
   const user = person(db, id), live = getUser(db, user);
-  if (!live || live.disabled_at || live.role !== 'member') throw badRequest('only the kids earn Burrow Koin');
+  if (!live || live.disabled_at || live.role !== 'member') throw badRequest('solo los niños ganan Burrow Koin');
   return user;
 }
 
@@ -78,7 +78,7 @@ function answerRoute(yes: boolean): BurrowModule['routes'][number] {
     phoneParent(ctx);
     const seq = requestSeq(ctx.params.seq);
     const b = objectBody(await ctx.body({ optional: true }));
-    if (Object.keys(b).length) throw badRequest('a yes or a no takes nothing else');
+    if (Object.keys(b).length) throw badRequest('sí o no takes nothing else');
     return ctx.db.transaction(() => {
       const by = phoneParent(ctx);
       const result = answerRequest(ctx.db, seq, yes, { by, actor: actorRef(ctx.actor) });
@@ -95,7 +95,7 @@ function handOf(b: Record<string, unknown>): Omit<Hand, 'user'> & { user_id: unk
   const { amount, reason, request_key } = b;
   if (typeof amount !== 'number' || !Number.isInteger(amount) || amount === 0 || Math.abs(amount) > KOIN_MOST_BY_HAND)
     throw badRequest(`give or take a whole number of Koin, 1 to ${KOIN_MOST_BY_HAND}`);
-  if (typeof reason !== 'string' || !reason.trim() || reason.trim().length > 140) throw badRequest('say why, in up to 140 characters');
+  if (typeof reason !== 'string' || !reason.trim() || reason.trim().length > 140) throw badRequest('di why, in hasta 140 caracteres');
   if (typeof request_key !== 'string' || !/^[A-Za-z0-9_-]{8,80}$/.test(request_key)) throw badRequest('a hand entry carries its own key');
   return { user_id: b.user_id, amount, reason: reason.trim(), key: request_key };
 }
@@ -109,12 +109,12 @@ export const koinRoutes: BurrowModule['routes'] = [
     phoneParent(ctx);
     const b = objectBody(await ctx.body());
     exactly(b, ['koin']);
-    if (!validPay(b.koin)) throw badRequest('what a task pays is a whole number of Koin from 0 to 500');
+    if (!validPay(b.koin)) throw badRequest('what a task pays is a número entero of Koin from 0 to 500');
     return ctx.db.transaction(() => {
       phoneParent(ctx);
       if (isProvidedHabit(ctx.params.task_id)) throw new HttpError(409, 'this one ticks itself and pays nothing', 'ticks_itself');
       const task = taskById(ctx.db, ctx.params.task_id!);
-      if (task.archived_at) throw badRequest('that task is archived');
+      if (task.archived_at) throw badRequest('eso task is archived');
       const worth = b.koin === 0 ? null : (b.koin as number | null), changed = task.worth !== worth;
       if (changed) saveTask(ctx.db, { ...task, worth });
       audit(ctx.db, ctx.actor, 'tasks.koin.pay', task.id, { koin: payOf(worth), changed });
@@ -127,7 +127,7 @@ export const koinRoutes: BurrowModule['routes'] = [
     phoneParent(ctx);
     const b = objectBody(await ctx.body());
     exactly(b, ['earns']);
-    if (typeof b.earns !== 'boolean') throw badRequest('earns is true or false');
+    if (typeof b.earns !== 'boolean') throw badRequest('earns is true o false');
     return ctx.db.transaction(() => {
       const by = phoneParent(ctx), user = girl(ctx.db, ctx.params.id);
       ctx.db.query('INSERT INTO tasks_koin_people(user_id,earns,set_by,set_at) VALUES (?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET earns=excluded.earns,set_by=excluded.set_by,set_at=excluded.set_at')

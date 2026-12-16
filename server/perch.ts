@@ -49,7 +49,7 @@ export function markSeen(
     channel !== 'copywork' &&
     channel !== 'devotions'
   ) {
-    throw badRequest('channel must be prayer, letters, copywork, or devotions');
+    throw badRequest('el canal debe ser prayer, letters, copywork o devotions');
   }
   db.query(
     `INSERT INTO bell_seen (user_id, channel, seen_at)

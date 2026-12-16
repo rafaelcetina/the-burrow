@@ -85,9 +85,9 @@ async function spotifyUri(raw: Record<string, any>, c: Config, signal: AbortSign
   return answer;
 }
 function offsetValue(value: string | null): number {
-  if (value !== null && !/^\d{1,5}$/.test(value)) throw badRequest('invalid offset');
+  if (value !== null && !/^\d{1,5}$/.test(value)) throw badRequest('inválido offset');
   const offset = Number(value ?? 0);
-  if (offset > 10_000 || offset % 20 !== 0) throw badRequest('invalid offset');
+  if (offset > 10_000 || offset % 20 !== 0) throw badRequest('inválido offset');
   return offset;
 }
 export async function musicBrowse(client: HomeAssistantClient, actor: string, url: URL, search: boolean, cancel?: AbortSignal) {
@@ -97,7 +97,7 @@ export async function musicBrowse(client: HomeAssistantClient, actor: string, ur
   if (!c.entry || !c.provider) throw unavailable('Music library is not connected yet.');
   const offset = offsetValue(url.searchParams.get('offset'));
   const query = url.searchParams.get('q')?.trim() ?? '';
-  if (search && (!query || query.length > 120 || /[\x00-\x1f]/.test(query))) throw badRequest('search needs 1 to 120 characters');
+  if (search && (!query || query.length > 120 || /[\x00-\x1f]/.test(query))) throw badRequest('search needs 1 to 120 caracteres');
   if (search && offset >= 200) throw badRequest('search page is out of range');
   const times = (browseTimes.get(actor) ?? []).filter(t => t > Date.now() - 10_000);
   if (times.length >= 12 || browsing >= 8) throw tooMany('Give the music library a moment.');
@@ -182,10 +182,10 @@ export async function musicCommand(client: HomeAssistantClient, actor: string, d
   const signal = cancel ? AbortSignal.any([cancel, AbortSignal.timeout(8_500)]) : AbortSignal.timeout(8_500);
   const body = record(raw); const c = config(); const status = musicStatus(client, devices);
   if (!status.available) throw unavailable(status.message!);
-  if (typeof body.entity_id !== 'string' || !status.speakers.includes(body.entity_id)) throw badRequest('That speaker is not on the family map.');
+  if (typeof body.entity_id !== 'string' || !status.speakers.includes(body.entity_id)) throw badRequest('Eso speaker no es on the family map.');
   if (body.topology !== status.topology) throw conflict('Speaker groups changed. Refresh before trying again.');
-  if (play ? !['room', 'all'].includes(body.target) : !['play', 'pause'].includes(body.action)) throw badRequest('That music action is not available.');
-  if (body.include_tv !== undefined && typeof body.include_tv !== 'boolean') throw badRequest('include_tv must be true or false');
+  if (play ? !['room', 'all'].includes(body.target) : !['play', 'pause'].includes(body.action)) throw badRequest('Eso music action no es available.');
+  if (body.include_tv !== undefined && typeof body.include_tv !== 'boolean') throw badRequest('include_tv debe ser true o false');
   const selection = play && typeof body.selection === 'string' ? selections.get(body.selection) : undefined;
   if (play && (!selection || selection.actor !== actor || selection.expires <= Date.now() || selection.binding !== bind(c))) throw conflict('Choose the music again; that selection has expired.');
   if (busy) throw conflict('Another speaker command is still being checked.');

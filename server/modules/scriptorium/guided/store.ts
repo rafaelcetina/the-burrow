@@ -538,12 +538,12 @@ export function guidedAnswer(
     }
     enabled(db, user);
     if (typeof input.key !== 'string' || !input.key.trim() || input.key.length > 128) {
-      throw badRequest('an idempotency key of 1–128 characters is required');
+      throw badRequest('an idempotency key of 1–128 caracteres es obligatorio');
     }
     const loaded = loadGuided(db, user, at);
     if (!matches(loaded, input.revision, at)) return stale(loaded, at);
     if (!['ready', 'success', 'miss', 'help'].includes(input.outcome as string)) {
-      throw badRequest('unknown guided answer');
+      throw badRequest('desconocido guided answer');
     }
     let accepted: ReturnType<typeof answerTask>;
     try {

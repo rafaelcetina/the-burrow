@@ -232,7 +232,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
 
   if (path === '/api/session' && req.method === 'POST') {
     const b = await body<{ username: string; secret: string }>();
-    if (!b?.username || typeof b.secret !== 'string') throw badRequest('username and secret');
+    if (!b?.username || typeof b.secret !== 'string') throw badRequest('usuario y contraseña');
     const { user, cookie } = await login(
       db,
       b.username,
@@ -383,7 +383,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     const rest = path.slice('/api/panel/m/'.length);
     const modId = rest.split('/')[0]!;
     const mod = MODULES.find((m) => m.id === modId);
-    if (!mod?.panelApi) throw notFound('no such panel module');
+    if (!mod?.panelApi) throw notFound('no hay ese módulo de la pared');
     let subPath = '/' + rest.slice(modId.length).replace(/^\//, '');
     let panelBody = body;
     if (isDemoMode() && modId === 'owlery' && req.method === 'POST' && subPath === '/note') {
@@ -456,7 +456,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
       panelBody = async <T>() => normalized as unknown as T;
     }
     const response = await mod.panelApi({ db, req, ip, method: req.method, subPath, body: panelBody });
-    if (!response) throw notFound('no such panel route');
+    if (!response) throw notFound('no hay esa ruta de la pared');
     return response;
   }
 
@@ -540,7 +540,7 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     requireScope(actor, 'core:write');
     const form = await readRequestBody(req, { format: 'multipart' });
     const file = form.get('file');
-    if (!(file instanceof File)) throw badRequest('no file in the upload');
+    if (!(file instanceof File)) throw badRequest('no hay archivo en la subida');
     // 2026-09-06: the uploader is a PERSON — the signed-in one, or the person
     // a bound agent acts for. It recorded null for every agent, on the column
     // whose whole job is to say who put the bytes there.
@@ -601,11 +601,11 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
     const rest = path.slice('/api/m/'.length);
     const modId = rest.split('/')[0]!;
     const mod = MODULES.find((m) => m.id === modId);
-    if (!mod) throw notFound('no such module');
+    if (!mod) throw notFound('no hay ese módulo');
     // Private modules must not name their scope in a denied response. Keep
     // the route's scope/admin checks and its live handler check below as well.
     if (mod.parentsOnly && !isAdmin(actor) && !keeperByProxy(db, actor, mod.id)) {
-      throw notFound('no such module');
+      throw notFound('no hay ese módulo');
     }
     const sub = '/' + rest.slice(modId.length).replace(/^\//, '');
 
@@ -627,10 +627,10 @@ async function api(db: DB, req: Request, url: URL, ip: string, secure: boolean):
       }
       return ((result: unknown) => result instanceof Response ? result : json(result))(await route.handler(ctx));
     }
-    throw notFound('no such route');
+    throw notFound('no hay esa ruta');
   }
 
-  throw notFound('no such route');
+  throw notFound('no hay esa ruta');
 }
 
 // ── static client ────────────────────────────────────────────────────────────

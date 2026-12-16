@@ -4,6 +4,7 @@
  * Lives in its own file because both the queue and the scheduler need it and
  * neither should have to import the other to get it.
  */
+import { LOCALE, WEEKDAYS_LONG } from '../../../shared/locale.ts';
 import { houseTimeZone } from '../calendar/time.ts';
 
 /** `2026-07-27`. A 9pm review counts as today; a 1am one does not count as tomorrow. */
@@ -14,6 +15,8 @@ export function dayKey(iso: string | Date): string {
 
 /** Which day of the week a date falls on in the family's timezone, Sunday = 0. */
 export function weekday(d: Date): number {
-  const name = d.toLocaleDateString('en-US', { timeZone: houseTimeZone(), weekday: 'short' });
-  return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(name);
+  const name = d.toLocaleDateString(LOCALE, { timeZone: houseTimeZone(), weekday: 'long' })
+    .normalize('NFC')
+    .toLocaleLowerCase(LOCALE);
+  return WEEKDAYS_LONG.indexOf(name as (typeof WEEKDAYS_LONG)[number]);
 }

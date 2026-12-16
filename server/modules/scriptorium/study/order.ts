@@ -46,7 +46,7 @@ export function moveVerse(
 ): Moved {
   requireSwitched(db);
   if (input.deck.kind !== 'verses') throw badRequest(`${input.deck.name} has no verses to order`);
-  if (typeof input.verseId !== 'string' || !input.verseId) throw badRequest('verse_id is required');
+  if (typeof input.verseId !== 'string' || !input.verseId) throw badRequest('verse_id es obligatorio');
   const verseId = input.verseId;
   const to = input.to;
   return db.transaction((): Moved => {

@@ -46,7 +46,7 @@ const MONTH_KEY = /^(?!00)(?!9999-12)(\d{4})-(0[1-9]|1[0-2])$/;
 /** `YYYY-MM` checked for shape and a real month; absent means the family's current month. */
 export function wallMonthKey(value: string | null, today: string): string {
   if (value === null || value === '') return today.slice(0, 7);
-  if (!MONTH_KEY.test(value)) throw badRequest('month must look like 2026-11');
+  if (!MONTH_KEY.test(value)) throw badRequest('el mes debe verse como 2026-11');
   return value;
 }
 

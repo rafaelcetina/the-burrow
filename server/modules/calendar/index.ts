@@ -65,7 +65,7 @@ export { MAX_RANGE_DAYS } from './view.ts';
 
 function feedIdOf(value: string | undefined): CalendarFeedId {
   const id = FEED_IDS.find((feed) => feed === value);
-  if (!id) throw notFound('no such calendar feed');
+  if (!id) throw notFound('no hay ese calendario conectado');
   return id;
 }
 
@@ -76,7 +76,7 @@ function nowMs(): number {
 
 function feedView(db: DB, id: CalendarFeedId, at: number): CalendarFeed {
   const row = feedRow(db, id);
-  if (!row) throw notFound('no such calendar feed');
+  if (!row) throw notFound('no hay ese calendario conectado');
   return viewFeed(db, row, at);
 }
 
@@ -101,7 +101,7 @@ function rangeHandler(ctx: Ctx) {
   const at = nowMs();
   const from = validDay(ctx.url.searchParams.get('from') ?? undefined, 'from');
   const to = validDay(ctx.url.searchParams.get('to') ?? undefined, 'to');
-  if (to < from) throw badRequest('from must not be after to');
+  if (to < from) throw badRequest('desde no puede ir después de hasta');
   const span = daySpan(from, to);
   if (span > MAX_RANGE_DAYS) {
     throw badRequest(`that is ${span} days; ask for ${MAX_RANGE_DAYS} or fewer`);
@@ -217,8 +217,8 @@ function restoreCalendar(db: DB, files: readonly ExportFile[], people: RestorePe
 
 export const calendar: BurrowModule = {
   id: 'calendar',
-  title: 'The Calendar',
-  nav: { label: 'The Calendar', glyph: '🗓', href: '/calendar', order: 18 },
+  title: 'El Calendario',
+  nav: { label: 'El Calendario', glyph: '🗓', href: '/calendar', order: 18 },
   migrations: [
     {
       name: 'calendar/001_schema.sql',

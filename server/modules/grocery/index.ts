@@ -77,15 +77,15 @@ function objectValue(
 }
 
 function itemName(value: unknown): string {
-  if (typeof value !== 'string') throw badRequest('name is required');
+  if (typeof value !== 'string') throw badRequest('el nombre es obligatorio');
   const name = value.trim().replace(/\s+/g, ' ');
-  if (!name) throw badRequest('name is required');
+  if (!name) throw badRequest('el nombre es obligatorio');
   return name;
 }
 
 function qtyNote(value: unknown): string | null {
   if (value === undefined || value === null || value === '') return null;
-  if (typeof value !== 'string') throw badRequest('qty_note must be text');
+  if (typeof value !== 'string') throw badRequest('qty_note debe ser texto');
   return value.trim() || null;
 }
 
@@ -405,8 +405,8 @@ function restoreGrocery(db: DB, files: readonly ExportFile[], people: RestorePeo
 
 export const grocery: BurrowModule = {
   id: 'grocery',
-  title: 'Groceries',
-  nav: { label: 'Groceries', glyph: '🧺', href: '/grocery', order: 74 },
+  title: 'Compras',
+  nav: { label: 'Compras', glyph: '🧺', href: '/grocery', order: 74 },
   migrations: [
     {
       name: 'grocery/001_schema.sql',
@@ -452,7 +452,7 @@ export const grocery: BurrowModule = {
 
         return ctx.db.transaction(() => {
           const item = intakeItem(ctx.db, id, userId);
-          if (!item) throw notFound('no such active grocery item');
+          if (!item) throw notFound('no hay ese artículo activo en la lista');
           ctx.db.query(
             "UPDATE grocery_items SET state = 'done', resolved_at = ? WHERE id = ?",
           ).run(resolvedAt, id);

@@ -90,10 +90,10 @@ export async function storeMedia(
   file: File,
   uploadedBy: string | null,
 ): Promise<MediaRow> {
-  if (file.size > MAX_BYTES) throw badRequest('that file is too big — 20 MB is the limit');
+  if (file.size > MAX_BYTES) throw badRequest('eso file is too big — 20 MB is the limit');
 
   const bytes = new Uint8Array(await file.arrayBuffer());
-  if (bytes.byteLength === 0) throw badRequest('that file is empty');
+  if (bytes.byteLength === 0) throw badRequest('eso file is empty');
 
   // The bytes decide, not the upload's claim about itself.
   const spec = classifyMedia(bytes);
@@ -128,9 +128,9 @@ export function getMedia(db: DB, id: string): { row: MediaRow; bytes: Buffer } {
   // Look the id up in the database rather than trusting it as a path fragment —
   // an id that is not a row never reaches the filesystem at all.
   const row = db.query<MediaRow, [string]>('SELECT * FROM media WHERE id = ?').get(id);
-  if (!row) throw notFound('no such file');
+  if (!row) throw notFound('no hay file');
   const path = mediaPath(row);
-  if (!existsSync(path)) throw notFound('that file is missing from disk');
+  if (!existsSync(path)) throw notFound('eso file is missing from disk');
   return { row, bytes: readFileSync(path) };
 }
 

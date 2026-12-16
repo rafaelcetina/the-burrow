@@ -143,10 +143,10 @@ export function setPrefs(
   requireOldScheduler(db, userId);
   const cur = prefsFor(db, userId);
   if (patch.guided_learning !== undefined && typeof patch.guided_learning !== 'boolean') {
-    throw new Error('guided_learning must be true or false');
+    throw new Error('guided_learning debe ser true o false');
   }
   if (patch.guided_minutes !== undefined && !Number.isFinite(patch.guided_minutes)) {
-    throw new Error('guided_minutes must be a number');
+    throw new Error('guided_minutes debe ser a number');
   }
 
   if (patch.params_id) {

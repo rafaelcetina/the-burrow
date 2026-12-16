@@ -141,19 +141,19 @@ function markTarget(ctx: Ctx, b: Record<string, unknown>, allowPast = false) {
   if (!validTaskDay(day) || day > todayKey() || (!allowPast && day !== todayKey()) || (allowPast && day < shiftDay(todayKey(), -13)))
     throw badRequest(allowPast ? 'choose a day in the two-week record' : 'tick today only');
   const current = taskById(ctx.db, String(b.task_id));
-  if(current.archived_at&&!allowPast)throw badRequest('that task is archived');
-  if(!allowPast&&!assigned(current,user,day))throw badRequest('that task is not on their list today');
+  if(current.archived_at&&!allowPast)throw badRequest('eso task is archived');
+  if(!allowPast&&!assigned(current,user,day))throw badRequest('eso task is not on their list today');
   const occurrence=occurrenceVersion(ctx.db,current,user,day,allowPast),task=occurrence?.task,part=b.part??'anytime';
   if (!task)
-    throw badRequest('that task is not on their list that day');
+    throw badRequest('eso task is not on their list that day');
   // A send-back also reaches a part that was paid Burrow Koin under an earlier shape of
   // the task, so that earn can always be taken back (ISC-149).
   const paidPart = allowPast && typeof part === 'string' && paidNet(ctx.db, task.id, user, day, part as Part) > 0;
   if (!(taskParts(task).includes(part as Part) || paidPart) || !dueFor(ctx.db, task, user, day))
-    throw badRequest('that task is not on their list today');
+    throw badRequest('eso task is not on their list today');
   const by = actorPerson(ctx.actor)!;
   if (b.step_id !== undefined && !task.steps.some(s => s.id === b.step_id))
-    throw badRequest('choose a task step');
+    throw badRequest('elige a task step');
   return { task, version_seq:occurrence!.seq, user, day, part: part as Part, by };
 }
 function mark(ctx: Ctx, b: Record<string, unknown>, kind: 'mark' | 'step' | 'send_back') {
@@ -161,11 +161,11 @@ function mark(ctx: Ctx, b: Record<string, unknown>, kind: 'mark' | 'step' | 'sen
     parent(ctx);
   const { task, version_seq, user, day, part, by } = markTarget(ctx, b, kind === 'send_back');
   if (kind === 'step' && typeof b.step_id !== 'string')
-    throw badRequest('choose a task step');
+    throw badRequest('elige a task step');
   if (kind !== 'send_back' && typeof b.done !== 'boolean')
-    throw badRequest('done must be true or false');
+    throw badRequest('done debe ser true o false');
   if (b.note !== undefined && (typeof b.note !== 'string' || b.note.length > 240))
-    throw badRequest('keep the note under 240 characters');
+    throw badRequest('keep the note under 240 caracteres');
   const event = Number(ctx.db.query('INSERT INTO tasks_events(task_id,version_seq,user_id,day,part,kind,step_id,done,note,by_person,actor,at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)').run(task.id,version_seq, user, day, part, kind, typeof b.step_id === 'string' ? b.step_id : null, kind === 'send_back' ? 0 : Number(b.done), kind === 'send_back' && typeof b.note === 'string' ? b.note : null, by, actorRef(ctx.actor), now()).lastInsertRowid);
   // Burrow Koin rides the tick, in the same transaction (ISC-77): earned once, taken back exactly.
   settleKoin(ctx.db, { task, user, day, part, eventSeq: event, by, actor: actorRef(ctx.actor), via: koinVia(ctx) });
@@ -228,7 +228,7 @@ const routes: BurrowModule['routes'] = [
       parent(ctx);
       const b = objectBody(await ctx.body());
       if (Object.keys(b).some(k => !['who', 'mode', 'start_person'].includes(k)))
-        throw badRequest('choose who does it');
+        throw badRequest('elige who does it');
       return ctx.db.transaction(() => { parent(ctx); const old = taskById(ctx.db, ctx.params.id!), task = editedTask(ctx.db, b, old); refuseAgentKoinEdit(ctx, b, old, task); saveTask(ctx.db, task); audit(ctx.db, ctx.actor, 'tasks.assign', task.id, {}); return publicTask(task); }).immediate();
     } },
   { method: 'POST', path: '/tasks/:id/archive', scope: 'tasks:write', admin: true, handler: ctx => {
@@ -247,7 +247,7 @@ const routes: BurrowModule['routes'] = [
   ...ZONE_ACTIONS.map(action => ({ method: 'POST' as const, path: `/zone-mode/${action}`, scope: 'tasks:write', admin: true, handler: async (ctx: Ctx) => {
       const by = parent(ctx), b = objectBody(await ctx.body({ optional: true }));
       if (Object.keys(b).some(k => k !== 'via'))
-        throw badRequest('the only zone mode choice is via');
+        throw badRequest('the solo zone mode choice is via');
       const caller = zoneCaller(ctx.actor, by, getUser(ctx.db, by)!.name, b.via);
       const result = zoneControl(ctx.db, action, caller);
       audit(ctx.db, ctx.actor, `tasks.zone.${action}`, result.ok ? result.session_id : null, { via: caller.via, label: caller.label, result: result.ok ? 'ok' : result.result });
@@ -260,7 +260,7 @@ const routes: BurrowModule['routes'] = [
   { method: 'POST', path: '/zone-mode/unlock', scope: 'tasks:write', admin: true, handler: async (ctx: Ctx) => {
       const by = parent(ctx), b = objectBody(await ctx.body({ optional: true }));
       if (Object.keys(b).some(k => k !== 'via'))
-        throw badRequest('the only zone mode choice is via');
+        throw badRequest('the solo zone mode choice is via');
       const caller = zoneCaller(ctx.actor, by, getUser(ctx.db, by)!.name, b.via);
       const result = zoneUnlock(ctx.db, caller);
       audit(ctx.db, ctx.actor, 'tasks.zone.unlock', result.ok ? result.session_id : null, { via: caller.via, label: caller.label, result: result.ok ? 'ok' : result.result });
@@ -273,7 +273,7 @@ const routes: BurrowModule['routes'] = [
   { method: 'POST', path: '/zone-mode/girls/:user_id/done', scope: 'tasks:write', admin: true, handler: async (ctx: Ctx) => {
       const by = parent(ctx), b = objectBody(await ctx.body({ optional: true }));
       if (Object.keys(b).some(k => k !== 'via'))
-        throw badRequest('the only zone mode choice is via');
+        throw badRequest('the solo zone mode choice is via');
       const girl = person(ctx.db, ctx.params.user_id), caller = zoneCaller(ctx.actor, by, getUser(ctx.db, by)!.name, b.via);
       const result = zoneGirlTick(ctx, girl);
       audit(ctx.db, ctx.actor, 'tasks.zone.done', result.ok ? result.session_id : null, zoneDoneMeta(caller, girl, result));
@@ -290,17 +290,17 @@ const routes: BurrowModule['routes'] = [
       refuseProvided(b.task_id);
       const user = person(ctx.db, b.user_id), day = b.day;
       if (!validTaskDay(day) || day > todayKey())
-        throw badRequest('choose a due day through today');
+        throw badRequest('elige a due day through today');
       const task = taskById(ctx.db, String(b.task_id)), version = occurrenceDefinition(ctx.db, task, user, day);
       if (!version || !dueFor(ctx.db, version, user, day))
-        throw badRequest('choose one of their due days');
+        throw badRequest('elige one of their due days');
       return ctx.db.transaction(() => { parent(ctx); ctx.db.query('INSERT OR IGNORE INTO tasks_pardons(task_id,user_id,day,by_person,at) VALUES (?,?,?,?,?)').run(task.id, user, day, by, now()); audit(ctx.db, ctx.actor, 'tasks.pardon', task.id, { for: user, day }); return { ok: true }; }).immediate();
     } },
   { method: 'DELETE', path: '/pardons', scope: 'tasks:write', admin: true, handler: async (ctx) => {
       parent(ctx);
       const b = objectBody(await ctx.body()), user = person(ctx.db, b.user_id);
       if (!validTaskDay(b.day) || b.day > todayKey())
-        throw badRequest('choose a past day');
+        throw badRequest('elige a past day');
       return ctx.db.transaction(() => { parent(ctx); ctx.db.query('DELETE FROM tasks_pardons WHERE task_id=? AND user_id=? AND day=?').run(String(b.task_id), user, b.day as string); audit(ctx.db, ctx.actor, 'tasks.pardon.undo', String(b.task_id), { for: user, day: b.day }); return { ok: true }; }).immediate();
     } },
   { method: 'POST', path: '/people/:id/pin', scope: 'tasks:write', admin: true, handler: async (ctx) => {
@@ -316,7 +316,7 @@ const routes: BurrowModule['routes'] = [
       parent(ctx);
       const user = person(ctx.db, ctx.params.id), b = objectBody(await ctx.body());
       if (typeof b.read_aloud !== 'boolean' || Object.keys(b).length !== 1)
-        throw badRequest('set read_aloud to true or false');
+        throw badRequest('set read_aloud to true o false');
       return ctx.db.transaction(() => { parent(ctx); ctx.db.query('INSERT INTO tasks_people(user_id,read_aloud) VALUES (?,?) ON CONFLICT(user_id) DO UPDATE SET read_aloud=excluded.read_aloud').run(user, Number(b.read_aloud)); audit(ctx.db, ctx.actor, 'tasks.preference', user, {}); return { ok: true }; }).immediate();
     } },
   { method: 'POST', path: '/tasks/:id/narration', scope: 'tasks:read', handler: async (ctx) => {
@@ -445,7 +445,7 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
     return json({ ...result, audio: String(result.audio).replace('/api/m/tasks/', '/api/panel/m/tasks/') });
   return json(result);
 }
-export const tasks: BurrowModule = { id: 'tasks', title: 'Tasks', nav: { label: 'Tasks', glyph: '✅', href: '/tasks', order: 72 }, migrations: [{ name: 'tasks/001_schema.sql', sql: readFileSync(join(import.meta.dir, 'schema.sql'), 'utf8'), afterSchema: db=>{
+export const tasks: BurrowModule = { id: 'tasks', title: 'Tareas', nav: { label: 'Tareas', glyph: '✅', href: '/tasks', order: 72 }, migrations: [{ name: 'tasks/001_schema.sql', sql: readFileSync(join(import.meta.dir, 'schema.sql'), 'utf8'), afterSchema: db=>{
   // Core 006 owns grants. Legacy rehearsals apply module table SQL before
   // that core migration, so retire its obsolete grants only after the schema.
   db.query("DELETE FROM module_grants WHERE module_id='chores'").run();

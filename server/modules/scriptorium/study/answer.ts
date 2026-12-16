@@ -112,7 +112,7 @@ export function cardContext(db: DB, owner: string, cardId: string): CardContext 
         WHERE c.id = ?`,
     )
     .get(cardId);
-  if (!row) throw notFound('no such card');
+  if (!row) throw notFound('no hay card');
   if (row.empty === 1 || (row.verse_id !== null && row.status !== 'live')) {
     throw new HttpError(409, 'that card is not studied', 'not_studied');
   }

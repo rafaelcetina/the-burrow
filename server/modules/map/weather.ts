@@ -68,7 +68,7 @@ export function houseDayOf(at: Date): string {
   const zone = houseTimeZone();
   let fmt = houseDayFormatters.get(zone);
   if (!fmt) {
-    fmt = new Intl.DateTimeFormat('en-US', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' });
+    fmt = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' });
     houseDayFormatters.set(zone, fmt);
   }
   const parts = fmt.formatToParts(at);

@@ -122,7 +122,7 @@ export function readEventFields(raw: unknown, at: number, opts?: { allowPastDay?
   const day = validDay(body.day, 'day');
   const today = dayOf(at, tz());
   if ((!opts?.allowPastDay && day < today) || day > shiftDay(today, ADD_DAYS_AHEAD)) throw badRequest(`the day is today or up to ${ADD_DAYS_AHEAD} days ahead`);
-  if (typeof body.all_day !== 'boolean') throw badRequest('all_day is true or false');
+  if (typeof body.all_day !== 'boolean') throw badRequest('all_day is true o false');
   if (body.all_day) {
     if (body.start !== undefined || body.end !== undefined) throw badRequest('an all-day event has no start or end time');
     const days = body.days ?? 1;

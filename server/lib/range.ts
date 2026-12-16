@@ -16,9 +16,9 @@ export function rangeResponse(
   try {
     info = statSync(path);
   } catch {
-    throw notFound('that file is missing from disk');
+    throw notFound('eso file is missing from disk');
   }
-  if (!info.isFile()) throw notFound('that file is missing from disk');
+  if (!info.isFile()) throw notFound('eso file is missing from disk');
   const size = info.size;
   const headers = new Headers(extraHeaders);
   headers.set('accept-ranges', 'bytes');

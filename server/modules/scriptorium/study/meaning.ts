@@ -109,7 +109,7 @@ export async function draftMeaning(
 ): Promise<{ status: DraftingStatus; drafts: MeaningDraftRow[] }> {
   requireSwitched(db);
   const verse = getVerse(db, verseId);
-  if (!verse) throw notFound('no such verse');
+  if (!verse) throw notFound('no hay verse');
   const outcome = await requestQuestions(db, actor, { prompt: meaningPrompt(verse.reference, verse.text) });
   if (outcome.kind !== 'ok') return { status: outcome.kind, drafts: [] };
   const questions = usableQuestions(outcome.questions);
@@ -181,7 +181,7 @@ export function waitingDrafts(db: DB, deckId: string): MeaningDraftRow[] {
 
 function waitingDraft(db: DB, draftId: string): MeaningDraftRow {
   const draft = getMeaningDraft(db, draftId);
-  if (!draft || draft.status === 'deleted') throw notFound('no such draft');
+  if (!draft || draft.status === 'deleted') throw notFound('no hay draft');
   if (draft.status !== 'draft') throw new HttpError(409, 'that meaning card is already approved', 'already_approved');
   return draft;
 }
@@ -191,7 +191,7 @@ export function questionText(value: unknown): string {
   if (typeof value !== 'string') throw badRequest('a question is text');
   if (hasLineBreak(value.trim())) throw badRequest('a question is one line');
   const q = oneLine(value);
-  if (!q) throw badRequest('a question is required');
+  if (!q) throw badRequest('a question es obligatorio');
   if (q.length > MAX_QUESTION_CHARS) throw badRequest(`a question is at most ${MAX_QUESTION_CHARS} characters`);
   return q;
 }
@@ -200,7 +200,7 @@ export function questionText(value: unknown): string {
 export function answerText(value: unknown): string {
   if (typeof value !== 'string') throw badRequest('an answer is text');
   const a = value.normalize('NFC').replace(/\r\n?/g, '\n').trim();
-  if (!a) throw badRequest('an answer is required');
+  if (!a) throw badRequest('an answer es obligatorio');
   if (a.length > MAX_ANSWER_CHARS) throw badRequest(`an answer is at most ${MAX_ANSWER_CHARS} characters`);
   return a;
 }
@@ -211,7 +211,7 @@ export function editDraft(
   input: { draftId: string; question?: unknown; answer?: unknown; parent: string },
 ): MeaningDraftRow {
   requireSwitched(db);
-  if (input.question === undefined && input.answer === undefined) throw badRequest('nothing to change: send a question, an answer or both');
+  if (input.question === undefined && input.answer === undefined) throw badRequest('nada que change: send a question, an answer or both');
   const question = input.question === undefined ? undefined : questionText(input.question);
   const answer = input.answer === undefined ? undefined : answerText(input.answer);
   return db.transaction(() => {
@@ -260,7 +260,7 @@ export function approveDraft(
   return db.transaction((): Approved => {
     const draft = waitingDraft(db, input.draftId);
     const verse = getVerse(db, draft.verse_id);
-    if (!verse) throw notFound('no such verse');
+    if (!verse) throw notFound('no hay verse');
     const last = db
       .query<{ p: number | null }, [string]>('SELECT MAX(place) AS p FROM scriptorium_notes WHERE verse_id = ?')
       .get(verse.id)!.p;

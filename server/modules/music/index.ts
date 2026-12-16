@@ -18,7 +18,7 @@ export function musicPerson(ctx: Ctx): string {
   return id;
 }
 export const music: BurrowModule = {
-  id: 'music', title: 'Music', nav: { label: 'Music', glyph: '♫', href: '/music', order: 61 }, migrations,
+  id: 'music', title: 'Música', nav: { label: 'Música', glyph: '♫', href: '/music', order: 61 }, migrations,
   routes: [
     { method: 'GET', path: '/search', scope: 'music:read', handler: async ctx => {
       const { sections, message } = await searchCatalogue(musicPerson(ctx), ctx.url.searchParams.get('q') ?? '', ctx.req.signal); return { sections, message };
@@ -57,7 +57,7 @@ export const music: BurrowModule = {
     } },
     { method: 'POST', path: '/home-speaker', scope: 'music:write', admin: true, handler: async ctx => {
       keeperPerson(ctx.db, ctx.actor); const body = await ctx.body<{ user_id: string; room: unknown }>(); const room = roomId(body?.room);
-      const user = getUser(ctx.db, body.user_id); if (!user || user.disabled_at || user.role === 'guest') throw badRequest('Choose someone in the family.');
+      const user = getUser(ctx.db, body.user_id); if (!user || user.disabled_at || user.role === 'guest') throw badRequest('Elige a alguien de la familia.');
       ctx.db.query('INSERT INTO music_home_speakers VALUES(?,?) ON CONFLICT(user_id) DO UPDATE SET room=excluded.room').run(user.id, room);
       audit(ctx.db, ctx.actor, 'music.home-speaker', user.id, { room }); return { ok: true };
     } },
@@ -70,7 +70,7 @@ export const music: BurrowModule = {
     { method: 'GET', path: '/favorites', scope: 'music:read', handler: ctx => ({ favorites: personalItems(ctx.db, 'music_hearts', musicPerson(ctx)) }) },
     { method: 'POST', path: '/favorites', scope: 'music:write', handler: async ctx => {
       const user = musicPerson(ctx); const body = await ctx.body<{ item: unknown; saved: unknown }>();
-      const item = musicItem(body?.item); if (typeof body.saved !== 'boolean') throw badRequest('Choose Save or Unsave for this favorite.');
+      const item = musicItem(body?.item); if (typeof body.saved !== 'boolean') throw badRequest('Elige guardar o quitar este favorito.');
       ctx.db.transaction(() => {
         if (body.saved) ctx.db.query('INSERT INTO music_hearts VALUES(?,?,?,?) ON CONFLICT(user_id,spotify_id) DO UPDATE SET item=excluded.item,at=excluded.at').run(user, item.id, JSON.stringify(item), new Date().toISOString());
         else ctx.db.query('DELETE FROM music_hearts WHERE user_id=? AND spotify_id=?').run(user, item.id);

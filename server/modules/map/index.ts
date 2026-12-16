@@ -212,7 +212,7 @@ const SPELL_ZONE_IDS = new Set(SPELL_ZONES.map((zone) => zone.id));
 function spellZone(value: unknown): string | null {
   if (value === null) return null;
   if (typeof value === 'string' && SPELL_ZONE_IDS.has(value)) return value;
-  throw badRequest('that is not a room or area of this house');
+  throw badRequest('eso is not a room or area of this house');
 }
 
 function mapSpells(db: DB): MapSpellRow[] {
@@ -811,7 +811,7 @@ function spellId(value: unknown): number {
   const parsed = typeof value === 'string' && /^\d+$/.test(value)
     ? Number(value)
     : Number.NaN;
-  if (!Number.isSafeInteger(parsed) || parsed < 1) throw badRequest('invalid spell id');
+  if (!Number.isSafeInteger(parsed) || parsed < 1) throw badRequest('inválido spell id');
   return parsed;
 }
 
@@ -828,7 +828,7 @@ function mapSpell(db: DB, id: number): MapSpellRow {
     const demo = demoMapSpells().find((s) => s.id === id);
     if (demo) return demo;
   }
-  throw notFound('no such spell');
+  throw notFound('no hay spell');
 }
 
 function mapSpellByEntity(db: DB, entityId: string): MapSpellRow {
@@ -844,7 +844,7 @@ function mapSpellByEntity(db: DB, entityId: string): MapSpellRow {
     const demo = demoMapSpells().find((s) => s.entity_id === entityId);
     if (demo) return demo;
   }
-  throw notFound('no such spell');
+  throw notFound('no hay spell');
 }
 
 const SPELL_VERB_BY_DOMAIN = {
@@ -864,7 +864,7 @@ function spellCastInput(
     || Array.isArray(input)
     || Object.getPrototypeOf(input) !== Object.prototype
   ) {
-    throw badRequest('expected a spell cast object');
+    throw badRequest('se esperaba a spell cast object');
   }
   const body = input as Record<string, unknown>;
   const keys = Object.keys(body);
@@ -872,14 +872,14 @@ function spellCastInput(
     || keys.some(key => !['entity_id', 'verb', 'client_id', 'control_token'].includes(key))) {
     throw badRequest('a spell cast requires entity_id and verb');
   }
-  if (typeof body.entity_id !== 'string') throw badRequest('entity_id is required');
+  if (typeof body.entity_id !== 'string') throw badRequest('entity_id es obligatorio');
   if (isDinnerScript(body.entity_id)) throw forbidden('dinner call uses its own parent control');
 
   // Registry membership is intentionally resolved before verb and audience gates.
   const spell = mapSpellByEntity(db, body.entity_id);
   const domain = spell.entity_id.slice(0, spell.entity_id.indexOf('.')) as MapSpellDomain;
   const expectedVerb = SPELL_VERB_BY_DOMAIN[domain];
-  if (body.verb !== expectedVerb) throw badRequest('that verb does not cast this spell');
+  if (body.verb !== expectedVerb) throw badRequest('eso verb does not cast this spell');
   if (!includeAdults && spell.cast_by === 'adults') {
     throw forbidden('that spell is for grown-ups');
   }
@@ -928,7 +928,7 @@ function spellText(
 
 function spellAudience(value: unknown): MapSpellRow['cast_by'] {
   if (value !== 'adults' && value !== 'all') {
-    throw badRequest('cast_by must be adults or all');
+    throw badRequest('cast_by debe ser adults or all');
   }
   return value;
 }
@@ -938,7 +938,7 @@ function spellInput(
   allowed: readonly string[],
 ): Record<string, unknown> {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
-    throw badRequest('expected a spell object');
+    throw badRequest('se esperaba a spell object');
   }
   const body = input as Record<string, unknown>;
   const unknown = Object.keys(body).find((key) => !allowed.includes(key));
@@ -952,16 +952,16 @@ async function addSpell(db: DB, input: unknown): Promise<MapSpellRow> {
     ['entity_id', 'display_name', 'glyph', 'cast_by', 'zone'],
   );
   if (typeof body.entity_id !== 'string' || !SPELL_ENTITY_ID.test(body.entity_id)) {
-    throw badRequest('entity_id must be a scene, script, or automation');
+    throw badRequest('entity_id debe ser a scene, script, or automation');
   }
   if (isDinnerScript(body.entity_id)) throw badRequest('dinner call uses its own parent control');
   const client = await requiredHomeAssistant();
   const candidate = client.getState(body.entity_id);
-  if (!candidate) throw badRequest('that spell is not in the house');
+  if (!candidate) throw badRequest('eso spell is not in the house');
   if (db.query<{ id: number }, [string]>(
     'SELECT id FROM map_spells WHERE entity_id = ?',
   ).get(body.entity_id)) {
-    throw badRequest('that spell is already in the book');
+    throw badRequest('eso spell is already in the book');
   }
   const displayName = body.display_name === undefined
     ? houseDisplayName(candidate)
@@ -1022,10 +1022,10 @@ function editSpell(
       typeof body.sort !== 'number'
       || !Number.isInteger(body.sort)
       || body.sort < 0
-    ) throw badRequest('sort must be a zero-based position');
+    ) throw badRequest('sort debe ser a zero-based position');
     requestedSort = body.sort;
   }
-  if (!Object.keys(body).length) throw badRequest('say what should change');
+  if (!Object.keys(body).length) throw badRequest('di qué quieres cambiar');
 
   db.transaction(() => {
     db.query(
@@ -1056,7 +1056,7 @@ function removeSpell(db: DB, id: number): MapSpellRow {
 }
 
 function entity(db: DB, entityId: unknown): MapEntityRow {
-  if (typeof entityId !== 'string' || !entityId) throw badRequest('entity_id is required');
+  if (typeof entityId !== 'string' || !entityId) throw badRequest('entity_id es obligatorio');
   const row = db
     .query<MapEntityRow, [string]>(
       `SELECT entity_id, room, floor, x, y, kind, display_name,
@@ -1071,7 +1071,7 @@ function entity(db: DB, entityId: unknown): MapEntityRow {
     const demo = demoMapEntities(false).find((e) => e.entity_id === entityId);
     if (demo) return demo as MapEntityRow;
   }
-  throw notFound('no such map device');
+  throw notFound('no hay map device');
 }
 
 async function requiredHomeAssistant(): Promise<HomeAssistantClient> {
@@ -1095,7 +1095,7 @@ async function toggle(
 ): Promise<MapCommandResult> {
   const row = entity(db, entityId);
   if (row.kind !== 'light' && row.kind !== 'switch') {
-    throw badRequest('only candles and switches can toggle');
+    throw badRequest('solo candles and switches can toggle');
   }
   authorizeDeviceCommand(db, ownership, [row.entity_id]);
   const result = await (await requiredHomeAssistant()).callService(
@@ -1116,7 +1116,7 @@ async function media(
   ownership: DeviceControlIdentity = { personId: actor },
 ): Promise<MapCommandResult> {
   const row = entity(db, entityId);
-  if (row.kind !== 'media') throw badRequest('that is not a media player');
+  if (row.kind !== 'media') throw badRequest('eso is not a media player');
   if (
     action !== 'play'
     && action !== 'pause'
@@ -1124,13 +1124,13 @@ async function media(
     && action !== 'volume_up'
     && action !== 'volume_down'
   ) {
-    throw badRequest('action must be play, pause, next, volume_up, or volume_down');
+    throw badRequest('action debe ser play, pause, next, volume_up, or volume_down');
   }
   const ha = await requiredHomeAssistant();
   const current = ha.getState(row.entity_id);
   const rawMembers = current?.attributes.group_members;
   const targets = rawMembers === undefined ? [row.entity_id] : sonosMembers(current);
-  if (!targets) throw badRequest('that speaker group is not available');
+  if (!targets) throw badRequest('eso speaker group is not available');
   authorizeDeviceCommand(db, ownership, targets);
   let result: HACommandResult;
   if (action === 'play' || action === 'pause') {
@@ -1221,7 +1221,7 @@ async function remote(
   const client = await requiredHomeAssistant();
   const remoteId = remoteEntityId(row);
   if (!remoteId || !client.getState(remoteId)) {
-    throw badRequest('that screen has no remote');
+    throw badRequest('eso screen has no remote');
   }
   if (!includeAdults && row.drive_by === 'adults') {
     throw forbidden('that remote is for grown-ups');
@@ -1250,13 +1250,13 @@ async function remote(
 
 async function snapshot(db: DB, entityId: unknown): Promise<Response> {
   const row = entity(db, entityId);
-  if (row.kind !== 'camera') throw badRequest('that is not a camera');
+  if (row.kind !== 'camera') throw badRequest('eso is not a camera');
   return (await requiredHomeAssistant()).snapshot(row.entity_id);
 }
 
 async function stream(db: DB, entityId: unknown): Promise<Response> {
   const row = entity(db, entityId);
-  if (row.kind !== 'camera') throw badRequest('that is not a camera');
+  if (row.kind !== 'camera') throw badRequest('eso is not a camera');
   return (await requiredHomeAssistant()).stream(row.entity_id);
 }
 
@@ -1272,7 +1272,7 @@ function mappingValue(
   input: Record<string, unknown>,
 ): { entity: MapMappingEntity; changed: MapMappingChange } {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
-    throw badRequest('say what should change');
+    throw badRequest('di qué quieres cambiar');
   }
   const current = entity(db, input.entity_id);
   const allowed = new Set([
@@ -1303,14 +1303,14 @@ function mappingValue(
       input.room !== null
       && (typeof input.room !== 'string' || !roomDefinition)
     ) {
-      throw badRequest('room must be a map room or null');
+      throw badRequest('room debe ser a map room or null');
     }
     next.room = input.room;
   }
 
   if ('floor' in input) {
     if (input.floor !== null && input.floor !== 1 && input.floor !== 2) {
-      throw badRequest('floor must be 1, 2, or null');
+      throw badRequest('floor debe ser 1, 2, or null');
     }
     if (roomDefinition && input.floor !== roomDefinition.floor) {
       throw badRequest(`${roomDefinition.label} belongs on floor ${roomDefinition.floor}`);
@@ -1338,13 +1338,13 @@ function mappingValue(
   }
 
   if ('hidden' in input) {
-    if (typeof input.hidden !== 'boolean') throw badRequest('hidden must be true or false');
+    if (typeof input.hidden !== 'boolean') throw badRequest('hidden debe ser true o false');
     next.hidden = input.hidden;
   }
 
   if ('display_name' in input) {
     if (typeof input.display_name !== 'string' || !input.display_name.trim()) {
-      throw badRequest('display_name is required');
+      throw badRequest('display_name es obligatorio');
     }
     const displayName = input.display_name.trim();
     next.display_name = displayName;
@@ -1352,23 +1352,23 @@ function mappingValue(
 
   if ('hero' in input) {
     if (input.hero !== 0 && input.hero !== 1) {
-      throw badRequest('hero must be 0 or 1');
+      throw badRequest('hero debe ser 0 or 1');
     }
     next.hero = input.hero;
   }
 
   if ('drive_by' in input) {
     if (current.kind !== 'media') {
-      throw badRequest('only media marks have a remote');
+      throw badRequest('solo media marks have a remote');
     }
     if (input.drive_by !== 'adults' && input.drive_by !== 'all') {
-      throw badRequest('drive_by must be adults or all');
+      throw badRequest('drive_by debe ser adults or all');
     }
     next.drive_by = input.drive_by;
   }
 
   const supplied = Object.keys(next) as (keyof MapMappingChange)[];
-  if (!supplied.length) throw badRequest('say what should change');
+  if (!supplied.length) throw badRequest('di qué quieres cambiar');
 
   const currentMapping: MapMappingEntity = {
     ...current,
@@ -1426,7 +1426,7 @@ function mappingValue(
 async function refreshMapping(db: DB): Promise<MapRefreshReport> {
   const client = await requiredHomeAssistant();
   const states = client.getStates();
-  if (!states.length) throw badRequest('the house has nothing to report');
+  if (!states.length) throw badRequest('the house has nada que report');
 
   const seeded = seedMapEntities(db, states, mapSeedAreas());
   const byId = new Map(states.map((state) => [state.entity_id, state]));
@@ -1480,7 +1480,7 @@ function auditPanel(
 async function panelBody(ctx: PanelApiCtx): Promise<Record<string, unknown>> {
   const value = await ctx.body();
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw badRequest('expected a JSON object');
+    throw badRequest('se esperaba a JSON object');
   }
   return value as Record<string, unknown>;
 }
@@ -1495,7 +1495,7 @@ async function panelBody(ctx: PanelApiCtx): Promise<Record<string, unknown>> {
 function panelDevice(db: DB, entityId: unknown): void {
   const row = entity(db, entityId);
   if (!mapEntities(db, true).some(shown => shown.entity_id === row.entity_id)) {
-    throw notFound('no such map device');
+    throw notFound('no hay map device');
   }
 }
 
@@ -1513,7 +1513,7 @@ async function panelApi(ctx: PanelApiCtx): Promise<Response | null> {
     // state still toggles: after a deploy the wall runs the previous build's
     // page, which sends none, for up to five minutes.
     if (body.state !== undefined && body.state !== 'on' && body.state !== 'off') {
-      throw badRequest('state must be on or off');
+      throw badRequest('state debe ser on u off');
     }
     panelDevice(ctx.db, body.entity_id);
     const result = await toggle(ctx.db, 'panel', body.entity_id, {

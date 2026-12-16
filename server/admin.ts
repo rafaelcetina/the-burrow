@@ -214,7 +214,7 @@ export function activityForUser(db: DB, userId: string, at = new Date()): Activi
   const person = activityOverview(db, at, userId).people.find(
     (candidate) => candidate.user_id === userId,
   );
-  if (!person) throw notFound('no such person');
+  if (!person) throw notFound('no hay esa persona');
   return person;
 }
 
@@ -244,9 +244,9 @@ export function activityLog(
 ): ActivityLogPage {
   const page = options.page ?? 1;
   const limit = options.limit ?? 50;
-  if (!Number.isSafeInteger(page) || page < 1) throw badRequest('page must be a positive number');
+  if (!Number.isSafeInteger(page) || page < 1) throw badRequest('page debe ser a positive number');
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
-    throw badRequest('limit must be between 1 and 100');
+    throw badRequest('limit debe ser between 1 and 100');
   }
 
   const items: ActivityLogItem[] = [];
@@ -347,7 +347,7 @@ function adminPerson(db: DB, user: User) {
 
 function personOrThrow(db: DB, id: string): User {
   const user = getUser(db, id);
-  if (!user) throw notFound('no such person');
+  if (!user) throw notFound('no hay esa persona');
   return user;
 }
 
@@ -377,7 +377,7 @@ function filteredAudit(db: DB, url: URL): AuditRow[] {
   const rawLimit = url.searchParams.get('limit');
   const requested = rawLimit === null ? 100 : Number(rawLimit);
   if (!Number.isFinite(requested) || requested < 1) {
-    throw badRequest('limit must be a positive number');
+    throw badRequest('limit debe ser a positive number');
   }
   const limit = Math.min(500, Math.floor(requested));
   const action = url.searchParams.get('action')?.trim();
@@ -432,7 +432,7 @@ function scopeOptions() {
 
 function imageDailyCap(value: unknown): number {
   if (!Number.isSafeInteger(value) || (value as number) < 0) {
-    throw badRequest('image_daily_cap must be a non-negative whole number');
+    throw badRequest('image_daily_cap debe ser a non-negative número entero');
   }
   return value as number;
 }
@@ -513,7 +513,7 @@ export async function handleAdmin(
   if (sub === '/people' && req.method === 'POST') {
     const input = await body<Record<string, unknown>>();
     if (!input || typeof input !== 'object' || Array.isArray(input)) {
-      throw badRequest('say who should live here');
+      throw badRequest('di who should live here');
     }
     const secret = input.secret;
     assertPassword(secret);
@@ -604,7 +604,7 @@ export async function handleAdmin(
       throw forbidden("the keeper's desk is for grown-ups");
     }
     const sessionId = sessionIdFor(req);
-    if (!sessionId) throw notFound('no such session');
+    if (!sessionId) throw notFound('no hay session');
 
     const target = db.transaction(() => {
       const at = now();
@@ -619,7 +619,7 @@ export async function handleAdmin(
         || session.user_id !== actor.user.id
         || session.expires_at <= at
       ) {
-        throw notFound('no such session');
+        throw notFound('no hay session');
       }
 
       const real = getUser(db, session.user_id);
@@ -635,7 +635,7 @@ export async function handleAdmin(
         throw forbidden('you can only see the Burrow as a member or a guest');
       }
       if (currentTarget.disabled_at) {
-        throw badRequest('that person cannot use the Burrow right now');
+        throw badRequest('eso person cannot use the Burrow right now');
       }
 
       const changed = db
@@ -644,7 +644,7 @@ export async function handleAdmin(
              WHERE id = ? AND user_id = ? AND acting_as IS NULL AND expires_at > ?`,
         )
         .run(currentTarget.id, sessionId, real.id, at).changes;
-      if (!changed) throw notFound('no such session');
+      if (!changed) throw notFound('no hay session');
       audit(
         db,
         { kind: 'user', user: real, scopes: actor.scopes },
@@ -663,7 +663,7 @@ export async function handleAdmin(
 
   const sessionRoute = matchPath('/sessions/:id', sub);
   if (sessionRoute && req.method === 'DELETE') {
-    if (!endSession(db, sessionRoute.id!)) throw notFound('no such session');
+    if (!endSession(db, sessionRoute.id!)) throw notFound('no hay session');
     audit(db, actor, 'admin.session.end', sessionRoute.id!, {});
     return { ok: true };
   }
@@ -694,7 +694,7 @@ export async function handleAdmin(
 
   const revokeRoute = matchPath('/tokens/:id/revoke', sub);
   if (revokeRoute && req.method === 'POST') {
-    if (!revokeToken(db, revokeRoute.id!)) throw notFound('no such token');
+    if (!revokeToken(db, revokeRoute.id!)) throw notFound('no hay token');
     audit(db, actor, 'admin.token.revoke', revokeRoute.id!, {});
     return { ok: true };
   }
@@ -703,5 +703,5 @@ export async function handleAdmin(
     return scopeOptions();
   }
 
-  throw notFound('no such admin route');
+  throw notFound('no hay admin route');
 }

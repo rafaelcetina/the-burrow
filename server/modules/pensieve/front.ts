@@ -69,7 +69,7 @@ export function restTime(value: unknown, what: string): string {
 /** The two times, checked as a write checks them: each on a quarter hour, never the same. */
 export function restHours(from: unknown, to: unknown): { from: string; to: string } {
   const rest = { from: restTime(from, 'when the wall rests'), to: restTime(to, 'when it wakes') };
-  if (rest.from === rest.to) throw badRequest('the wall cannot rest and wake at the same time');
+  if (rest.from === rest.to) throw badRequest('the wall no se puede rest and wake at the same time');
   return rest;
 }
 
@@ -123,7 +123,7 @@ export const ROUTES: Route[] = [
     const body = await ctx.body<unknown>();
     const sent = body as Record<string, unknown>;
     if (!body || typeof body !== 'object' || Array.isArray(body) || !(exactKeys(sent, ['from', 'to']) || exactKeys(sent, ['from']) || exactKeys(sent, ['to']))) {
-      throw badRequest('Send { from, to }, or only the one you changed: when the wall rests and when it wakes, HH:MM.');
+      throw badRequest('Manda { from, to }, or solo the one you changed: when the wall rests and when it wakes, HH:MM.');
     }
     ctx.db.transaction(() => {
       // An end not sent stays as the house has it, so two parents moving different ends never undo each other.

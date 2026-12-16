@@ -22,7 +22,7 @@ function normalize(raw: RawItem): MusicItem | null {
 export type Sections = { songs: MusicItem[]; artists: MusicItem[]; albums: MusicItem[]; playlists: MusicItem[] };
 const empty = (): Sections => ({ songs: [], artists: [], albums: [], playlists: [] });
 export async function searchCatalogue(user: string, query: string, signal?: AbortSignal) {
-  if (!query.trim() || query.length > 120 || /[\x00-\x1f]/.test(query)) throw badRequest('Type a song or artist name on one line, using at most 120 letters.');
+  if (!query.trim() || query.length > 120 || /[\x00-\x1f]/.test(query)) throw badRequest('Type a song or artist name on one line, using como máximo 120 letras.');
   const recent = (times.get(user) ?? []).filter(t => t > Date.now() - 10000);
   if (recent.length >= 12) throw tooMany('Give the music library a moment.');
   if (times.size >= 128 && !times.has(user)) times.delete(times.keys().next().value!);
@@ -45,7 +45,7 @@ export async function savedPlaylists(signal?: AbortSignal) {
   } catch { return { playlists: [] as MusicItem[], message: 'The saved Spotify playlists could not be loaded.' }; }
 }
 export async function collectionTracks(user: string, id: string, title: string, signal?: AbortSignal) {
-  if (!/^spotify:(album|artist):[A-Za-z0-9]{22}$/.test(id)) throw badRequest('Choose an album or artist.');
+  if (!/^spotify:(album|artist):[A-Za-z0-9]{22}$/.test(id)) throw badRequest('Elige an album or artist.');
   const found = await searchCatalogue(user, title, signal);
   const provider = config().provider;
   const tracks = found.raw.filter(raw => id.startsWith('spotify:album:') ? normalizeMusicId(raw.album?.uri, provider) === id : raw.artists?.some(a => normalizeMusicId(a.uri, provider) === id)).map(normalize).filter((i): i is MusicItem => !!i);
