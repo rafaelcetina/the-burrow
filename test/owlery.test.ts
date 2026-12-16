@@ -1609,7 +1609,7 @@ describe('owlery client surface contract', () => {
     expect(source).toContain('`/api/media/${layers.voice.media_id}`');
     expect(source).toContain('className="ow-voiceblock"');
     expect(source).toContain("aria-label={`Play ${from}'s voice`}");
-    expect(source).toContain('Send a letter');
+    expect(source).toContain('Enviar una carta');
     expect(source).toContain('A letter');
     expect(source).toContain('The keepsake chest');
     expect(source).toContain('← back');
@@ -1855,7 +1855,7 @@ describe('owlery client surface contract', () => {
       'Break the seal ❧',
       'It waited, sealed, until you came.',
       'Delivered by',
-      'Send one back ❧',
+      'Enviar una de vuelta ❧',
       'It settles into your keepsake chest on its own.',
       'The keepsake chest',
       'All',

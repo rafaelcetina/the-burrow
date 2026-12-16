@@ -500,7 +500,7 @@ describe("The Calendar — the Keeper's desk", () => {
     expect(html).toContain('>alex@example.com</dd>');
     expect(html).toContain('Último error: invalid_grant — Google refused the refresh token');
     expect(html).toContain('data-state="disconnected"');
-    expect(html).toContain('>disconnected</span>');
+    expect(html).toContain('>desconectado</span>');
     expect(html).toContain('8:56 AM · 4 min ago');
     expect(lastSyncedWord(FAMILY, NOW, 'America/Chicago')).toBe('8:56 AM · 4 min ago');
     expect(html).toContain('Nothing here writes back to Google.');
@@ -529,7 +529,7 @@ describe("The Calendar — the Keeper's desk", () => {
     expect(after.feeds[1]!.state).toBe('paused');
     expect(before.feeds[1]!.state).toBe('connected');
     expect(feedStateWord(after.feeds[1]!)).toBe('en pausa');
-    expect(feedStateWord({ ...FAMILY, stale: true })).toBe('connected · puede estar desactualizado');
+    expect(feedStateWord({ ...FAMILY, stale: true })).toBe('conectado · puede estar desactualizado');
     expect(lastSyncedWord({ ...FAMILY, last_synced_at: null }, NOW)).toBe('nunca sincronizado');
   });
 

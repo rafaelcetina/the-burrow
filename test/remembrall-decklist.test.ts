@@ -167,7 +167,7 @@ describe('ISC-16 · Anki\'s deck-list actions (the screen, P8a)', () => {
 
     // Create Deck opens Anki's one question, the new deck's name, beneath the list.
     const form = list((await h.call(MAYA, 'GET', '/study/decks')).body, [], { name: '', error: null, sending: false });
-    expect(controlsOf(form).slice(-3)).toEqual(['input:', 'button:Cancel', 'button:OK']);
+    expect(controlsOf(form).slice(-3)).toEqual(['input:', 'button:Cancelar', 'button:OK']);
     expect(textOf(form)).toContain('Nombre del mazo nuevo');
   });
 

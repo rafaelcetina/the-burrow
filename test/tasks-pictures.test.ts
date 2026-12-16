@@ -146,7 +146,7 @@ describe('her open list at the wall (ISC-73, ISC-74, ISC-70)', () => {
     expect(html).toMatch(/<p class="twl-part-sub"><b>now<\/b> 1 of 4 done<\/p>/);
     const others = [...html.matchAll(/<button type="button" class="btn btn-quiet twl-other" data-part="(\w+)">/g)].map((m) => m[1]);
     expect(others).toEqual(['morning', 'evening']);
-    expect(html).toContain('<b>Morning</b><span>1 to do</span>');
+    expect(html).toContain('<b>Mañana</b><span>1 to do</span>');
     // Only the shown part's tasks are rows; the morning's and the evening's wait behind their buttons.
     const rows = [...html.matchAll(/class="twl-row[^"]*" data-task="([^"]+)"/g)].map((m) => m[1]);
     expect(rows).toEqual(['a1:afternoon', 'a2:afternoon', 'a3:afternoon', 't1:anytime']);
@@ -157,7 +157,7 @@ describe('her open list at the wall (ISC-73, ISC-74, ISC-70)', () => {
     const keys = [...html.matchAll(/data-task-picture="([a-z-]+)"[^>]*><img class="tasks-kit-img" src="\/wall\/kit\/task\/([a-z-]+)\.svg"[^>]*width="(\d+)"/g)].map((m) => [m[1], m[2], Number(m[3])]);
     expect(keys).toEqual([['dogs', 'dogs', WALL_ROW_PICTURE], ['piano', 'piano', WALL_ROW_PICTURE], ['any', 'any', WALL_ROW_PICTURE], ['book', 'book', WALL_ROW_PICTURE]]);
     expect(textOf(html)).not.toMatch(NOT_ON_THE_PI);
-    expect(html).toContain('Have another look: once more');
+    expect(html).toContain('Échale otro vistazo: once more');
     expect(html).toContain('3 days in a row');
   });
 
@@ -200,7 +200,7 @@ describe('her open list at the wall (ISC-73, ISC-74, ISC-70)', () => {
     expect(full).toContain('<span class="tasks-box" data-tick="" aria-label="done"></span>');
     expect(full).toContain('data-task-picture="any"');
     expect(full).toContain('data-task-picture="book"');
-    expect(full).toContain('<span class="tasks-flame" aria-label="habit, streak alive">racha</span>');
+    expect(full).toContain('<span class="tasks-flame" aria-label="habit, streak alive">streak</span>');
     const pin = renderToStaticMarkup(createElement(TaskPin, { person: { id: 'p-cora', name: 'Cora', glyph: '🦊' }, onOpened: noop, onBack: noop }));
     expect(pin).not.toContain('🦊');
     expect(pin).toContain('<span class="tasks-person-mark" data-person="p-cora" data-size="96" role="img" aria-label="Cora"><i>C</i></span>');

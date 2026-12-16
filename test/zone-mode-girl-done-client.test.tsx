@@ -93,7 +93,7 @@ describe('C47 who gets a Done', () => {
     expect(zoneDoneTargets(null, true)).toEqual([]);
   });
   test('the words', () => {
-    expect(zoneDoneLabel('Eli')).toBe('Mark all of Eli’s zones done');
+    expect(zoneDoneLabel('Eli')).toBe('Marcar todas las zonas de Eli como listas');
     expect(zoneGirlDoneLine('Eli')).toBe('Eli’s zones are marked done.');
   });
 });
@@ -101,7 +101,7 @@ describe('C47 who gets a Done', () => {
 describe('C47 the button: the word and a tick, one tap, no confirm', () => {
   test('it reads "Listo✓" with the tick hidden from a screen reader, which hears whose zones it ticks', () => {
     const html = renderToStaticMarkup(createElement(ZoneDoneButton, { name: 'Eli', onDone: NOOP }));
-    expect(html).toBe('<button class="zbtn quiet zone-done" type="button" aria-label="Mark all of Eli’s zones done">Listo<span aria-hidden="true">✓</span></button>');
+    expect(html).toBe('<button class="zbtn quiet zone-done" type="button" aria-label="Marcar todas las zonas de Eli como listas">Listo<span aria-hidden="true">✓</span></button>');
   });
   test('a tap calls Done at once: no question first', () => {
     let calls = 0;
@@ -126,7 +126,7 @@ describe('C47 the parents’ home card', () => {
   test('locked after the buzzer: a Done beside each girl whose zones keep it locked, beside the Unlock', () => {
     const html = home(buzzer(LOCK));
     expect(names(html)).toEqual([label('Maya'), label('Eli')]);
-    expect(html).toContain('Unlock');
+    expect(html).toContain('Desbloquear');
     expect(html.indexOf(label('Maya'))).toBeGreaterThan(html.indexOf('Maya</b> still has'));
   });
   test('no Done once the lock lifted', () => {
@@ -139,7 +139,7 @@ describe('C47 a girl never sees it', () => {
     const html = renderToStaticMarkup(createElement(ZoneGirlView, { me: ELI, session: session(), serverNow: T0 + 6 * MIN, today: TODAY, onMark: NOOP }));
     expect(html).toContain('Zone mode');
     expect(html).not.toContain('zone-done');
-    expect(html).not.toContain('Mark all of');
+    expect(html).not.toContain('Marcar todas las zonas de');
     const locked = renderToStaticMarkup(createElement(ZoneLockedHome, { me: LEO, lock: LOCK }));
     expect(locked).toContain('TV y computadoras bloqueadas');
     expect(locked).not.toContain('zone-done');

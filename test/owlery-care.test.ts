@@ -656,7 +656,7 @@ describe('owl care queries and writes', () => {
       } catch (error) {
         expect(error).toBeInstanceOf(HttpError);
         expect((error as HttpError).status).toBe(400);
-        expect((error as HttpError).message).toBe('primero elige tu búho');
+        expect((error as HttpError).message).toBe('primero reclama un búho');
       }
     }
   });
@@ -889,7 +889,7 @@ describe('owl care routes', () => {
       cookie: cookies.Nora,
     });
     expect(noOwl.status).toBe(400);
-    expect(((await noOwl.json()) as { message: string }).message).toBe('primero elige tu búho');
+    expect(((await noOwl.json()) as { message: string }).message).toBe('primero reclama un búho');
 
     const eli = userId('Eli');
     updateUser(app.db, eli, { role: 'guest' });
@@ -899,7 +899,7 @@ describe('owl care routes', () => {
       cookie: cookies.Eli,
     });
     expect(guest.status).toBe(400);
-    expect(((await guest.json()) as { message: string }).message).toBe('primero elige tu búho');
+    expect(((await guest.json()) as { message: string }).message).toBe('primero reclama un búho');
 
     const response = await call(app, '/owls', { cookie: cookies.Leo });
     expect(response.status).toBe(200);

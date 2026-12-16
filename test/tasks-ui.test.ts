@@ -82,7 +82,7 @@ test('kid-screen successor: real populated personal, rest and PIN screens have n
   expect(personal).toContain('Siguiente');expect(personal).toContain('Aún por hacer');
   expect(personal).toMatch(/<details class="card tasks-done"><summary/);expect(personal).not.toMatch(/<details[^>]*tasks-done[^>]*open/);
   expect(personal.indexOf('Siguiente')).toBeLessThan(personal.indexOf('Aún por hacer'));
-  expect(personal).toContain('Untick Make your bed');expect(personal).toContain('is-done');expect(personal).toContain('aria-pressed="true"');
+  expect(personal).toContain('Desmarcar Make your bed');expect(personal).toContain('is-done');expect(personal).toContain('aria-pressed="true"');
   expect(rest).not.toContain('tasks-streak');expect(rest).not.toMatch(/\d+ days/);expect(rest).toContain('habit, streak alive');
   // Restated for Burrow Koin's release G4 (2026-11-22): the PIN is the foundation's number pad, its twelve keys
   // (1 to 9, Clear, 0, Back) plus the one way back to the board, where it was twelve quiet keys and that button.

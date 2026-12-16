@@ -176,13 +176,13 @@ describe('ISC-17 · Browse, the screen (P8b)', () => {
       expect(h.sent.filter((x) => x.method !== 'GET')).toMatchObject([
         { method: 'POST', path: '/api/m/scriptorium/study/decks/recitation/members', body: { studying: true }, status: 200 },
       ]);
-      expect(textOf(s.html())).toContain('Recitation Studying');
+      expect(textOf(s.html())).toContain('Recitation Estudiando');
       expect((await h.call(NORA, 'GET', '/study/decks')).body.decks.map((d: any) => d.name)).toEqual(['Recitation']);
 
       // Dejar de estudiar: off her list again.
       await s.press('Dejar de estudiar Recitation');
       expect((await h.call(NORA, 'GET', '/study/decks')).body.decks).toEqual([]);
-      expect(textOf(s.html())).not.toContain('Studying');
+      expect(textOf(s.html())).not.toContain('Estudiando');
       await s.press('Decks');
       expect(went).toEqual(['/remembrall']);
     } finally {
@@ -205,7 +205,7 @@ describe('ISC-17 · Browse, the screen (P8b)', () => {
       const parent = (await open(ALEX)).html();
       expect(controlsOf(parent)).toEqual([
         'a:Decks',
-        'a:Opciones', 'a:Add', 'button:Empezar a estudiar',
+        'a:Opciones', 'a:Agregar', 'button:Empezar a estudiar',
         'a:Opciones', 'a:Orden de versículos', 'a:Agregar versículo', 'a:Esperando a un adulto', 'button:Empezar a estudiar',
       ]);
       for (const path of ['family-verses/options', 'family-verses/order', 'family-verses/add', 'family-verses/waiting', 'catechism/options', 'catechism/add']) {
