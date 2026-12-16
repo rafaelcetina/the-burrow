@@ -250,7 +250,7 @@ describe('the auth door', () => {
 
     await expect(setSecret(app.db, userId('Nora'), '1234567')).rejects.toMatchObject({
       status: 400,
-      message: 'a password needs at least 8 characters',
+      message: 'la contraseña necesita al menos 8 caracteres',
     });
     await setSecret(app.db, userId('Nora'), '12345678');
 
@@ -263,7 +263,7 @@ describe('the auth door', () => {
     );
     expect(shortCreate.status).toBe(400);
     expect(await responseJson<{ message: string }>(shortCreate)).toMatchObject({
-      message: 'a password needs at least 8 characters',
+      message: 'la contraseña necesita al menos 8 caracteres',
     });
     expect(
       app.db
@@ -292,7 +292,7 @@ describe('the auth door', () => {
     );
     expect(shortReset.status).toBe(400);
     expect(await responseJson<{ message: string }>(shortReset)).toMatchObject({
-      message: 'a password needs at least 8 characters',
+      message: 'la contraseña necesita al menos 8 caracteres',
     });
     expect(
       app.db
@@ -323,7 +323,7 @@ describe('the auth door', () => {
     );
     expect(invalidCreate.status).toBe(400);
     expect(await responseJson<{ message: string }>(invalidCreate)).toMatchObject({
-      message: 'username must look like first.last',
+      message: 'el usuario debe verse como nombre.apellido',
     });
 
     const duplicateCreate = await app.fetch(

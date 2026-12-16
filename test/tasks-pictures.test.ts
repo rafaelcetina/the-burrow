@@ -142,7 +142,7 @@ describe('her open list at the wall (ISC-73, ISC-74, ISC-70)', () => {
 
   test('ISC-73: her list opens on the current part under its word, the other parts one tap away as word buttons', () => {
     const html = list(today(older));
-    expect(html).toContain('<h2 class="twl-part-word">Afternoon</h2>');
+    expect(html).toContain('<h2 class="twl-part-word">Tarde</h2>');
     expect(html).toMatch(/<p class="twl-part-sub"><b>now<\/b> 1 of 4 done<\/p>/);
     const others = [...html.matchAll(/<button type="button" class="btn btn-quiet twl-other" data-part="(\w+)">/g)].map((m) => m[1]);
     expect(others).toEqual(['morning', 'evening']);
@@ -176,8 +176,8 @@ describe('her open list at the wall (ISC-73, ISC-74, ISC-70)', () => {
     for (const size of [...sizes(one), ...sizes(two)]) expect(size).toBeGreaterThanOrEqual(96);
     // Her picture reads the task aloud to her; the tick is its own box, its state in words.
     expect(one).toContain('aria-label="Hear Tidy toys in Daddy’s voice"');
-    expect(one).toContain('aria-label="Tick Tidy toys · Afternoon"');
-    expect(one).toContain('aria-label="Untick Shoes away · Afternoon"');
+    expect(one).toContain('aria-label="Tick Tidy toys · Tarde"');
+    expect(one).toContain('aria-label="Untick Shoes away · Tarde"');
     // Seven or more in one part go to a second page, six to a page, never smaller.
     const eight = [...five, item('y6', 'Bath time', 'bath', 'afternoon'), item('y7', 'Brush hair', 'hair', 'afternoon'), item('y8', 'Get dressed', 'dressed', 'afternoon')];
     const paged = list(today(eight, true));
@@ -200,7 +200,7 @@ describe('her open list at the wall (ISC-73, ISC-74, ISC-70)', () => {
     expect(full).toContain('<span class="tasks-box" data-tick="" aria-label="done"></span>');
     expect(full).toContain('data-task-picture="any"');
     expect(full).toContain('data-task-picture="book"');
-    expect(full).toContain('<span class="tasks-flame" aria-label="habit, streak alive">streak</span>');
+    expect(full).toContain('<span class="tasks-flame" aria-label="habit, streak alive">racha</span>');
     const pin = renderToStaticMarkup(createElement(TaskPin, { person: { id: 'p-cora', name: 'Cora', glyph: '🦊' }, onOpened: noop, onBack: noop }));
     expect(pin).not.toContain('🦊');
     expect(pin).toContain('<span class="tasks-person-mark" data-person="p-cora" data-size="96" role="img" aria-label="Cora"><i>C</i></span>');

@@ -130,8 +130,8 @@ describe('ISC-28 · the More menu offers Anki\'s four card actions under Anki\'s
       difficulty: answered.difficulty,
       reps: answered.reps,
     });
-    expect(() => act(db, b!, 'set_due', noon, -1)).toThrow('whole number of days');
-    expect(() => act(db, b!, 'set_due', noon, 1.5)).toThrow('whole number of days');
+    expect(() => act(db, b!, 'set_due', noon, -1)).toThrow('número entero of days');
+    expect(() => act(db, b!, 'set_due', noon, 1.5)).toThrow('número entero of days');
   });
 
   test('each action is recorded with whose card it was and who did it', () => {
@@ -154,9 +154,9 @@ describe('ISC-28 · the More menu offers Anki\'s four card actions under Anki\'s
     const [mine] = makeNote(db, { deckId, kind: 'basic', place: 0 }).cards;
     const [theirs] = makeNote(db, { deckId: other, kind: 'basic', place: 0 }).cards;
     expect(() => act(db, theirs!, 'bury', noon)).toThrow('does not study');
-    expect(() => act(db, 'no-such-card', 'bury', noon)).toThrow('no such card');
+    expect(() => act(db, 'no-such-card', 'bury', noon)).toThrow('no hay card');
     expect(() => cardAction(db, { owner: MAYA, cardId: mine!, action: 'explode' as 'bury', presser: own(MAYA), clock: noon })).toThrow(
-      'no such card action',
+      'no hay card action',
     );
     expect(db.query<{ n: number }, []>('SELECT count(*) AS n FROM scriptorium_actions').get()!.n).toBe(0);
     expect(db.query<{ n: number }, []>('SELECT count(*) AS n FROM scriptorium_card_state').get()!.n).toBe(0);

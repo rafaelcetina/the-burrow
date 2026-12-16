@@ -191,6 +191,6 @@ test('family lists include a parent when they have tasks due today, after the fo
     onPick: () => {}, onDay: () => {}, onEdit: () => {}, onAdd: () => {}, onRecord: () => {}, onSendBack: () => {},
     onPin: async () => {}, onRead: () => {}, onMark: (item) => marked.push(item.id),
   }));
-  expect(parentHtml).toContain('aria-label="Tick Review house budget · Any time today"');
+  expect(parentHtml).toContain('aria-label="Marcar Review house budget · Cualquier hora hoy"');
   expect(marked).toEqual([]);
 });

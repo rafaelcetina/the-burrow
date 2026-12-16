@@ -110,7 +110,7 @@ describe('the Perch watermark and routes', () => {
       { channel: 'prayer', seen_at: new Date(at.getTime() + 1_000).toISOString() },
     ]);
     expect(() => markSeen(db, userId('Nora'), 'yesterday', at)).toThrow(
-      'channel must be prayer, letters, copywork, or devotions',
+      'el canal debe ser prayer, letters, copywork o devotions',
     );
   });
 
@@ -422,7 +422,7 @@ describe('the Perch client contract', () => {
     expect(app.match(/window\.setInterval/g)).toHaveLength(1);
     expect(app).toContain("go('/owlery')");
     expect(app).toContain('const waiting = letters > 0;');
-    expect(app).toContain('1 letter waits in the Owlery');
+    expect(app).toContain('1 carta espera en el ${BRAND.owlery}');
     expect(app).toContain('${letters} letters wait in the Owlery');
     expect(app).toContain('Nothing waits. All is well.');
 

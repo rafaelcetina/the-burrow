@@ -451,7 +451,7 @@ describe('owlery flight physics and validation', () => {
         voice_media_id: 'voice-over-sixty',
         voice_seconds: 60.001,
       }),
-    ).toThrow('voice can be at most 60 seconds');
+    ).toThrow('voice can be como máximo 60 seconds');
     expect(rowCount(db, 'owlery_letters')).toBe(0);
   });
 });
@@ -636,7 +636,7 @@ describe('owlery mailbox and privacy gate', () => {
         )
         .get(id)!.opened_at,
     ).toBe(openedAt.toISOString());
-    expect(() => openLetter(app.db, userId('Maya'), id, openedAt)).toThrow('no such letter');
+    expect(() => openLetter(app.db, userId('Maya'), id, openedAt)).toThrow('no hay letter');
 
     for (const [name, cookie] of [
       ['Maya', cookies.Maya],
@@ -1571,7 +1571,7 @@ describe('owlery client surface contract', () => {
       'Sealed letters',
       'Break the seal',
       'To everyone',
-      '✒ Send a letter',
+      '✒ Enviar una carta',
       "The button waits with you. That's the whole rate limit.",
       'Sent letters ·',
       'Flying to everyone…',
@@ -1755,10 +1755,10 @@ describe('owlery client surface contract', () => {
     expect(source).toContain('letterSentRef.current');
     expect(source).toContain('sentAwaitingMailbox');
     expect(source).toContain('Try the mailbox again');
-    expect(source).toContain('The letter is flying, but the mailbox did not open yet.');
+    expect(source).toContain('La carta va volando, pero el buzón aún no se abrió.');
     expect(source).toContain('if (!positionedTextAcceptsGrowth(');
     expect(source).not.toContain('scrollHeight > event.currentTarget.clientHeight');
-    expect(source).toContain('The parchment is full — this letter is ready to fly.');
+    expect(source).toContain('El pergamino está lleno — esta carta está lista para volar.');
     expect(source).toContain('requestingVoice');
     expect(source).toContain('Asking for the microphone…');
     expect(source).toContain('your microphone did not open — please ask a grown-up to check it');
@@ -1851,7 +1851,7 @@ describe('owlery client surface contract', () => {
     for (const copy of [
       'For ',
       'from ',
-      'carried by',
+      'llevada por',
       'Break the seal ❧',
       'It waited, sealed, until you came.',
       'Delivered by',
@@ -1899,7 +1899,7 @@ describe('owlery client surface contract', () => {
     expect(home).toContain('planDay({ role: me.role, userId: me.id, widgets');
     expect(plan).toContain('lettersLine(widgets.owlery)');
     expect(plan).toContain('if (!widget || widget.sealed <= 0) return {};');
-    expect(plan).toContain("one ? 'A letter is waiting for you' : `${widget.sealed} letters are waiting for you`");
+    expect(plan).toContain("one ? 'Tienes una carta esperándote' : `Tienes ${widget.sealed} cartas esperándote`");
     expect(plan).not.toMatch(/letters[^\n]*done:/);
     expect(plan).not.toContain('opened_at');
 

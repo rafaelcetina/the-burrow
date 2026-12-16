@@ -306,7 +306,7 @@ describe('step completions, queued paying taps, shop->list refresh, and custom g
     }
   });
 
-  test('switching from The shop back to My list immediately reads /list again', async () => {
+  test('switching from The shop back to Mi lista immediately reads /list again', async () => {
     const { dom, restore } = installWallDom();
     const { createRoot } = await import('react-dom/client');
     const { act } = await import('react');
@@ -342,7 +342,7 @@ describe('step completions, queued paying taps, shop->list refresh, and custom g
         await act(async () => { await Bun.sleep(0); });
       };
       await tapTab('The shop');
-      await tapTab('My list');
+      await tapTab('Mi lista');
       expect(reads.filter((r) => r === '/list').length).toBeGreaterThan(initialListCalls);
       expect(dom.container.textContent).toContain('2 things you can get');
     } finally {

@@ -20,16 +20,16 @@ const offlineWebSocket = class {
 } as unknown as new (url: string | URL, protocols?: string | string[]) => WebSocket;
 
 const MEMBER_NAV = [
-  { label: 'Home', glyph: '🏠', href: '/', order: 10 },
-  { label: 'The Calendar', glyph: '🗓', href: '/calendar', order: 18 },
+  { label: 'Inicio', glyph: '🏠', href: '/', order: 10 },
+  { label: 'El Calendario', glyph: '🗓', href: '/calendar', order: 18 },
   { label: 'Remembrall', glyph: '📖', href: '/remembrall', order: 20 },
   { label: 'The Owlery', glyph: '✉', href: '/owlery', order: 40 },
   { label: "Marauder's Map", glyph: '🗺', href: '/map', order: 60 },
-  { label: 'Music', glyph: '♫', href: '/music', order: 61 },
-  { label: 'Tasks', glyph: '✅', href: '/tasks', order: 72 },
-  { label: 'Groceries', glyph: '🧺', href: '/grocery', order: 74 },
+  { label: 'Música', glyph: '♫', href: '/music', order: 61 },
+  { label: 'Tareas', glyph: '✅', href: '/tasks', order: 72 },
+  { label: 'Compras', glyph: '🧺', href: '/grocery', order: 74 },
   { label: 'Pensieve', glyph: '🌀', href: '/pensieve', order: 77 },
-  { label: 'Family', glyph: '🃏', href: '/family', order: 90 },
+  { label: 'Familia', glyph: '🃏', href: '/family', order: 90 },
 ];
 
 const EVERYDAY_SEASON = { name: 'base', theme: 'base' };
@@ -244,7 +244,7 @@ describe('guest RBAC and Keeper API', () => {
         slug: 'nana',
       },
       nav: [
-        { label: 'Home', glyph: '🏠', href: '/', order: 10 },
+        { label: 'Inicio', glyph: '🏠', href: '/', order: 10 },
         { label: "Marauder's Map", glyph: '🗺', href: '/map', order: 60 },
       ],
       season: EVERYDAY_SEASON,
@@ -255,7 +255,7 @@ describe('guest RBAC and Keeper API', () => {
     expect(home.status).toBe(200);
     expect(await home.json()).toEqual({
       nav: [
-        { label: 'Home', glyph: '🏠', href: '/', order: 10 },
+        { label: 'Inicio', glyph: '🏠', href: '/', order: 10 },
         { label: "Marauder's Map", glyph: '🗺', href: '/map', order: 60 },
       ],
       widgets: { map: { candles: 0, quiet: true } },

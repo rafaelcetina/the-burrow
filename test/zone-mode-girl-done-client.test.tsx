@@ -1,7 +1,7 @@
 /**
  * Zone Mode (Phase 48, C47) on the screens: a parent marks a girl done in one
  * tap. The parents' running card and the locked-after-buzzer card carry a
- * "Done ✓" beside each girl who still has zones open; the wall carries the
+ * "Listo✓" beside each girl who still has zones open; the wall carries the
  * same only inside a parent wall session. A girl never sees it. The button is
  * the word AND a tick (never colour alone), says whose zones it ticks, and
  * acts at once with no confirm step.
@@ -99,9 +99,9 @@ describe('C47 who gets a Done', () => {
 });
 
 describe('C47 the button: the word and a tick, one tap, no confirm', () => {
-  test('it reads "Done ✓" with the tick hidden from a screen reader, which hears whose zones it ticks', () => {
+  test('it reads "Listo✓" with the tick hidden from a screen reader, which hears whose zones it ticks', () => {
     const html = renderToStaticMarkup(createElement(ZoneDoneButton, { name: 'Eli', onDone: NOOP }));
-    expect(html).toBe('<button class="zbtn quiet zone-done" type="button" aria-label="Mark all of Eli’s zones done">Done<span aria-hidden="true">✓</span></button>');
+    expect(html).toBe('<button class="zbtn quiet zone-done" type="button" aria-label="Mark all of Eli’s zones done">Listo<span aria-hidden="true">✓</span></button>');
   });
   test('a tap calls Done at once: no question first', () => {
     let calls = 0;
@@ -118,7 +118,7 @@ describe('C47 the parents’ home card', () => {
   test('running: a Done beside Eli, Maya and Eli, none beside Leo who finished', () => {
     const html = home(running());
     expect(names(html)).toEqual([label('Eli'), label('Maya'), label('Eli')]);
-    for (const b of doneButtons(html)) expect(b.inner).toBe('Done<span aria-hidden="true">✓</span>');
+    for (const b of doneButtons(html)) expect(b.inner).toBe('Listo<span aria-hidden="true">✓</span>');
     // The controls are still there, unchanged.
     expect(html).toContain('Restart');
     expect(html).toContain('Stop');
@@ -141,7 +141,7 @@ describe('C47 a girl never sees it', () => {
     expect(html).not.toContain('zone-done');
     expect(html).not.toContain('Mark all of');
     const locked = renderToStaticMarkup(createElement(ZoneLockedHome, { me: LEO, lock: LOCK }));
-    expect(locked).toContain('TV and computers locked');
+    expect(locked).toContain('TV y computadoras bloqueadas');
     expect(locked).not.toContain('zone-done');
   });
 });

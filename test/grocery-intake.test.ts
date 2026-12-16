@@ -304,7 +304,7 @@ describe('grocery intake lane', () => {
     expect(repeated.status).toBe(404);
     expect(await json<{ error: string; message: string }>(repeated)).toEqual({
       error: 'not_found',
-      message: 'no such active grocery item',
+      message: 'no hay ese artículo activo en la lista',
     });
     expect(app.db.query<{ n: number }, []>('SELECT COUNT(*) AS n FROM grocery_items').get()!.n)
       .toBe(1);

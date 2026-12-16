@@ -79,9 +79,9 @@ test('kid-screen successor: real populated personal, rest and PIN screens have n
   const rest=render(createElement(TasksBoardView,{board,onFace:noop,onParent:noop}));
   const pin=render(createElement(TaskPin,{person,onOpened:noop,onBack:noop}));
   const corpus=[personal,rest,pin];expect(corpus).toHaveLength(3);for(const html of corpus){expect(html.length).toBeGreaterThan(1000);expect(html).not.toMatch(/\b(?:points|allowance|prize|leaderboard|rank|ranking|percentage|percent|total|totals|worth|reward|overdue)\b/i);}
-  expect(personal).toContain('Up next');expect(personal).toContain('Still to do');
+  expect(personal).toContain('Siguiente');expect(personal).toContain('Aún por hacer');
   expect(personal).toMatch(/<details class="card tasks-done"><summary/);expect(personal).not.toMatch(/<details[^>]*tasks-done[^>]*open/);
-  expect(personal.indexOf('Up next')).toBeLessThan(personal.indexOf('Still to do'));
+  expect(personal.indexOf('Siguiente')).toBeLessThan(personal.indexOf('Aún por hacer'));
   expect(personal).toContain('Untick Make your bed');expect(personal).toContain('is-done');expect(personal).toContain('aria-pressed="true"');
   expect(rest).not.toContain('tasks-streak');expect(rest).not.toMatch(/\d+ days/);expect(rest).toContain('habit, streak alive');
   // Restated for Burrow Koin's release G4 (2026-11-22): the PIN is the foundation's number pad, its twelve keys

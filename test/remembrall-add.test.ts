@@ -358,7 +358,7 @@ describe('ISC-64 · adding a single card offers Anki\'s three stock types (scree
     await s.settle();
     props().onAdd();
     await s.settle();
-    expect(textOf(s.html())).toContain('a Cloze card needs at least one {{c1::...}} blank in Text');
+    expect(textOf(s.html())).toContain('a Cloze card needs al menos one {{c1::...}} blank in Text');
     expect(props().values.text).toBe('no blank here');
   });
 

@@ -175,7 +175,7 @@ describe('2. the shared screens, as the wall draws them', () => {
     const html = ITEMS.map((entry) => renderToStaticMarkup(createElement(TaskRow, { item: entry, readAloud: true, actions: { onMark: NOOP, onHear: NOOP }, links: false }))).join('');
     expectDrawable('TaskRow', html);
     expect(html.match(/<span class="tasks-box" data-tick="" aria-hidden="true"><\/span>/g)?.length).toBeGreaterThanOrEqual(3);
-    expect(html).toContain('<span class="tasks-flame" aria-hidden="true">streak</span> <b>4</b>');
+    expect(html).toContain('<span class="tasks-flame" aria-hidden="true">racha</span> <b>4</b>');
     expect(html).toContain('Have another look: once more');
   });
 
@@ -260,9 +260,9 @@ describe('2. the shared screens, as the wall draws them', () => {
     expect(running).toContain('<svg class="i zw-house-i"');
     const [, locked] = screens[5]!;
     expect(locked).toContain('<svg class="i zw-lock-i"');
-    expect(locked).toMatch(/<button class="zbtn ground" type="button"><svg class="i"[^>]*>.*?<\/svg>Unlock<\/button>/);
+    expect(locked).toMatch(/<button class="zbtn ground" type="button"><svg class="i"[^>]*>.*?<\/svg>Desbloquear<\/button>/);
     // A parent's Done on the wall is the word and a drawn tick; the phone keeps its own.
-    expect(renderToStaticMarkup(createElement(ZoneDoneButton, { name: 'Alma', onDone: NOOP, wall: true }))).toMatch(/^<button class="zbtn quiet zone-done" type="button" aria-label="[^"]+">Done<svg class="i"/);
+    expect(renderToStaticMarkup(createElement(ZoneDoneButton, { name: 'Alma', onDone: NOOP, wall: true }))).toMatch(/^<button class="zbtn quiet zone-done" type="button" aria-label="[^"]+">Listo<svg class="i"/);
   });
 });
 
