@@ -678,7 +678,7 @@ function IlluminatorCard({
         <div className="il-plate">
           <img
             src={`/api/media/${draft.payload.illustration_media_id}`}
-            alt={`Illumination for ${draft.reference}`}
+            alt={`Iluminación de ${draft.reference}`}
           />
           <p>{component.prompt}</p>
         </div>
@@ -708,7 +708,7 @@ function IlluminatorCard({
               disabled={busy || !editPrompt.trim() || !editAnswer.trim()}
               onClick={onSaveEdit}
             >
-              guardar
+              Guardar
             </button>
             <button
               className="il-card-action"
@@ -716,7 +716,7 @@ function IlluminatorCard({
               disabled={busy}
               onClick={onCancelEdit}
             >
-              cancelar
+              Cancelar
             </button>
           </>
         ) : component.set_aside ? (
@@ -726,7 +726,7 @@ function IlluminatorCard({
             disabled={busy}
             onClick={() => onToggleAside(component)}
           >
-            ↩ restore
+            ↩ restaurar
           </button>
         ) : (
           <>
@@ -737,7 +737,7 @@ function IlluminatorCard({
                 disabled={busy}
                 onClick={() => onEdit(component)}
               >
-                ✎ edit
+                ✎ editar
               </button>
             ) : null}
             {component.kind === 'illumination' ? (
@@ -749,7 +749,7 @@ function IlluminatorCard({
                   disabled={busy}
                   onClick={() => onRepaint(draft.payload.image_model)}
                 >
-                  ↻ paint again
+                  ↻ pintar otra vez
                 </button>
               </>
             ) : null}
@@ -759,7 +759,7 @@ function IlluminatorCard({
               disabled={busy}
               onClick={() => onToggleAside(component)}
             >
-              ✕ set aside
+              ✕ apartar
             </button>
           </>
         )}
@@ -769,42 +769,42 @@ function IlluminatorCard({
 }
 
 function componentLabel(component: IlluminatorComponent): string {
-  if (component.template === 'ref2text') return 'Reference → words';
-  if (component.template === 'text2ref') return 'Words → reference';
+  if (component.template === 'ref2text') return 'Referencia → palabras';
+  if (component.template === 'text2ref') return 'Palabras → referencia';
   if (component.kind === 'ladder') {
-    return `Rung ${component.template.split(':')[1] ?? ''}`.trim();
+    return `Peldaño ${component.template.split(':')[1] ?? ''}`.trim();
   }
   if (component.kind === 'first-letters') {
-    return `First letters · v${component.template.split(':')[1] ?? ''}`;
+    return `Primeras letras · v${component.template.split(':')[1] ?? ''}`;
   }
   if (component.kind === 'chain') {
-    return `Chain · v${component.template.split(':')[1] ?? ''}`;
+    return `Cadena · v${component.template.split(':')[1] ?? ''}`;
   }
   if (component.kind === 'scramble') {
-    return `Scramble · v${component.template.split(':')[1] ?? ''}`;
+    return `Mezcla · v${component.template.split(':')[1] ?? ''}`;
   }
-  if (component.kind === 'illumination') return 'Illumination → recite';
-  return component.edited ? 'Question · edited' : 'Question';
+  if (component.kind === 'illumination') return 'Iluminación → recita';
+  return component.edited ? 'Pregunta · editada' : 'Pregunta';
 }
 
 function questionNote(draft: IlluminatorDraft): string {
   return draft.payload.question_status === 'unavailable' ||
     draft.payload.question_status === 'declined'
-    ? 'The question writer wasn’t available today. The scripture cards are still ready.'
-    : 'The questions didn’t come back cleanly. The scripture cards are still ready.';
+    ? 'El escritor de preguntas no estuvo disponible hoy. Las tarjetas de Escritura siguen listas.'
+    : 'Las preguntas no volvieron bien. Las tarjetas de Escritura siguen listas.';
 }
 
 function artNote(draft: IlluminatorDraft): string {
   if (draft.payload.illustration_media_id) {
-    return 'The new paint didn’t take. The plate already on the page was kept.';
+    return 'La pintura nueva no pegó. Se conservó la lámina que ya estaba en la página.';
   }
   if (draft.payload.art_status === 'cap') {
-    return 'That’s enough painting for today. This set can still be approved without an illumination.';
+    return 'Ya pintaste suficiente por hoy. Este conjunto aún se puede aprobar sin una iluminación.';
   }
   return draft.payload.art_status === 'unavailable' ||
     draft.payload.art_status === 'declined'
-    ? 'The paints aren’t out today. This set can still be approved without an illumination.'
-    : 'The paint didn’t take. This set can still be approved without an illumination.';
+    ? 'Las pinturas no están disponibles hoy. Este conjunto aún se puede aprobar sin una iluminación.'
+    : 'La pintura no pegó. Este conjunto aún se puede aprobar sin una iluminación.';
 }
 
 function problemMessage(error: unknown, fallback: string): string {
