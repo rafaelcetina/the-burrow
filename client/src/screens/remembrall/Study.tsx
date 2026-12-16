@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api, type StudyCardActionId, type StudyCounts, type StudyGrade, type StudyNext } from '../../api.ts';
 import { CardFace, type Side } from './CardFace.tsx';
 import { goTo, REMEMBRALL_PATHS } from './paths.ts';
+import { COMMON } from '../../../../shared/ui-es.ts';
 
 /**
  * The study screen of the new Remembrall (P8a): Anki's reviewer, in the Burrow's look.
@@ -19,7 +20,15 @@ import { goTo, REMEMBRALL_PATHS } from './paths.ts';
  * - A save that fails keeps the same card and says so, with Try again (ISC-34).
  */
 
-export const CONGRATULATIONS = 'Congratulations! You have finished this deck for now.';
+export const CONGRATULATIONS = '¡Felicidades! Terminaste este mazo por ahora.';
+
+/** Server sends English ease names; portal shows es-MX labels (ISC-21, 22). */
+export const GRADE_LABEL: Record<StudyGrade, string> = {
+  1: 'Otra vez',
+  2: 'Difícil',
+  3: 'Bien',
+  4: 'Fácil',
+};
 
 type Failure =
   | { what: 'load' }
@@ -28,14 +37,14 @@ type Failure =
   | { what: 'undo' };
 
 export const FAILURE_WORDS: Record<Failure['what'], string> = {
-  load: 'The cards did not load.',
-  answer: 'Not saved: your answer did not reach the Burrow.',
-  act: 'Not saved: that did not reach the Burrow.',
-  undo: 'Undo did not reach the Burrow.',
+  load: 'Las tarjetas no cargaron.',
+  answer: 'No se guardó: tu respuesta no llegó a The Burrow.',
+  act: 'No se guardó: eso no llegó a The Burrow.',
+  undo: 'Deshacer no llegó a The Burrow.',
 };
 
 /** Anki's Set Due Date question; the Burrow takes a whole number of days. */
-export const SET_DUE_QUESTION = 'Show card in how many days?\n0 = today';
+export const SET_DUE_QUESTION = '¿Mostrar la tarjeta en cuántos días?\n0 = hoy';
 
 /** An answer id the server accepts (`[A-Za-z0-9_.:-]{8,128}`); random enough on the house's plain-HTTP origin. */
 export function newAnswerId(): string {
@@ -50,17 +59,19 @@ const QUEUE_COUNT = { new: 'new', learning: 'learn', review: 'due' } as const;
 
 /** The three numbers, each with its word (ISC-24). `current` is underlined, as Anki underlines it. */
 export function StudyCountsLine({ counts, current }: { counts: StudyCounts; current: keyof StudyCounts | null }) {
-  const one = (k: keyof StudyCounts, word: string) => (
-    <li className={`ak-count${current === k ? ' is-current' : ''}`} data-q={k} aria-current={current === k ? 'true' : undefined}>
-      <b>{counts[k]}</b>
-      {word}
-    </li>
-  );
+  const rows: { dataQ: string; key: keyof StudyCounts; word: string }[] = [
+    { dataQ: 'new', key: 'new', word: 'Nuevas' },
+    { dataQ: 'learning', key: 'learn', word: 'Aprender' },
+    { dataQ: 'review', key: 'due', word: 'Por repasar' },
+  ];
   return (
-    <ul className="ak-counts" aria-label="Cards left today">
-      {one('new', 'New')}
-      {one('learn', 'Learn')}
-      {one('due', 'Due')}
+    <ul className="ak-counts" aria-label="Cartas restantes hoy">
+      {rows.map(({ dataQ, key, word }) => (
+        <li key={dataQ} className={`ak-count${current === key ? ' is-current' : ''}`} data-q={dataQ} aria-current={current === key ? 'true' : undefined}>
+          <b>{counts[key]}</b>
+          {word}
+        </li>
+      ))}
     </ul>
   );
 }
@@ -89,12 +100,12 @@ export function StudyView(p: StudyViewProps) {
   const failure = failed && (
     <p className="ak-failed" role="alert">
       {FAILURE_WORDS[failed.what]}{' '}
-      <button className="ak-link" type="button" onClick={p.onRetry} disabled={pending}>Try again</button>
+      <button className="ak-link" type="button" onClick={p.onRetry} disabled={pending}>{COMMON.tryAgain}</button>
     </p>
   );
   const undo = (
-    <button className="ak-link" type="button" onClick={p.onUndo} disabled={pending || view.undo < 1} title="Undo (Z)" aria-keyshortcuts="z">
-      Undo
+    <button className="ak-link" type="button" onClick={p.onUndo} disabled={pending || view.undo < 1} title="Deshacer (Z)" aria-keyshortcuts="z">
+      Deshacer
     </button>
   );
 
@@ -102,7 +113,7 @@ export function StudyView(p: StudyViewProps) {
     return (
       <section className="ak-study" aria-label={view.deck.name}>
         <div className="ak-study-top">
-          <a className="ak-link" href={p.decks} onClick={p.onDecks}>Decks</a>
+          <a className="ak-link" href={p.decks} onClick={p.onDecks}>Mazos</a>
           <p className="ak-study-deck">{view.deck.name}</p>
         </div>
         <div className="card ak-congrats">
@@ -128,11 +139,11 @@ export function StudyView(p: StudyViewProps) {
       <div className="ak-bar">
         {failure}
         {side === 'front' ? (
-          <button className="ak-btn primary ak-show" type="button" onClick={p.onReveal} disabled={pending} title="Show Answer (Space)" aria-keyshortcuts="Space">
-            Show Answer
+          <button className="ak-btn primary ak-show" type="button" onClick={p.onReveal} disabled={pending} title="Mostrar respuesta (espacio)" aria-keyshortcuts="Space">
+            Mostrar respuesta
           </button>
         ) : (
-          <div className="ak-grades" role="group" aria-label="Grade this card">
+          <div className="ak-grades" role="group" aria-label="Califica esta tarjeta">
             {card.buttons.map((b) => (
               <button
                 key={b.rating}
@@ -141,11 +152,11 @@ export function StudyView(p: StudyViewProps) {
                 data-ease={b.rating}
                 disabled={pending}
                 onClick={() => p.onGrade(b.rating)}
-                title={`${b.label} (${b.rating})`}
+                title={`${GRADE_LABEL[b.rating]} (${b.rating})`}
                 aria-keyshortcuts={String(b.rating)}
               >
                 <span className="ak-time">{b.time}</span>
-                <span className="ak-ease">{b.label}</span>
+                <span className="ak-ease">{GRADE_LABEL[b.rating]}</span>
               </button>
             ))}
           </div>
@@ -154,17 +165,17 @@ export function StudyView(p: StudyViewProps) {
           <div className="ak-tray-side">
             {undo}
             {view.may_edit && (
-              <button className="ak-link" type="button" onClick={p.onEdit} disabled={pending} title="Edit (E)" aria-keyshortcuts="e">
-                Edit
+              <button className="ak-link" type="button" onClick={p.onEdit} disabled={pending} title="Editar (E)" aria-keyshortcuts="e">
+                {COMMON.edit}
               </button>
             )}
           </div>
           <div className="ak-more">
             <button className="ak-link" type="button" onClick={p.onMenu} disabled={pending} aria-haspopup="menu" aria-expanded={p.menu}>
-              More
+              {COMMON.more}
             </button>
             {p.menu && (
-              <ul className="ak-menu" role="menu" aria-label="Card actions">
+              <ul className="ak-menu" role="menu" aria-label="Acciones de la tarjeta">
                 {view.more.map((a) => (
                   <li key={a.id} role="none">
                     <button type="button" role="menuitem" disabled={pending} onClick={() => p.onAct(a.id)}>

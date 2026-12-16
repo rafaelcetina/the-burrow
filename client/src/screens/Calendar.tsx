@@ -264,30 +264,30 @@ export function calendarSync(input: {
 }): CalendarSync {
   const live = input.feeds.filter((feed) => feed.state !== 'not_connected');
   if (!input.reachable || live.length === 0) {
-    return { kind: 'none', text: "The Calendar isn't connected yet" };
+    return { kind: 'none', text: 'El calendario aún no está conectado' };
   }
-  if (!input.synced_at) return { kind: 'never', text: 'never synced yet' };
+  if (!input.synced_at) return { kind: 'never', text: 'aún no se ha sincronizado' };
   if (input.stale) {
     return {
       kind: 'stale',
-      text: `last checked ${clockLabel(input.synced_at, input.tz)} — may be out of date`,
+      text: `última revisión ${clockLabel(input.synced_at, input.tz)} — puede estar desactualizado`,
     };
   }
-  return { kind: 'fresh', text: `synced ${agoLabel(input.synced_at, input.now)}` };
+  return { kind: 'fresh', text: `sincronizado ${agoLabel(input.synced_at, input.now)}` };
 }
 
 export function feedStateNote(feed: CalendarFeed): string | null {
-  if (feed.state === 'paused') return 'paused';
-  if (feed.state === 'disconnected') return 'disconnected — the Keeper can reconnect it';
-  if (feed.state === 'not_connected') return 'not connected yet';
-  if (feed.stale) return 'may be out of date';
+  if (feed.state === 'paused') return 'en pausa';
+  if (feed.state === 'disconnected') return 'desconectado — el Keeper puede volver a conectarlo';
+  if (feed.state === 'not_connected') return 'aún no conectado';
+  if (feed.stale) return 'puede estar desactualizado';
   return null;
 }
 
 /** All-day first, then the clock. Never a rewritten or filtered title. */
 export function eventTimeLabel(event: CalendarEvent): string {
-  if (event.all_day) return 'All day';
-  if (!event.start_label) return 'Sometime today';
+  if (event.all_day) return 'Todo el día';
+  if (!event.start_label) return 'En algún momento hoy';
   return event.end_label ? `${event.start_label} – ${event.end_label}` : event.start_label;
 }
 
@@ -370,7 +370,7 @@ export function CalendarLegend({ feeds }: { feeds: CalendarFeed[] }) {
         return (
           <li className="cal-legend-row" data-feed={id} key={id}>
             <span className="cal-legend-swatch" aria-hidden="true" />
-            <span className="cal-legend-label">{feed?.label ?? (id === 'family' ? 'Family' : 'Work')}</span>
+            <span className="cal-legend-label">{feed?.label ?? (id === 'family' ? 'Familia' : 'Trabajo')}</span>
             {note ? <span className="cal-legend-note">{note}</span> : null}
           </li>
         );
@@ -412,14 +412,14 @@ export function DayDetail({
         <button
           className="cal-detail-close"
           type="button"
-          aria-label="Close this day"
+          aria-label="Cerrar este día"
           onClick={onClose}
         >
           <Icon name="close" />
         </button>
       </div>
       {events.length === 0 ? (
-        <p className="cal-detail-empty">Nothing on this day.</p>
+        <p className="cal-detail-empty">Nada este día.</p>
       ) : (
         <ul className="cal-detail-list">
           {events.map((event) => (
@@ -494,19 +494,19 @@ export function CalendarView({
 
   return (
     <main className="cal-page">
-      <Masthead title="The Calendar" sub={sync.text} />
+      <Masthead title="El calendario" sub={sync.text} />
       <div className="cal-stack">
         <CalendarLegend feeds={feeds} />
 
         {sync.kind === 'none' ? (
           <p className="cal-quiet" role="status" data-cal-state="not-connected">
-            The Calendar isn&apos;t connected yet. Once the Keeper drops the Google
-            credentials in, the family and work months appear here on their own.
+            El calendario aún no está conectado. Cuando el Keeper ponga las credenciales de Google,
+            los meses de familia y trabajo aparecerán aquí solos.
           </p>
         ) : null}
 
         <div className="cal-viewbar">
-          <div className="cal-viewtoggle" role="group" aria-label="View">
+          <div className="cal-viewtoggle" role="group" aria-label="Vista">
             <button
               className="cal-view"
               type="button"
@@ -514,7 +514,7 @@ export function CalendarView({
               aria-pressed={view === 'month'}
               onClick={() => onView('month')}
             >
-              Month
+              Mes
             </button>
             <button
               className="cal-view"
@@ -523,16 +523,16 @@ export function CalendarView({
               aria-pressed={view === 'week'}
               onClick={() => onView('week')}
             >
-              Week
+              Semana
             </button>
           </div>
           <button
             className="cal-today-btn"
             type="button"
-            aria-label="Go to today"
+            aria-label="Ir a hoy"
             onClick={onToday}
           >
-            Today
+            Hoy
           </button>
         </div>
 
@@ -657,7 +657,7 @@ export function CalendarView({
                 className="cal-detail-backdrop touch-only"
                 type="button"
                 tabIndex={-1}
-                aria-label="Close this day"
+                aria-label="Cerrar este día"
                 onClick={onCloseDay}
               />
               <DayDetail

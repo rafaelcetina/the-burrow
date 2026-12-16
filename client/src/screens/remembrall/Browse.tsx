@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api, type StudyBrowse, type StudyBrowseDeck } from '../../api.ts';
 import { kept } from '../../kept.ts';
 import { goTo, REMEMBRALL_PATHS } from './paths.ts';
+import { COMMON } from '../../../../shared/ui-es.ts';
 
 /**
  * Browse (P8b): every deck in the house, and the one control that starts or stops a
@@ -38,37 +39,37 @@ export function BrowseView(p: BrowseViewProps) {
   const { browse, go } = p;
   const decks = REMEMBRALL_PATHS.decks(p.user);
   return (
-    <section className="ak-page" aria-label="Browse">
+    <section className="ak-page" aria-label="Explorar">
       <div className="ak-page-head">
-        <a className="ak-link ak-back" href={decks} onClick={goTo(go, decks)}>Decks</a>
-        <h1 className="ak-page-title">Browse</h1>
-        <p className="ak-ground-meta">Every deck in the house. Start one to put it on the deck list.</p>
+        <a className="ak-link ak-back" href={decks} onClick={goTo(go, decks)}>Mazos</a>
+        <h1 className="ak-page-title">Explorar</h1>
+        <p className="ak-ground-meta">Todos los mazos de la casa. Empieza uno para ponerlo en tu lista.</p>
       </div>
       {p.failed && (
-        <p className="ak-failed" role="alert">Not saved: that did not reach the Burrow. Press it again.</p>
+        <p className="ak-failed" role="alert">No se guardó: eso no llegó a The Burrow. Presiónalo otra vez.</p>
       )}
-      <section className="card ak-browse" aria-label="Decks in the house">
+      <section className="card ak-browse" aria-label="Mazos en la casa">
         {browse.decks.length === 0 ? (
-          <p className="ak-empty">No decks in the house yet.</p>
+          <p className="ak-empty">Aún no hay mazos en la casa.</p>
         ) : (
           <ul className="ak-list">
             {browse.decks.map((d) => {
               const verses = d.kind === 'verses';
-              const word = d.studying ? 'Stop studying' : 'Start studying';
+              const word = d.studying ? 'Dejar de estudiar' : 'Empezar a estudiar';
               return (
                 <li key={d.id} className="ak-row ak-browse-row">
                   <div className="ak-title">
                     {d.name}
-                    {d.studying && <span className="ak-tag">Studying</span>}
+                    {d.studying && <span className="ak-tag">Estudiando</span>}
                     <span className="ak-sub">
-                      {count(d.cards, 'card', 'cards')} · {count(d.members, 'person studies it', 'people study it')}
+                      {count(d.cards, 'tarjeta', 'tarjetas')} · {count(d.members, 'persona lo estudia', 'personas lo estudian')}
                     </span>
                   </div>
                   <div className="ak-browse-doors">
-                    {d.may_change_options && <Door go={go} to={REMEMBRALL_PATHS.options(d.slug)} label="Options" />}
-                    {d.may_change_options && verses && <Door go={go} to={REMEMBRALL_PATHS.order(d.slug)} label="Verse order" />}
-                    {browse.may_create_decks && <Door go={go} to={REMEMBRALL_PATHS.add(d.slug)} label={verses ? 'Add a verse' : 'Add'} />}
-                    {d.may_change_options && verses && <Door go={go} to={REMEMBRALL_PATHS.waiting(d.slug)} label="Waiting for a parent" />}
+                    {d.may_change_options && <Door go={go} to={REMEMBRALL_PATHS.options(d.slug)} label="Opciones" />}
+                    {d.may_change_options && verses && <Door go={go} to={REMEMBRALL_PATHS.order(d.slug)} label="Orden de versículos" />}
+                    {browse.may_create_decks && <Door go={go} to={REMEMBRALL_PATHS.add(d.slug)} label={verses ? 'Agregar versículo' : 'Agregar'} />}
+                    {d.may_change_options && verses && <Door go={go} to={REMEMBRALL_PATHS.waiting(d.slug)} label="Esperando a un adulto" />}
                   </div>
                   <button
                     className="ak-btn ak-browse-start"
@@ -132,14 +133,14 @@ export function Browse({ go, user = null }: { go: (to: string) => void; user?: s
 
   if (!browse) {
     return (
-      <section className="ak-page" aria-label="Browse">
+      <section className="ak-page" aria-label="Explorar">
         {loadFailed ? (
           <p className="ak-failed" role="alert">
-            Browse did not load.{' '}
-            <button className="ak-link" type="button" onClick={() => void load()}>Try again</button>
+            Explorar no cargó.{' '}
+            <button className="ak-link" type="button" onClick={() => void load()}>{COMMON.tryAgain}</button>
           </p>
         ) : (
-          <p className="ak-loading" role="status">Opening Browse</p>
+          <p className="ak-loading" role="status">Abriendo Explorar</p>
         )}
       </section>
     );
