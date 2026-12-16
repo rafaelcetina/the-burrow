@@ -126,7 +126,7 @@ describe('the shop behind her PIN (ISC-82, ISC-84, ISC-122, ISC-126)', () => {
     try {
       await act(async () => { root.render(createElement(KoinShopPage, { request, user: 'u-cora', parent: false })); });
       await act(async () => { await Bun.sleep(0); });
-      const askBtn = dom.container.querySelectorAll('button').find((b) => b.textContent === 'Ask for it')!;
+      const askBtn = dom.container.querySelectorAll('button').find((b) => b.textContent === 'Pídelo')!;
       const props = Object.entries(askBtn).find(([k]) => k.startsWith('__reactProps$'))![1] as { onClick: () => void };
       await act(async () => { props.onClick(); });
       await act(async () => { await Bun.sleep(0); });

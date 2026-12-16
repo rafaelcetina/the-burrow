@@ -159,10 +159,11 @@ describe('the house list', () => {
   test('the house list: before the first panel, the grocery read\'s milk and eggs show, with the add box off the kiosk', () => {
     for (const kiosk of [false, true]) {
       const html = pane(NOT_YET, read(MILK_AND_EGGS), kiosk);
-      expect(html, `kiosk ${kiosk}`).toContain('Despensa · faltan 2');
+      expect(html, `kiosk ${kiosk}`).toContain(kiosk ? 'Despensa · faltan 2' : 'Groceries · 2 needed');
       expect(html, `kiosk ${kiosk}`).toContain('Milk');
       expect(html, `kiosk ${kiosk}`).toContain('1 dozen');
       expect(html, `kiosk ${kiosk}`).not.toContain('Nothing on the house list');
+      expect(html, `kiosk ${kiosk}`).not.toContain('No falta nada por ahora.');
     }
     expect(pane(NOT_YET, read(MILK_AND_EGGS), false)).toContain('name="grocery-item"');
     expect(pane(NOT_YET, read(MILK_AND_EGGS), true)).not.toContain('<input');
@@ -173,6 +174,8 @@ describe('the house list', () => {
       const html = pane(NOT_YET, read(null), kiosk);
       expect(html, `kiosk ${kiosk}`).toContain('Revisando la lista de despensa…');
       expect(html, `kiosk ${kiosk}`).not.toContain('needed');
+      expect(html, `kiosk ${kiosk}`).not.toContain('faltan');
+      expect(html, `kiosk ${kiosk}`).not.toContain('Looking at the grocery list');
       expect(html, `kiosk ${kiosk}`).not.toContain('Nothing on the house list');
     }
   });
@@ -180,8 +183,8 @@ describe('the house list', () => {
   test('the house list: an empty post and no copywork with a failed grocery read show the failure, not a blank pane', () => {
     const quiet = { today: '', blocks: { owlery: { flights: [], broadcasts: [] }, copywork: { assignments: [] } } } as unknown as WallPanel;
     for (const kiosk of [false, true]) {
-      const html = pane(quiet, read(null, 'La lista de súper perdió la casa.'), kiosk);
-      expect(html, `kiosk ${kiosk}`).toContain('La lista de súper perdió la casa.');
+      const html = pane(quiet, read(null, 'La lista de despensa perdió la casa.'), kiosk);
+      expect(html, `kiosk ${kiosk}`).toContain('La lista de despensa perdió la casa.');
       expect(html, `kiosk ${kiosk}`).not.toContain('needed');
       expect(html, `kiosk ${kiosk}`).not.toContain('The post');
       expect(html, `kiosk ${kiosk}`).not.toContain('The Quill');

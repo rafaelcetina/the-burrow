@@ -346,8 +346,9 @@ describe('the Undo layer, rendered and driven (review T7, S6)', () => {
       expect(layer.title()).toBe('Second picnic');
       await layer.at(T + 100 + UNDO_GUARD_MS);
       await layer.tap();
+      expect(layer.card()?.textContent).toContain('Not sure it was removed');
       expect(layer.card()?.textContent).toContain('No estoy seguro si se quitó');
-      expect(layer.card()?.textContent).not.toContain('Still on the family calendar');
+      expect(layer.card()?.textContent).not.toContain('Sigue en el calendario familiar');
       expect(layer.card()?.getAttribute('data-undone')).toBeNull();
     } finally {
       await layer.done();
@@ -365,8 +366,8 @@ describe('the Undo layer, rendered and driven (review T7, S6)', () => {
         expect(layer.undone).toEqual([offer().id]);
         expect(layer.card()?.getAttribute('data-voice-undo')).toBe('answered');
         expect(layer.card()?.textContent).toContain('No estoy seguro si se quitó');
-        expect(layer.card()?.textContent).toContain('may be off the calendar');
-        expect(layer.card()?.textContent).not.toContain('Still on the family calendar');
+        expect(layer.card()?.textContent).toContain('puede que ya no esté en el calendario');
+        expect(layer.card()?.textContent).not.toContain('Sigue en el calendario familiar');
         expect(layer.card()?.textContent).not.toContain('still on the calendar');
         expect(layer.card()?.getAttribute('data-undone')).toBeNull();
       } finally {
@@ -408,11 +409,11 @@ describe('the Undo layer, rendered and driven (review T7, S6)', () => {
       expect(layer.holding()).toEqual([]);
       await layer.read(offer());
       expect(layer.card()?.getAttribute('data-voice-undo')).toBe('open');
-      expect(layer.holding()).toEqual(['undo what Pat just added']);
+      expect(layer.holding()).toEqual(['deshacer lo que Pat acaba de agregar']);
       // Kept for its beat after the count: still one hold, never two.
       await layer.at(T + 10_000);
       expect(layer.card()?.getAttribute('data-voice-undo')).toBe('kept');
-      expect(layer.holding()).toEqual(['undo what Pat just added']);
+      expect(layer.holding()).toEqual(['deshacer lo que Pat acaba de agregar']);
       await layer.at(T + 10_000 + KEPT_MS);
       expect(layer.card()).toBeNull();
       expect(layer.holding()).toEqual([]);

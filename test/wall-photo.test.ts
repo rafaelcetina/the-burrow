@@ -40,7 +40,7 @@ describe('wall photo · caption', () => {
 describe('wall photo · rotate', () => {
   test('the card moves to the next slide on the Pensieve\'s own interval, and wraps', () => {
     expect(PHOTO_TURN_MS).toBe(PENSIEVE_TURN_MS);
-    expect(photoCard(BLOCK, 1)).toMatchObject({ caption: 'On this day, 2020' });
+    expect(photoCard(BLOCK, 1)).toMatchObject({ caption: 'En este día, 2020' });
     expect(photoCard(BLOCK, 2)).toMatchObject({ caption: 'En este día, 2018' });
   });
 });
@@ -54,9 +54,10 @@ describe('wall photo · empty', () => {
       expect(html).toContain('data-wall-card="photo"');
       expect(html).not.toContain('<img');
       expect(html).toContain('data-photo-fallback');
-      expect(html).toMatch(/The Burrow|photo/i);
+      expect(html).toMatch(/The Burrow|fotos/i);
     }
-    expect(photoCard({ ...BLOCK, slides: [] }, 0)).toMatchObject({ line: 'Todavía no hay fotos de este día.' });
+    expect(photoCard({ ...BLOCK, status: 'not_connected', slides: [] }, 0)).toMatchObject({ line: 'Pensieve aún no está conectado al servidor de fotos de la casa.' });
+    expect(photoCard({ ...BLOCK, slides: [] }, 0)).toMatchObject({ line: 'Aún no hay fotos de este día.' });
   });
 });
 

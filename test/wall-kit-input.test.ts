@@ -281,10 +281,10 @@ describe('the time picker holds a start, a length or all day (ISC-61, ISC-119)',
 
   test('the time in words, as the event card writes it', () => {
     expect(timeWords(DEFAULT_TIME)).toBe('6:30 – 7:30 p.m.');
-    expect(timeWords({ allDay: false, start: 10 * 60 + 30, length: 90 })).toBe('10:30 AM – 12:00 PM');
-    expect(timeWords({ allDay: false, start: 23 * 60 + 30, length: 60 })).toBe('11:30 PM – 12:30 AM the next day');
-    expect(timeWords({ ...DEFAULT_TIME, allDay: true })).toBe('all day');
-    expect([30, 60, 90, 120, 180, 135].map(lengthWords)).toEqual(['30 min', '1 hour', '1½ hours', '2 hours', '3 hours', '2 hours 15 min']);
+    expect(timeWords({ allDay: false, start: 10 * 60 + 30, length: 90 })).toBe('10:30 a.m. – 12:00 p.m.');
+    expect(timeWords({ allDay: false, start: 23 * 60 + 30, length: 60 })).toBe('11:30 p.m. – 12:30 a.m. al día siguiente');
+    expect(timeWords({ ...DEFAULT_TIME, allDay: true })).toBe('todo el día');
+    expect([30, 60, 90, 120, 180, 135].map(lengthWords)).toEqual(['30 min', '1 hora', '1½ horas', '2 horas', '3 horas', '2 horas 15 min']);
   });
 
   test('the hands point at the time and the hours sit round the face, twelve at the top', () => {

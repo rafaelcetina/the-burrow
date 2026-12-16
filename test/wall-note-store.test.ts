@@ -44,7 +44,7 @@ describe('the note\'s ink: the Owlery\'s points, a named pen, and the server\'s 
 
   test('five inks, each with its name and its token; no colour is written in the wall\'s source', () => {
     expect(NOTE_INKS.map((ink) => `${ink.label}:${ink.token}`)).toEqual([
-      'Black:--kit-note-black', 'Blue:--kit-note-blue', 'Red:--kit-note-red', 'Green:--kit-note-green', 'Gold:--kit-note-gold',
+      'Negro:--kit-note-black', 'Azul:--kit-note-blue', 'Rojo:--kit-note-red', 'Verde:--kit-note-green', 'Dorado:--kit-note-gold',
     ]);
     const tokens = source('design/tokens.css');
     for (const ink of NOTE_INKS) expect(tokens).toContain(`${ink.token}:`);

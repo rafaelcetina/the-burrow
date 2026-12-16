@@ -145,7 +145,7 @@ describe('the wall TV remote route', () => {
     expect((await press(app, { entity_id: HIDDEN, command: 'up' })).status).toBe(404);
     const bare = await press(app, { entity_id: BARE, command: 'up' });
     expect(bare.status).toBe(400);
-    expect(await bare.text()).toContain('that screen has no remote');
+    expect(await bare.text()).toContain('eso screen has no remote');
     expect((await press(app, { entity_id: TV, command: 'turn_off' })).status).toBe(400);
 
     expect(house.sent).toEqual([]);

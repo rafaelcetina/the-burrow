@@ -410,7 +410,7 @@ describe('ISC-116: a timer with no name', () => {
     expect(timerLabel(t('', 3600))).toBe('1 hora temporizador');
     expect(timerLabel(t('', 5400))).toBe('1 hora 30 minutos temporizador');
     expect(timerShortName(t('', 5400))).toBe('1 h 30 min');
-    expect(timerShortName(t('', 30))).toBe('30 sec');
+    expect(timerShortName(t('', 30))).toBe('30 seg');
     // A name is the family's word, capitalised, and never "timer timer".
     // Names are cleaned as a frame is read.
     expect(cleanTimerName('pasta')).toBe('Pasta');
@@ -1704,7 +1704,7 @@ describe('ISC-201: each unanswered alarm keeps its own ring time on the quiet no
       return { timers: alarms.map(([id]) => timer(id, id)), alarms: [oldest!, ...later] as [TimerRing, ...TimerRing[]], until: SIX_PM + 2 * DAY };
     };
     expect(missedWords(notice([['Pasta', SIX_PM], ['Tea', SIX_PM + DAY]]))).toEqual({ name: 'Pasta y Tea temporizadores', when: 'sonó a las 6:00 p.m.' });
-    expect(missedWords(notice([['Pasta', SIX_PM], ['Tea', SIX_PM + 30_000], ['Rice', SIX_PM + 15 * 60_000]]))).toEqual({ name: 'Pasta, Tea y Rice timers', when: 'sonó a las 6:00 y a las 6:15 p.m.' });
+    expect(missedWords(notice([['Pasta', SIX_PM], ['Tea', SIX_PM + 30_000], ['Rice', SIX_PM + 15 * 60_000]]))).toEqual({ name: 'Pasta, Tea y Rice temporizadores', when: 'sonó a las 6:00 y a las 6:15 p.m.' });
   });
 });
 
