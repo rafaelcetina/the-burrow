@@ -4,6 +4,8 @@
  * a Pi set up elsewhere, or a laptop on the road, still shows the house's own clock.
  */
 
+import { formatClockParts, formatLongDate, t } from '../../../../shared/i18n/index.ts';
+
 let configuredHouseTz: string | null = null;
 
 export function houseTimeZone(): string {
@@ -44,32 +46,13 @@ export const CLOCK_TICK_MS = 15_000;
 /** No answer from the Burrow for this long, and the board says so in words. */
 export const LOST_AFTER_MS = 5 * 60_000;
 
-const timeFormatters = new Map<string, Intl.DateTimeFormat>();
-const dateFormatters = new Map<string, Intl.DateTimeFormat>();
 const dayFormatters = new Map<string, Intl.DateTimeFormat>();
-
-function getTimeFormatter(zone: string): Intl.DateTimeFormat {
-  let fmt = timeFormatters.get(zone);
-  if (!fmt) {
-    fmt = new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: 'numeric', minute: '2-digit', hour12: true });
-    timeFormatters.set(zone, fmt);
-  }
-  return fmt;
-}
-
-function getDateFormatter(zone: string): Intl.DateTimeFormat {
-  let fmt = dateFormatters.get(zone);
-  if (!fmt) {
-    fmt = new Intl.DateTimeFormat('en-GB', { timeZone: zone, weekday: 'long', day: 'numeric', month: 'long' });
-    dateFormatters.set(zone, fmt);
-  }
-  return fmt;
-}
 
 function getDayFormatter(zone: string): Intl.DateTimeFormat {
   let fmt = dayFormatters.get(zone);
   if (!fmt) {
-    fmt = new Intl.DateTimeFormat('en-US', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' });
+    // Machine day key: always en-CA shaped YYYY-MM-DD.
+    fmt = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' });
     dayFormatters.set(zone, fmt);
   }
   return fmt;
@@ -84,17 +67,13 @@ export function houseDay(now: Date): string {
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
-export type HouseClock = { time: string; half: 'AM' | 'PM'; date: string };
+export type HouseClock = { time: string; half: string; date: string };
 
 export function houseClock(now: Date): HouseClock {
   const zone = houseTimeZone();
   HOUSE_TZ = zone;
-  const parts = getTimeFormatter(zone).formatToParts(now);
-  const hour = parts.find((part) => part.type === 'hour')?.value ?? '';
-  const minute = parts.find((part) => part.type === 'minute')?.value ?? '';
-  const period = (parts.find((part) => part.type === 'dayPeriod')?.value ?? '').toUpperCase();
-  // en-GB writes "Saturday 21 November"; strip the comma some engines put after the weekday.
-  return { time: `${hour}:${minute}`, half: period.startsWith('P') ? 'PM' : 'AM', date: getDateFormatter(zone).format(now).replace(',', '') };
+  const { time, half } = formatClockParts(now, zone);
+  return { time, half, date: formatLongDate(now, zone) };
 }
 
 /**
@@ -105,7 +84,7 @@ export function houseClock(now: Date): HouseClock {
  */
 export function houseLostLine(heardAt: number | null, openedAt: number, now: number): string | null {
   if (now - (heardAt ?? openedAt) < LOST_AFTER_MS) return null;
-  if (heardAt === null) return 'Never heard from the house';
+  if (heardAt === null) return t('brand.neverHeard');
   const { time, half } = houseClock(new Date(heardAt));
-  return `Lost the house · last heard ${time} ${half}`;
+  return t('brand.lostHouse', { time: `${time} ${half}` });
 }

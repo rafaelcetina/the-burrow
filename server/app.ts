@@ -36,6 +36,7 @@ import { readBranding } from './seed.ts';
 import { hasUntrustedProxyHeader, inNets } from './lib/nets.ts';
 import { houseTimeZone } from './modules/calendar/time.ts';
 import { isDemoMode, isMapDemo, withRequestDemoMode } from './demo/index.ts';
+import { locale as houseLocale } from '../shared/i18n/locale.ts';
 
 /**
  * EVERY module that can put a media id in its own tables, and its verdict on
@@ -663,6 +664,16 @@ export function stampTheme(html: string, theme: string): string {
   );
 }
 
+/** Stamp the house UI language onto `<html lang>` (es-MX default; tests may force en). */
+export function stampHtmlLang(html: string, lang: string): string {
+  const word = /^[a-z]{2}(-[A-Za-z0-9]+)*$/.test(lang) ? lang : 'es';
+  return html.replace(/<html\b[^>]*>/i, (tag) =>
+    /\slang="[^"]*"/i.test(tag)
+      ? tag.replace(/\slang="[^"]*"/i, ` lang="${word}"`)
+      : tag.replace(/>$/, ` lang="${word}">`),
+  );
+}
+
 export function staticFile(path: string, clientRoot = CLIENT_DIST, theme: () => string = () => EVERYDAY.theme): Response {
   if (!existsSync(clientRoot)) {
     return new Response(
@@ -684,10 +695,13 @@ export function staticFile(path: string, clientRoot = CLIENT_DIST, theme: () => 
   const rawHtml = ext === '.html' ? stampTheme(readFileSync(target, 'utf8'), theme()) : null;
   const body =
     rawHtml !== null
-      ? rawHtml.replace(/<html\b[^>]*>/i, (tag) =>
-          /\sdata-tz="[^"]*"/i.test(tag)
-            ? tag.replace(/\sdata-tz="[^"]*"/i, ` data-tz="${houseTimeZone()}"`)
-            : tag.replace(/>$/, ` data-tz="${houseTimeZone()}">`),
+      ? stampHtmlLang(
+          rawHtml.replace(/<html\b[^>]*>/i, (tag) =>
+            /\sdata-tz="[^"]*"/i.test(tag)
+              ? tag.replace(/\sdata-tz="[^"]*"/i, ` data-tz="${houseTimeZone()}"`)
+              : tag.replace(/>$/, ` data-tz="${houseTimeZone()}">`),
+          ),
+          houseLocale() === 'en' ? 'en' : 'es',
         )
       : readFileSync(target);
   return new Response(body, {
