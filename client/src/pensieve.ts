@@ -177,7 +177,9 @@ export function pensieveHomeRow(widget: PensieveWidget, now: Date = new Date()):
   const lead = strip[0]!;
   const dayYears = [...new Set([...(Array.isArray(widget.dayYears) ? widget.dayYears : []), ...years.map((entry) => entry.year)])]
     .sort((a, b) => a - b);
-  const span = dayYears.length > 1 ? `, ${dayYears[0]} to ${dayYears.at(-1)}` : `, ${dayYears[0]}`;
+  const span = dayYears.length > 1
+    ? t('portal.pensieve.yearSpan', { from: dayYears[0]!, to: dayYears.at(-1)! })
+    : t('portal.pensieve.yearOnly', { year: dayYears[0]! });
   const stale = staleLine(widget.status, widget.asOf, now);
   const who = namesLine(lead.item.people);
   const ago = agoWords(lead.year, now.getFullYear());

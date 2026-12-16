@@ -260,6 +260,8 @@ const tree = {
     nYearsAgo: ['{n} years ago', 'hace {n} años'],
     oneYearOfDay: ['one year of this day', 'un año de este día'],
     nYearsOfDay: ['{n} years of this day', '{n} años de este día'],
+    yearSpan: [', {from} to {to}', ', {from} a {to}'],
+    yearOnly: [', {year}', ', {year}'],
     and: ['and', 'y'],
     andNMore: ['and {n} more', 'y {n} más'],
   },
