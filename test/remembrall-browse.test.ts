@@ -148,7 +148,7 @@ describe('ISC-64 · adding a single card offers Anki\'s three stock types', () =
     const add = (slug: string, kind: string, fields: unknown) => h.call(LEO, 'POST', `/study/decks/${slug}/notes`, { kind, fields });
     expect((await add('catechism', 'verse', { front: 'x' })).status).toBe(400);
     expect((await add('catechism', 'basic', { front: '  ', back: 'x' })).body.message).toBe('Front is empty');
-    expect((await add('catechism', 'cloze', { text: 'no blank here' })).body.message).toBe('a Cloze card needs at least one {{c1::...}} blank in Text');
+    expect((await add('catechism', 'cloze', { text: 'no blank here' })).body.message).toBe('a Cloze card needs al menos one {{c1::...}} blank in Text');
     expect((await add('catechism', 'basic', { front: '{{c1::x}}', back: '' })).status).toBe(400);
     expect((await add('catechism', 'basic', { front: 'x', back: 'y', extra: 'z' })).status).toBe(400);
     expect((await add('family-verses', 'basic', { front: 'x', back: 'y' })).body.message).toBe('Family Verses takes its cards through Add a verse');
@@ -168,22 +168,22 @@ describe('ISC-17 · Browse, the screen (P8b)', () => {
       // Every deck in the house, each with its one control: she studies none of them.
       const shown = textOf(s.html());
       for (const name of ['Family Verses', 'Catechism', 'Recitation']) expect(shown).toContain(name);
-      expect(controlsOf(s.html()).filter((c) => c.startsWith('button:'))).toEqual(['button:Start studying', 'button:Start studying', 'button:Start studying']);
-      expect(shown).not.toContain('Stop studying');
+      expect(controlsOf(s.html()).filter((c) => c.startsWith('button:'))).toEqual(['button:Empezar a estudiar', 'button:Empezar a estudiar', 'button:Empezar a estudiar']);
+      expect(shown).not.toContain('Dejar de estudiar');
 
       // Start studying Recitation: one request, and the deck carries the word Studying.
-      await s.press('Start studying Recitation');
+      await s.press('Empezar a estudiar Recitation');
       expect(h.sent.filter((x) => x.method !== 'GET')).toMatchObject([
         { method: 'POST', path: '/api/m/scriptorium/study/decks/recitation/members', body: { studying: true }, status: 200 },
       ]);
-      expect(textOf(s.html())).toContain('Recitation Studying');
+      expect(textOf(s.html())).toContain('Recitation Estudiando');
       expect((await h.call(NORA, 'GET', '/study/decks')).body.decks.map((d: any) => d.name)).toEqual(['Recitation']);
 
       // Stop studying: off her list again.
-      await s.press('Stop studying Recitation');
+      await s.press('Dejar de estudiar Recitation');
       expect((await h.call(NORA, 'GET', '/study/decks')).body.decks).toEqual([]);
-      expect(textOf(s.html())).not.toContain('Studying');
-      await s.press('Decks');
+      expect(textOf(s.html())).not.toContain('Estudiando');
+      await s.press('Mazos');
       expect(went).toEqual(['/remembrall']);
     } finally {
       h.restore();
@@ -201,20 +201,20 @@ describe('ISC-17 · Browse, the screen (P8b)', () => {
       return s;
     };
     try {
-      expect(controlsOf((await open(MAYA)).html())).toEqual(['a:Decks', 'a:Add', 'button:Stop studying', 'a:Add a verse', 'button:Stop studying']);
+      expect(controlsOf((await open(MAYA)).html())).toEqual(['a:Mazos', 'a:Agregar', 'button:Dejar de estudiar', 'a:Agregar versículo', 'button:Dejar de estudiar']);
       const parent = (await open(ALEX)).html();
       expect(controlsOf(parent)).toEqual([
-        'a:Decks',
-        'a:Options', 'a:Add', 'button:Start studying',
-        'a:Options', 'a:Verse order', 'a:Add a verse', 'a:Waiting for a parent', 'button:Start studying',
+        'a:Mazos',
+        'a:Opciones', 'a:Agregar', 'button:Empezar a estudiar',
+        'a:Opciones', 'a:Orden de versículos', 'a:Agregar versículo', 'a:Esperando a un adulto', 'button:Empezar a estudiar',
       ]);
       for (const path of ['family-verses/options', 'family-verses/order', 'family-verses/add', 'family-verses/waiting', 'catechism/options', 'catechism/add']) {
         expect(parent).toContain(`href="/remembrall/decks/${path}"`);
       }
       // A parent stops a girl's deck for her: the request names her, and only her list changes.
       const forMaya = await open(ALEX, MAYA);
-      expect(controlsOf(forMaya.html()).filter((c) => c.startsWith('button:'))).toEqual(['button:Stop studying', 'button:Stop studying']);
-      await forMaya.press('Stop studying Catechism');
+      expect(controlsOf(forMaya.html()).filter((c) => c.startsWith('button:'))).toEqual(['button:Dejar de estudiar', 'button:Dejar de estudiar']);
+      await forMaya.press('Dejar de estudiar Catechism');
       expect(h.sent.filter((x) => x.method === 'POST')).toMatchObject([
         { path: `/api/m/scriptorium/study/decks/catechism/members?user=${MAYA}`, body: { studying: false }, status: 200 },
       ]);

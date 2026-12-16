@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { api, call, type StudyOptions, type StudyOptionsChange, type StudyOptionsReply } from '../../api.ts';
 import { kept } from '../../kept.ts';
 import { goTo, REMEMBRALL_PATHS } from './paths.ts';
+import { BRAND, COMMON } from '../../../../shared/ui-es.ts';
 
 /**
  * Deck options (P8b): Anki's deck-options page with Anki's section and field names
@@ -50,16 +51,16 @@ const whole = (lo: number, hi: number) => (raw: string) => (/^\d+$/.test(raw.tri
 
 /** Each box, Anki's bounds (the server's `checkOptions`), and what it says when it cannot be saved. */
 export const CHECKS: Record<NumberKey | StepsKey, { read: (raw: string) => number | number[] | undefined; say: string }> = {
-  new_per_day: { read: whole(0, 9999), say: 'Needs a whole number, 0 or more' },
-  reviews_per_day: { read: whole(0, 9999), say: 'Needs a whole number, 0 or more' },
-  leech_threshold: { read: whole(1, 99), say: 'Needs a whole number from 1 to 99' },
+  new_per_day: { read: whole(0, 9999), say: 'Necesita un número entero, 0 o más' },
+  reviews_per_day: { read: whole(0, 9999), say: 'Necesita un número entero, 0 o más' },
+  leech_threshold: { read: whole(1, 99), say: 'Necesita un número entero de 1 a 99' },
   desired_retention: {
     read: (raw) => (/^\d*\.?\d+$/.test(raw.trim()) && Number(raw) >= 0.7 && Number(raw) <= 0.99 ? Number(raw) : undefined),
-    say: 'Needs a number from 0.70 to 0.99',
+    say: 'Necesita un número de 0.70 a 0.99',
   },
-  max_interval_days: { read: whole(1, 36500), say: 'Needs a whole number of days from 1 to 36500' },
-  learning_steps: { read: readSteps, say: 'Needs steps like 1m 10m' },
-  relearning_steps: { read: readSteps, say: 'Needs steps like 10m' },
+  max_interval_days: { read: whole(1, 36500), say: 'Necesita un número entero de días de 1 a 36500' },
+  learning_steps: { read: readSteps, say: 'Necesita pasos como 1m 10m' },
+  relearning_steps: { read: readSteps, say: 'Necesita pasos como 10m' },
 };
 
 /** A person's box: blank is the deck's number, else a whole number from 0 to 9999. */
@@ -120,12 +121,18 @@ export type DeckOptionsViewProps = {
   onSave: () => void;
 };
 
-const STATUS: Record<SaveState, string> = { clean: '', dirty: 'Not saved', sending: 'Saving', saved: 'Saved.', failed: 'Not saved: that did not reach the Burrow. Try again.' };
+const STATUS: Record<SaveState, string> = {
+  clean: '',
+  dirty: 'Sin guardar',
+  sending: 'Guardando…',
+  saved: 'Guardado.',
+  failed: `Sin guardar: eso no llegó a ${BRAND.burrow}. ${COMMON.tryAgain}.`,
+};
 
 function Back({ go }: { go: (to: string) => void }) {
   const decks = REMEMBRALL_PATHS.decks();
   return (
-    <a className="ak-link ak-back" href={decks} onClick={goTo(go, decks)}>Decks</a>
+    <a className="ak-link ak-back" href={decks} onClick={goTo(go, decks)}>Mazos</a>
   );
 }
 
@@ -135,15 +142,15 @@ export function DeckOptionsView(p: DeckOptionsViewProps) {
   const deck = reply.deck.name;
   if (!reply.may_change) {
     return (
-      <section className="ak-page" aria-label={`Options for ${deck}`}>
+      <section className="ak-page" aria-label={`Opciones de ${deck}`}>
         <div className="ak-page-head">
           <Back go={p.go} />
-          <h1 className="ak-page-title">Options for {deck}</h1>
+          <h1 className="ak-page-title">Opciones de {deck}</h1>
         </div>
         <section className="card ak-refuse">
-          <p className="ak-tag">Parents only</p>
-          <p className="ak-refuse-line">Only Daddy or Mommy can change a deck's options.</p>
-          <p className="meta">Your pace on {deck} is set by a parent.</p>
+          <p className="ak-tag">Solo papás y mamás</p>
+          <p className="ak-refuse-line">Solo papá o mamá puede cambiar las opciones de un mazo.</p>
+          <p className="meta">Tu ritmo en {deck} lo fija un adulto.</p>
         </section>
       </section>
     );
@@ -172,17 +179,17 @@ export function DeckOptionsView(p: DeckOptionsViewProps) {
     <div className="ak-field">
       <label htmlFor={`do-${key}`}>{label}</label>
       <span className="do-onoff">
-        <span className="do-word">{draft[key] ? 'On' : 'Off'}</span>
+        <span className="do-word">{draft[key] ? 'Sí' : 'No'}</span>
         <input className="ak-check" id={`do-${key}`} type="checkbox" checked={draft[key]} onChange={(e) => p.onField(key, e.target.checked)} />
       </span>
     </div>
   );
-  const status = bad.size > 0 ? 'Fix the marked box' : STATUS[p.state];
+  const status = bad.size > 0 ? 'Corrige el campo marcado' : STATUS[p.state];
   return (
-    <section className="ak-page" aria-label={`Options for ${deck}`}>
+    <section className="ak-page" aria-label={`Opciones de ${deck}`}>
       <div className="ak-page-head">
         <Back go={p.go} />
-        <h1 className="ak-page-title">Options for {deck}</h1>
+        <h1 className="ak-page-title">Opciones de {deck}</h1>
       </div>
       <form
         className="ak-form"
@@ -194,30 +201,30 @@ export function DeckOptionsView(p: DeckOptionsViewProps) {
       >
         {/* Locked while a Save is on its way: the reload after it would overwrite a change made then. */}
         <fieldset className="ak-fieldset" disabled={p.state === 'sending'}>
-        <section className="card do-top" aria-label="Preset">
+        <section className="card do-top" aria-label="Plantilla">
           <div className="do-preset">
-            <label className="pvisually-hidden" htmlFor="do-preset">Preset</label>
+            <label className="pvisually-hidden" htmlFor="do-preset">Plantilla</label>
             <select className="ak-select" id="do-preset" value={reply.options.preset_name} onChange={() => {}}>
               <option>{reply.options.preset_name}</option>
             </select>
-            <span className="meta">used by 1 deck</span>
+            <span className="meta">la usa 1 mazo</span>
           </div>
           <div className="do-savebar">
-            <p className="do-who"><span className="ak-tag">Parents only</span><span>Only parents can change these.</span></p>
+            <p className="do-who"><span className="ak-tag">Solo papás y mamás</span><span>Solo los adultos pueden cambiar esto.</span></p>
             <span className="do-save">
               <span className="do-status" role="status">{status && <b>{status}</b>}</span>
-              <button className="ak-btn primary" type="submit" disabled={bad.size > 0 || p.state === 'sending' || p.state === 'clean' || p.state === 'saved'}>Save</button>
+              <button className="ak-btn primary" type="submit" disabled={bad.size > 0 || p.state === 'sending' || p.state === 'clean' || p.state === 'saved'}>{COMMON.save}</button>
             </span>
           </div>
         </section>
 
         <section className="card ak-section" aria-labelledby="do-s-daily">
-          <h2 id="do-s-daily">Daily Limits</h2>
-          {field('new_per_day', 'New cards/day')}
-          {field('reviews_per_day', 'Maximum reviews/day')}
+          <h2 id="do-s-daily">Límites diarios</h2>
+          {field('new_per_day', 'Tarjetas nuevas/día')}
+          {field('reviews_per_day', 'Repasos máximos/día')}
           <div className="do-people-head">
-            <p className="do-people-title">This person's new cards/day <span className="ak-tag">Burrow</span></p>
-            <p className="meta">A number here is for that person on {deck} only. Left blank, they get the deck's <b>{deckNew}</b>.</p>
+            <p className="do-people-title">Tarjetas nuevas/día de esta persona <span className="ak-tag">{BRAND.burrow}</span></p>
+            <p className="meta">Un número aquí es solo para esa persona en {deck}. Si lo dejas en blanco, recibe <b>{deckNew}</b> del mazo.</p>
           </div>
           {reply.people.map((person) => {
             const raw = draft.people[person.id] ?? '';
@@ -227,39 +234,39 @@ export function DeckOptionsView(p: DeckOptionsViewProps) {
               <div key={person.id} className={`ak-field do-person${value === undefined ? ' is-bad' : value !== null ? ' is-own' : ''}`}>
                 <label htmlFor={id} className="do-name">
                   {person.name}
-                  {person.parent && <small>parent</small>}
+                  {person.parent && <small>adulto</small>}
                 </label>
                 <input className="ak-input" id={id} type="number" inputMode="numeric" min={0} max={9999} step={1} value={raw} onChange={(e) => p.onPerson(person.id, e.target.value)} />
                 <p className="meta ak-field-note">
                   <span className="do-state">
-                    {value === undefined ? 'Needs a whole number, 0 or more' : value === null ? `Deck default: ${deckNew} a day` : `Own number: ${value} a day (deck: ${deckNew})`}
+                    {value === undefined ? 'Necesita un número entero, 0 o más' : value === null ? `Predeterminado del mazo: ${deckNew} al día` : `Número propio: ${value} al día (mazo: ${deckNew})`}
                   </span>
                   {raw !== '' && (
-                    <button className="ak-link" type="button" aria-label={`Use deck default for ${person.name}`} onClick={() => p.onPerson(person.id, '')}>
-                      Use deck default
+                    <button className="ak-link" type="button" aria-label={`Usar el predeterminado del mazo para ${person.name}`} onClick={() => p.onPerson(person.id, '')}>
+                      Usar el del mazo
                     </button>
                   )}
                 </p>
               </div>
             );
           })}
-          {reply.people.length === 0 && <p className="meta do-foot">Nobody studies {deck} yet.</p>}
+          {reply.people.length === 0 && <p className="meta do-foot">Nadie estudia {deck} todavía.</p>}
         </section>
 
         <section className="card ak-section" aria-labelledby="do-s-new">
-          <h2 id="do-s-new">New Cards</h2>
-          {field('learning_steps', 'Learning steps', { steps: true })}
+          <h2 id="do-s-new">Tarjetas nuevas</h2>
+          {field('learning_steps', 'Pasos de aprendizaje', { steps: true })}
         </section>
 
         <section className="card ak-section" aria-labelledby="do-s-lapses">
-          <h2 id="do-s-lapses">Lapses</h2>
-          {field('relearning_steps', 'Relearning steps', { steps: true })}
-          {field('leech_threshold', 'Leech threshold')}
+          <h2 id="do-s-lapses">Olvidos</h2>
+          {field('relearning_steps', 'Pasos de reaprendizaje', { steps: true })}
+          {field('leech_threshold', 'Umbral leech')}
           <div className="ak-field">
-            <label htmlFor="do-leech_action">Leech action</label>
+            <label htmlFor="do-leech_action">Acción leech</label>
             <select className="ak-select" id="do-leech_action" value={draft.leech_action} onChange={(e) => p.onField('leech_action', e.target.value)}>
-              <option value="tag">Tag Only</option>
-              <option value="suspend">Suspend Card</option>
+              <option value="tag">Solo etiqueta</option>
+              <option value="suspend">Suspender tarjeta</option>
             </select>
           </div>
         </section>
@@ -268,21 +275,21 @@ export function DeckOptionsView(p: DeckOptionsViewProps) {
           <h2 id="do-s-fsrs">FSRS</h2>
           <div className="ak-field">
             <span className="ak-field-label">FSRS</span>
-            <span className="do-value">On</span>
+            <span className="do-value">Sí</span>
           </div>
-          {field('desired_retention', 'Desired retention', { decimal: true })}
+          {field('desired_retention', 'Retención deseada', { decimal: true })}
         </section>
 
         <section className="card ak-section" aria-labelledby="do-s-bury">
-          <h2 id="do-s-bury">Burying</h2>
-          {flag('bury_new', 'Bury new siblings')}
-          {flag('bury_reviews', 'Bury review siblings')}
-          {flag('bury_interday', 'Bury interday learning siblings')}
+          <h2 id="do-s-bury">Enterrar</h2>
+          {flag('bury_new', 'Enterrar hermanas nuevas')}
+          {flag('bury_reviews', 'Enterrar hermanas de repaso')}
+          {flag('bury_interday', 'Enterrar hermanas de aprendizaje interdiario')}
         </section>
 
         <section className="card ak-section" aria-labelledby="do-s-adv">
-          <h2 id="do-s-adv">Advanced</h2>
-          {field('max_interval_days', 'Maximum interval')}
+          <h2 id="do-s-adv">Avanzado</h2>
+          {field('max_interval_days', 'Intervalo máximo')}
         </section>
         </fieldset>
       </form>
@@ -339,14 +346,14 @@ export function DeckOptions({ slug, go }: { slug: string; go: (to: string) => vo
 
   if (!reply || !draft) {
     return (
-      <section className="ak-page" aria-label="Deck options">
+      <section className="ak-page" aria-label="Opciones del mazo">
         {loadFailed ? (
           <p className="ak-failed" role="alert">
-            The deck's options did not load.{' '}
-            <button className="ak-link" type="button" onClick={() => void load().catch(() => {})}>Try again</button>
+            No se cargaron las opciones del mazo.{' '}
+            <button className="ak-link" type="button" onClick={() => void load().catch(() => {})}>{COMMON.tryAgain}</button>
           </p>
         ) : (
-          <p className="ak-loading" role="status">Opening the deck's options</p>
+          <p className="ak-loading" role="status">Abriendo las opciones del mazo…</p>
         )}
       </section>
     );
