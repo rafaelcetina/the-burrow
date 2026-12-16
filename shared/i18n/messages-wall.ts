@@ -6,6 +6,13 @@
 type DeepStrings<T> = { [K in keyof T]: T[K] extends string ? string : DeepStrings<T[K]> };
 
 export const wallUiEn = {
+  dock: {
+    label: "The wall's doors",
+    day: { label: 'THE DAY', sub: 'calendar · photos' },
+    family: { label: 'FAMILY', sub: 'tasks · verses' },
+    pat: { label: 'PAT', sub: 'say "Hey Pat" or tap' },
+    house: { label: 'THE HOUSE', sub: 'the Map · lights · spells' },
+  },
   music: {
     title: 'Music',
     notSure: 'Not sure what is playing',
@@ -25,25 +32,6 @@ export const wallUiEn = {
     roomsN: 'Rooms · {n}',
     roomPlusOne: '{name} + 1 room',
     roomPlusN: '{name} + {n} rooms',
-  },
-  dock: {
-    label: 'The wall\'s doors',
-    day: {
-      label: 'THE DAY',
-      sub: 'calendar · photos',
-    },
-    family: {
-      label: 'FAMILY',
-      sub: 'tasks · verses',
-    },
-    house: {
-      label: 'THE HOUSE',
-      sub: 'the Map · lights · spells',
-    },
-    pat: {
-      label: 'PAT',
-      sub: 'say "Hey Pat" or tap',
-    },
   },
   photo: {
     aria: 'A family photo',
@@ -156,6 +144,13 @@ export const wallUiEn = {
 export type WallUiMessages = DeepStrings<typeof wallUiEn>;
 
 export const wallUiEs: WallUiMessages = {
+  dock: {
+    label: 'Las puertas de la pared',
+    day: { label: 'EL DÍA', sub: 'calendario · fotos' },
+    family: { label: 'FAMILIA', sub: 'tareas · versículos' },
+    pat: { label: 'PAT', sub: 'di «Oye Pat» o toca' },
+    house: { label: 'LA CASA', sub: 'el Mapa · luces · hechizos' },
+  },
   music: {
     title: 'Música',
     notSure: 'No sabemos qué está sonando',
@@ -175,25 +170,6 @@ export const wallUiEs: WallUiMessages = {
     roomsN: 'Cuartos · {n}',
     roomPlusOne: '{name} + 1 cuarto',
     roomPlusN: '{name} + {n} cuartos',
-  },
-  dock: {
-    label: 'Las puertas de la pared',
-    day: {
-      label: 'EL DÍA',
-      sub: 'calendario · fotos',
-    },
-    family: {
-      label: 'FAMILIA',
-      sub: 'tareas · versículos',
-    },
-    house: {
-      label: 'LA CASA',
-      sub: 'el Mapa · luces · hechizos',
-    },
-    pat: {
-      label: 'PAT',
-      sub: 'di "Hey Pat" o toca',
-    },
   },
   photo: {
     aria: 'Una foto de la familia',

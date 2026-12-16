@@ -1,3 +1,4 @@
+import { locale, t, weekdayNames } from './i18n/index.ts';
 export type TaskRule = {
   freq: 'once';
   date?: string;
@@ -22,8 +23,11 @@ export type TaskRule = {
   weekday: number;
   until?: string;
 };
-const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const ordinals = ['last', 'first', 'second', 'third', 'fourth', 'fifth'];
+const daysEn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const ordinalsEn = ['last', 'first', 'second', 'third', 'fourth', 'fifth'];
+const ordinalsEs = ['último', 'primer', 'segundo', 'tercer', 'cuarto', 'quinto'];
+function days() { return weekdayNames('long'); }
+function ordinals() { return locale() === 'en' ? ordinalsEn : ordinalsEs; }
 export function ruleSignature(rule:TaskRule):string {
   if(rule.freq==='once')return JSON.stringify(['once',rule.date??null]);
   const details=rule.freq==='weekly'?[...rule.weekdays].sort():rule.freq==='monthly'?('monthday' in rule?[rule.monthday]:[rule.ordinal,rule.weekday]):[];
@@ -31,22 +35,28 @@ export function ruleSignature(rule:TaskRule):string {
 }
 export function ruleWords(rule: TaskRule): string {
   if (rule.freq === 'once')
-    return rule.date ? `once on ${rule.date}` : 'once';
+    return rule.date ? t('tasks.onceOn', { date: rule.date }) : t('tasks.once');
   let words: string;
   const n = rule.interval;
+  const dayNames = days();
+  const ord = ordinals();
   if (rule.freq === 'daily')
-    words = n === 1 ? 'every day' : n === 2 ? 'every other day' : `every ${n} days`;
+    words = n === 1 ? t('tasks.everyDay') : n === 2 ? t('tasks.everyOtherDay') : t('tasks.everyNDays', { n });
   else if (rule.freq === 'weekly') {
     if (n === 1 && JSON.stringify(rule.weekdays) === '[1,2,3,4,5]')
-      words = 'weekdays';
-    else
-      words = `${n === 1 ? 'every' : n === 2 ? 'every other' : `every ${n} weeks on`} ${rule.weekdays.map(d => days[d]).join(' and ')}`;
+      words = t('tasks.weekdays');
+    else {
+      const prefix = n === 1 ? t('tasks.every') : n === 2 ? t('tasks.everyOther') : t('tasks.everyNWeeksOn', { n });
+      words = `${prefix} ${rule.weekdays.map(d => dayNames[d]).join(` ${t('tasks.and')} `)}`;
+    }
   }
   else {
-    const prefix = n === 1 ? 'every month' : `every ${n} months`;
-    words = 'monthday' in rule ? `${prefix} on day ${rule.monthday}` : `${prefix} on the ${ordinals[rule.ordinal === -1 ? 0 : rule.ordinal]} ${days[rule.weekday]}`;
+    const prefix = n === 1 ? t('tasks.everyMonth') : t('tasks.everyNMonths', { n });
+    words = 'monthday' in rule
+      ? `${prefix} ${t('tasks.onDay', { n: rule.monthday })}`
+      : `${prefix} ${t('tasks.onThe', { ordinal: ord[rule.ordinal === -1 ? 0 : rule.ordinal], weekday: dayNames[rule.weekday] })}`;
   }
-  return words + (rule.until ? ` until ${rule.until}` : '');
+  return words + (rule.until ? ` ${t('tasks.until')} ${rule.until}` : '');
 }
 export function parseRule(input: string): TaskRule {
   const text = input.trim().replace(/\s+/g, ' ');
@@ -66,11 +76,11 @@ export function parseRule(input: string): TaskRule {
     rule = { freq: 'weekly', interval: 1, weekdays: [1, 2, 3, 4, 5] };
   else if ((m = body!.match(/^every( other| \d+ weeks on)? (Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)( and (Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday))*$/))) {
     const prefix = m[1] ?? '';
-    rule = { freq: 'weekly', interval: prefix === '' ? 1 : prefix === ' other' ? 2 : Number(prefix.trim().split(' ')[0]), weekdays: body!.slice(('every' + prefix + ' ').length).split(' and ').map(d => days.indexOf(d)) };
+    rule = { freq: 'weekly', interval: prefix === '' ? 1 : prefix === ' other' ? 2 : Number(prefix.trim().split(' ')[0]), weekdays: body!.slice(('every' + prefix + ' ').length).split(' and ').map(d => daysEn.indexOf(d)) };
   }
   else if ((m = body!.match(/^every (month|\d+ months) on (day (\d+)|the (last|first|second|third|fourth|fifth) (Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday))$/))) {
     const interval = m[1] === 'month' ? 1 : Number(m[1]!.split(' ')[0]);
-    rule = m[3] ? { freq: 'monthly', interval, monthday: Number(m[3]) } : { freq: 'monthly', interval, ordinal: m[4] === 'last' ? -1 : ordinals.indexOf(m[4]!), weekday: days.indexOf(m[5]!) };
+    rule = m[3] ? { freq: 'monthly', interval, monthday: Number(m[3]) } : { freq: 'monthly', interval, ordinal: m[4] === 'last' ? -1 : ordinalsEn.indexOf(m[4]!), weekday: daysEn.indexOf(m[5]!) };
   }
   else
     throw new Error('choose how often in plain words');
