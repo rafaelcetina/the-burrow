@@ -2,10 +2,10 @@
  * THE WALL FITS ITS SCREEN (Pensieve C30, 2026-10-31).
  *
  * Since 2026-11-21 (ISA Phase 55) the kitchen wall is one 1920x1080 screen hung
- * wide, drawn as a fixed stage scaled to the window, so nothing calls
- * `applyWallFit` on the whole page any more. `fitZoom` lives on: each pane behind
- * the wall's doors fits itself with it (`wall/views/WallFit.tsx`). What follows
- * is the rule as it was written for the tall screen that wall replaced.
+ * wide, drawn as a fixed stage scaled to the window (`wall/stage-scale.ts`), so
+ * nothing calls `applyWallFit` on the whole page any more. `fitZoom` lives on:
+ * each pane behind the wall's doors fits itself with it (`wall/views/WallFit.tsx`).
+ * What follows is the rule as it was written for the tall screen that wall replaced.
  *
  * The kitchen wall was a 1200×1920 screen nobody scrolls. How tall its blocks
  * are depends on the day (a long verse, five Telly rows, six task cards), so

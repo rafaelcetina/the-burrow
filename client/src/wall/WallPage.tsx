@@ -11,7 +11,7 @@ function seasonFromDocument(): SeasonPayload {
   const theme = document.documentElement.dataset.theme;
   return isSeasonTheme(theme) ? { name: 'christmas', theme } : BASE_SEASON;
 }
-import { WALL_H, WALL_W, type WallDoor, type WallPanel, type WallView, type WallViewHostProps } from './contract.ts';
+import { type WallDoor, type WallPanel, type WallView, type WallViewHostProps } from './contract.ts';
 import { HomeBoard } from './home/HomeBoard.tsx';
 import { CLOCK_TICK_MS, houseDay, houseLostLine } from './home/header.ts';
 import { createPanelReader, todaysPanel } from './home/reader.ts';
@@ -26,6 +26,7 @@ import { FrontPage, READY as FRONT_PAGE_READY } from './front/FrontPage.tsx';
 import { WallFacesProvider } from './people/faces.tsx';
 import { wallPlacesOn, wallPlacesToday } from './home/places.ts';
 import { VoiceUndoLayer } from './views/add-event/VoiceUndo.tsx';
+import { stageScale, watchWallViewport } from './stage-scale.ts';
 import './wall.css';
 
 /** A view the stage shows under everything: the home board or a door, never the memories viewer. */
@@ -49,11 +50,6 @@ function readReloadedFor(): FreshReloaded | null {
 function writeReloadedFor(attempt: string): void {
   const note: FreshReloaded = { attempt, at: Date.now() };
   try { window.sessionStorage.setItem(RELOADED_FOR, JSON.stringify(note)); } catch { /* storage refused: the reload still goes */ }
-}
-
-/** The stage's scale: the 1920 by 1080 board fitted to the window from its centre, as the mockup's #stage is. */
-function stageScale(): number {
-  return Math.min(window.innerWidth / WALL_W, window.innerHeight / WALL_H) || 1;
 }
 
 /**
@@ -253,8 +249,7 @@ function WallStage() {
   useLayoutEffect(() => {
     const fit = () => setScale(stageScale());
     fit();
-    window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
+    return watchWallViewport(fit);
   }, []);
 
   useEffect(() => {
@@ -322,6 +317,9 @@ function WallStage() {
   return (
       <WallHoldContext.Provider value={hold}>
       <WallFacesProvider people={panel?.blocks.pensieve?.people}>
+      {/* Shell fills the visible window and clips the stage's unscaled layout box so Android Chrome
+          cannot grow the layout viewport around the 1920×1080 board. Letterbox uses the wall ground. */}
+      <div className="wall-shell">
       <div
         className="app panel wall"
         data-wall="stage"
@@ -367,6 +365,7 @@ function WallStage() {
         {memories && <WallMemories opened={memories.opened} slides={memories.slides} onClose={closeMemories} />}
         <PatLayer />
         <TimersLayer home={view === 'home'} />
+      </div>
       </div>
       </WallFacesProvider>
       </WallHoldContext.Provider>

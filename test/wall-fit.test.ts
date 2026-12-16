@@ -83,7 +83,9 @@ describe('C30 the kitchen wall fits its 1200×1920 screen whatever the day holds
     expect(panel).toContain('return <WallPage />;');
     expect(panel).not.toContain('applyWallFit');
     expect(shell).not.toContain('applyWallFit');
-    expect(shell).toContain('Math.min(window.innerWidth / WALL_W, window.innerHeight / WALL_H)');
+    expect(shell).toContain("import { stageScale, watchWallViewport } from './stage-scale.ts'");
+    expect(shell).toContain('className="wall-shell"');
+    expect(source('client/src/wall/stage-scale.ts')).toContain('visualViewport');
     expect(source('client/src/wall/contract.ts')).toContain('export const WALL_W = 1920;');
     expect(source('client/src/wall/contract.ts')).toContain('export const WALL_H = 1080;');
     expect(source('client/src/wall/views/WallFit.tsx')).toContain("import { fitZoom } from '../../wall-fit.ts';");

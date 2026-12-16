@@ -24,12 +24,22 @@ html.wall-doc body {
   overflow: hidden;
   overscroll-behavior: none;
   touch-action: pan-x pan-y;
-  background-color: oklch(from var(--bg-2) calc(l - .06) c h);
+  /* Same ground as the stage so letterboxing on a taller/wider tablet matches the board. */
+  background-color: var(--bg);
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
-html.wall-doc #root { height: 100%; overflow: hidden; }
+html.wall-doc #root { height: 100%; overflow: hidden; position: relative; }
+
+/* Visible window around the stage: clips the 1920×1080 layout box so a mobile
+   layout viewport cannot grow around it, and paints the letterbox ground. */
+.wall-shell {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  background-color: var(--bg);
+}
 
 /* ---- the stage ---- */
 .app.panel.wall {
