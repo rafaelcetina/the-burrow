@@ -194,7 +194,7 @@ describe('the parents\' phone: the price list (ISC-81)', () => {
     // Restated for the picture kit: the row draws the kit's shop/campfire in its 64 px box.
     expect(html).toContain(`<span class="koin-picture-box" data-picture="campfire" aria-hidden="true">${PIC('shop', 'campfire', 64)}</span><b>A made-up campfire</b><span class="koin-shoprow-price">80 Koin</span>`);
     expect(html).toContain('>Add a thing</button>');
-    expect(render(createElement(ShopView, { shop: [], draft: null, saving: false, message: '', actions: { onOpen: noop, onDraft: noop, onSave: noop, onTakeOut: noop, onClose: noop } }))).toContain('The shop is empty.');
+    expect(render(createElement(ShopView, { shop: [], draft: null, saving: false, message: '', actions: { onOpen: noop, onDraft: noop, onSave: noop, onTakeOut: noop, onClose: noop } }))).toContain('La tienda está vacía.');
   });
 
   test('changing a thing: its name, a picture from the painted set by its word, a whole price, Save, and Take it out of the shop', () => {

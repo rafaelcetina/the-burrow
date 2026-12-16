@@ -6,6 +6,7 @@
  * test/wall-countdowns-page.test.tsx holds the two the same.
  */
 import { call, type CalendarCountdown } from '../../api.ts';
+import { LOCALE, MONTHS_SHORT, WEEKDAYS_SHORT } from '../../../../shared/locale.ts';
 
 export type CountdownsPage = {
   today: string;
@@ -34,21 +35,21 @@ export const countdownsApi = {
   show: (id: string) => send(`${BASE}/hidden/${encodeURIComponent(id)}`, 'DELETE'),
 };
 
-const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTHS_TILE = MONTHS_SHORT.map((m) => m.toLocaleUpperCase(LOCALE));
 
 /** A YYYY-MM-DD day as the page's date tile shows it: "NOV" over "26". */
 export function dayTile(day: string): { month: string; day: string } {
   const [, month, date] = day.split('-');
-  return { month: MONTHS[Number(month) - 1] ?? '', day: String(Number(date)) };
+  return { month: MONTHS_TILE[Number(month) - 1] ?? '', day: String(Number(date)) };
 }
 
-/** A YYYY-MM-DD day in words: "Sat 19 Dec". Calendar arithmetic only, no zone. */
+/** A YYYY-MM-DD day in words: "sáb 19 dic". Calendar arithmetic only, no zone. */
 export function dayWords(day: string): string {
   const at = new Date(`${day}T12:00:00Z`);
   if (Number.isNaN(at.getTime())) return day;
-  const month = MONTHS[at.getUTCMonth()]!;
-  return `${WEEKDAYS[at.getUTCDay()]} ${at.getUTCDate()} ${month[0]}${month.slice(1).toLowerCase()}`;
+  const wd = WEEKDAYS_SHORT[at.getUTCDay()]!;
+  const mon = MONTHS_SHORT[at.getUTCMonth()]!;
+  return `${wd} ${at.getUTCDate()} ${mon}`;
 }
 
 /** The furthest day a countdown may count to, as the server allows it: 366 days after `today`. */
@@ -59,7 +60,7 @@ export function lastDay(today: string): string {
 
 /** Who a row is from, in words: who added it, Pat, or that it came by itself. */
 export function fromWords(row: CountdownsPage['countdowns'][number]): string {
-  if (row.auto) return row.hidden ? 'comes by itself · hidden from the wall' : 'comes by itself';
-  if (row.via === 'voice') return 'said to Pat';
-  return row.added_by ? `added by ${row.added_by}` : 'added on a phone';
+  if (row.auto) return row.hidden ? 'sale solo · oculto en la pared' : 'sale solo';
+  if (row.via === 'voice') return 'dicho a Pat';
+  return row.added_by ? `agregado por ${row.added_by}` : 'agregado en el teléfono';
 }

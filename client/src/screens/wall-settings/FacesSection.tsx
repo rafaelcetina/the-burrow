@@ -19,6 +19,7 @@ import { ApiError } from '../../api.ts';
 import { createAnswerOrder } from '../../answer-order.ts';
 import type { WallSettingsSectionProps } from './sections.ts';
 import { facesApi, lineFromNames, namesFromLine, type FacesPage } from './faces-api.ts';
+import { COMMON } from '../../../../shared/ui-es.ts';
 import './faces.css';
 
 export const READY: boolean = true;
@@ -49,7 +50,7 @@ function BackButton({ label, onBack }: { label: string; onBack: () => void }) {
 }
 
 function message(error: unknown): string {
-  return error instanceof ApiError || error instanceof Error ? error.message : 'That did not save. Try again.';
+  return error instanceof ApiError || error instanceof Error ? error.message : `No se guardó. ${COMMON.tryAgain}.`;
 }
 
 /** One person's line of names: typed, then saved on its own button. */
@@ -85,7 +86,7 @@ export function NamesLine({ person, busy, onSave }: { person: Person; busy: bool
         });
       }}
     >
-      <label htmlFor={inputId}>Goes by</label>
+      <label htmlFor={inputId}>Se le conoce como</label>
       <input
         id={inputId}
         type="text"
@@ -101,9 +102,9 @@ export function NamesLine({ person, busy, onSave }: { person: Person; busy: bool
           setProblem(null);
         }}
       />
-      <button type="submit" className="wsf-btn" disabled={busy || !changed}>Save</button>
+      <button type="submit" className="wsf-btn" disabled={busy || !changed}>{COMMON.save}</button>
       <p id={`${inputId}-help`} className={problem ? 'wsf-names-problem' : 'wsf-names-help'} role={problem ? 'alert' : undefined}>
-        {problem ?? (person.first_name_only ? 'Their first name. Add nicknames with commas.' : 'Their first name always counts. Add nicknames after it, with commas.')}
+        {problem ?? (person.first_name_only ? 'Su primer nombre. Agrega apodos con comas.' : 'Su primer nombre siempre cuenta. Agrega apodos después, con comas.')}
       </p>
     </form>
   );
@@ -120,22 +121,22 @@ export function Chooser({ person, page, busy, problem, onPick, onBack }: {
 }) {
   const chosen = page.library.find((face) => face.id === person.photo) ?? null;
   return (
-    <section className="wsf" aria-label={`${person.name}'s face`}>
+    <section className="wsf" aria-label={`Rostro de ${person.name}`}>
       <div className="wsf-bar">
-        <BackButton label="Back to Faces" onBack={onBack} />
-        <div className="wsf-title"><h1>{person.name}'s face</h1><p>from the photo library</p></div>
+        <BackButton label="Volver a Rostros" onBack={onBack} />
+        <div className="wsf-title"><h1>Rostro de {person.name}</h1><p>de la biblioteca de fotos</p></div>
       </div>
       <div className="wsf-card">
-        <p className="wsf-label">On the wall</p>
+        <p className="wsf-label">En la pared</p>
         <div className="wsf-preview">
           <Ring face={chosen?.face ?? null} name={person.name} big />
-          <div><span>like this:</span><time>4:30 PM</time><b>{person.name}'s practice</b></div>
+          <div><span>así:</span><time>4:30 PM</time><b>práctica de {person.name}</b></div>
         </div>
       </div>
       <div className="wsf-card">
-        <p className="wsf-label">Faces it knows <em>{page.library.length === 1 ? '1 person' : `${page.library.length} people`}</em></p>
+        <p className="wsf-label">Rostros que conoce <em>{page.library.length === 1 ? '1 persona' : `${page.library.length} personas`}</em></p>
         {page.library.length === 0 ? (
-          <p className="wsf-note">{page.library_connected ? 'The photo library knows no faces by name yet.' : 'The photo library is not connected, so it has no faces to choose from.'}</p>
+          <p className="wsf-note">{page.library_connected ? 'La biblioteca de fotos aún no conoce rostros por nombre.' : 'La biblioteca de fotos no está conectada, así que no hay rostros para elegir.'}</p>
         ) : (
           <div className="wsf-library">
             {page.library.map((face) => {
@@ -144,7 +145,7 @@ export function Chooser({ person, page, busy, problem, onPick, onBack }: {
                 <button key={face.id} type="button" aria-pressed={on} disabled={busy} data-face-choice={face.id} onClick={() => { if (!on) onPick(face.id); }}>
                   <Ring face={face.face} name={face.name} />
                   <b>{face.name}</b>
-                  {on ? <span className="wsf-chosen">chosen</span> : null}
+                  {on ? <span className="wsf-chosen">elegido</span> : null}
                 </button>
               );
             })}
@@ -152,11 +153,11 @@ export function Chooser({ person, page, busy, problem, onPick, onBack }: {
         )}
         <button type="button" className="wsf-btn wsf-wide" aria-pressed={person.photo === null} disabled={busy || person.photo === null} onClick={() => onPick(null)}>
           <Ring face={null} name={person.name} />
-          {person.photo === null ? 'Showing the letter' : 'Use the letter'}
+          {person.photo === null ? 'Mostrando la letra' : 'Usar la letra'}
         </button>
         {problem ? <p className="wsf-names-problem" role="alert">{problem}</p> : null}
       </div>
-      <p className="wsf-foot">Faces show only on the wall at home and to the family signed in.</p>
+      <p className="wsf-foot">Los rostros solo se ven en la pared de casa y para la familia con sesión iniciada.</p>
     </section>
   );
 }
@@ -210,21 +211,21 @@ export function FacesSection({ go }: WallSettingsSectionProps) {
   }
 
   return (
-    <section className="wsf" aria-label="Faces">
+    <section className="wsf" aria-label="Rostros">
       <div className="wsf-bar">
-        <BackButton label="Back to the kitchen wall" onBack={() => go('/wall-settings')} />
-        <div className="wsf-title"><h1>Faces</h1><p>on every event and list</p></div>
+        <BackButton label="Volver a la pared de la cocina" onBack={() => go('/wall-settings')} />
+        <div className="wsf-title"><h1>Rostros</h1><p>en cada evento y lista</p></div>
       </div>
       {!page ? (
-        <p className="wsf-status" role="status">{failed ?? 'Opening the faces…'}</p>
+        <p className="wsf-status" role="status">{failed ?? 'Abriendo los rostros…'}</p>
       ) : (
         <div className="wsf-card">
           {page.people.map((entry) => (
             <div key={entry.id} className="wsf-person" data-face-person={entry.id}>
               <button type="button" className="wsf-row" disabled={busy} onClick={() => { setChoosing(entry.id); setPickProblem(null); }}>
                 <Ring face={entry.face} name={entry.name} />
-                <span className="wsf-who"><b>{entry.name}</b><span>{entry.photo ? 'Photo' : 'Letter'}</span></span>
-                <span className="wsf-btn">{entry.photo ? 'Change' : 'Choose'}</span>
+                <span className="wsf-who"><b>{entry.name}</b><span>{entry.photo ? 'Foto' : 'Letra'}</span></span>
+                <span className="wsf-btn">{entry.photo ? 'Cambiar' : 'Elegir'}</span>
               </button>
               <NamesLine person={entry} busy={busy} onSave={(line) => land(() => facesApi.names(entry.id, namesFromLine(line)))} />
             </div>
