@@ -636,7 +636,7 @@ describe('owlery mailbox and privacy gate', () => {
         )
         .get(id)!.opened_at,
     ).toBe(openedAt.toISOString());
-    expect(() => openLetter(app.db, userId('Maya'), id, openedAt)).toThrow('no hay letter');
+    expect(() => openLetter(app.db, userId('Maya'), id, openedAt)).toThrow('no hay carta');
 
     for (const [name, cookie] of [
       ['Maya', cookies.Maya],
@@ -1612,7 +1612,7 @@ describe('owlery client surface contract', () => {
     expect(source).toContain('Enviar una carta');
     expect(source).toContain('A letter');
     expect(source).toContain('The keepsake chest');
-    expect(source).toContain('← back');
+    expect(source).toContain('← atrás');
   });
 
   test('App wires /owlery and the phase CSS stays isolated under ow- selectors', () => {
@@ -1675,15 +1675,15 @@ describe('owlery client surface contract', () => {
     const css = client('app.css');
 
     for (const copy of [
-      'To whom?',
+      '¿Para quién?',
       '✎ Write',
       '✏ Draw',
       '✪ Stamp',
       '🎙 Voice',
       '🎙 Your voice rides along ·',
-      'Mommy and Daddy can read the post.',
+      'Mamá y papá pueden leer el correo.',
       'That is the house rule, said out loud — the owls keep everything else to themselves.',
-      'Give it to',
+      'Dásela a',
       'takes somewhere between two and ten minutes. She has her ways.',
     ]) {
       expect(source).toContain(copy);
@@ -1754,7 +1754,7 @@ describe('owlery client surface contract', () => {
     expect(source).toContain('mountedRef.current = true;');
     expect(source).toContain('letterSentRef.current');
     expect(source).toContain('sentAwaitingMailbox');
-    expect(source).toContain('Try the mailbox again');
+    expect(source).toContain('Intenta el buzón otra vez');
     expect(source).toContain('La carta va volando, pero el buzón aún no se abrió.');
     expect(source).toContain('if (!positionedTextAcceptsGrowth(');
     expect(source).not.toContain('scrollHeight > event.currentTarget.clientHeight');
@@ -1849,8 +1849,8 @@ describe('owlery client surface contract', () => {
     const source = client('screens/Owlery.tsx');
 
     for (const copy of [
-      'For ',
-      'from ',
+      'Para ',
+      'de ',
       'llevada por',
       'Break the seal ❧',
       'It waited, sealed, until you came.',

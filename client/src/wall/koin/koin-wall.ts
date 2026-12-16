@@ -156,10 +156,10 @@ export function askWords(answer: Pick<AskAnswer, 'state' | 'more' | 'price'>, it
 
 /** A request's answer, as the wall says it (ISC-83): who said yes, who said not this time, or given back by a take-back. */
 export function answerWords(a: WallShop['answered'][number]): { title: string; line: string } {
-  const who = a.by ?? 'A parent';
-  if (a.outcome === 'yes') return { title: `${who} said yes!`, line: `The ${a.item_name} is yours.` };
-  if (a.outcome === 'no') return { title: `${who} said not this time`, line: `Your ${a.price} Koin came back to you.` };
-  return { title: `${a.item_name} came back`, line: `A task was taken back, so your ${a.price} Koin came back first.` };
+  const who = a.by ?? 'Un adulto';
+  if (a.outcome === 'yes') return { title: `¡${who} dijo que sí!`, line: `¡${a.item_name} es tuyo!` };
+  if (a.outcome === 'no') return { title: `${who} dijo que no esta vez`, line: `Tus ${a.price} Koin regresaron a ti.` };
+  return { title: `${a.item_name} regresó`, line: `Se desmarcó una tarea, así que tus ${a.price} Koin regresaron primero.` };
 }
 
 /**

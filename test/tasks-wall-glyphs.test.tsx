@@ -203,7 +203,7 @@ describe('2. the shared screens, as the wall draws them', () => {
     const parent = renderToStaticMarkup(createElement(TaskParent, { payload, selectedDay: DAY, busy: false, onPick: NOOP, onDay: NOOP, onEdit: NOOP, onAdd: NOOP, onRecord: NOOP, onSendBack: NOOP, onPin: async () => {}, onRead: NOOP, wall: true }));
     expectDrawable('TaskParent', parent);
     for (const g of GIRLS) expect(parent).toContain(`<span class="tasks-person-mark" data-person="${g.id}" data-size="48" role="img" aria-label="${g.name}"><i>${g.name[0]}</i></span><span aria-hidden="true">${g.name}</span>`);
-    expect(parent).toContain('Sent back: once more');
+    expect(parent).toContain('Devuelta: échale otro vistazo. once more');
     const editor = renderToStaticMarkup(createElement(TaskEditor, { person: GIRLS[2]!, people, saved: saved as never, readAloud: false, busy: false, onSave: async () => {}, onBack: NOOP, todayItems: [ITEMS[0]!], onMark: NOOP, onSendBack: NOOP, wall: true }));
     expectDrawable('TaskEditor', editor);
     expect(editor).toContain('data-size="40" role="img" aria-label="Mama"><i>M</i></span><span aria-hidden="true">Mama</span>');

@@ -111,7 +111,7 @@ describe('the keyword pick (ISC-71, ISC-72)', () => {
     expect(html.match(/class="btn btn-quiet tasks-picture-pick"/g)).toHaveLength(TASK_PICTURE_KEYS.length);
     expect(html.match(/<img class="tasks-kit-img" src="\/wall\/kit\/task\/[a-z-]+\.svg"/g)).toHaveLength(TASK_PICTURE_KEYS.length);
     expect(html).toMatch(/aria-label="Feed the dogs" aria-pressed="true"/);
-    expect(html).toContain('picked from the name');
+    expect(html).toContain('elegida del nombre');
     expect(html).not.toContain('Custom task picture');
     expect(html.match(/aria-pressed="true"><span class="tasks-kit-picture"/g)).toHaveLength(1);
     expect(draw('piano', 'Feed the dogs')).toMatch(/aria-label="Piano" aria-pressed="true"/);

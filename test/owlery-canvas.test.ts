@@ -249,7 +249,7 @@ describe('owlery voice controls', () => {
     expect(source).toContain('onClick={() => stopRecording(true)}');
     expect(source).toContain('onRemove={() => stopRecording(true)}');
     expect(source).toContain('setTimeout(() => stopRecording(false), 60_000)');
-    expect(source).toContain("recording ? 'Finish your recording first'");
+    expect(source).toContain("recording ? 'Termina tu grabación primero'");
     expect(source.match(/sessionRef\.current/g)).toHaveLength(8);
     for (const contentSetter of [
       'setAudience',

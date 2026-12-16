@@ -384,7 +384,7 @@ function ZoneRow({ item, saving, onMark }: { item: TaskItem; saving: boolean; on
           <span className="tasks-meta">{item.done ? `Done · ${TASK_PART_LABEL[item.part]}` : `${TASK_PART_LABEL[item.part]} · to do`}</span>
         </div>
       </div>
-      {item.state === 'sent_back' ? <p className="tasks-note">Sent back: have another look{item.note ? `. ${item.note}` : '.'}</p> : null}
+      {item.state === 'sent_back' ? <p className="tasks-note">Devuelta: échale otro vistazo{item.note ? `. ${item.note}` : '.'}</p> : null}
     </div>
   );
 }

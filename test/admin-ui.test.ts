@@ -104,12 +104,12 @@ describe('keeper desk client policy', () => {
     expect(html).toContain("Marauder&#x27;s Map");
     expect(html.match(/type="checkbox"/g)).toHaveLength(2);
     expect(html).toMatch(/<input(?=[^>]*value="map")(?=[^>]*checked="")[^>]*>/);
-    expect(html).toContain('Desactivar este invitado');
+    expect(html).toContain('Desactivar a este invitado');
   });
 
   test('guest creation, one-time reveal, and family separation stay explicit', () => {
-    expect(adminSource).toContain('Guests');
-    expect(adminSource).toContain('Add a guest');
+    expect(adminSource).toContain('Invitados');
+    expect(adminSource).toContain('Agregar invitado');
     expect(adminSource).toContain("role: 'guest'");
     expect(adminSource).toContain("glyph: '🕯'");
     expect(adminSource).toContain('guestModuleOptions(scopeOptions)');
@@ -368,7 +368,7 @@ describe('keeper desk client policy', () => {
     expect(current).toContain('current rung');
     // The rung's own index IS its level — no separate card level any more.
     for (const html of [ahead, done, current]) {
-      expect(html).toContain('Level 2');
+      expect(html).toContain('Nivel 2');
       expect(html).toContain('Psalm 46:10 blank #2');
     }
   });
@@ -384,7 +384,7 @@ describe('keeper desk client policy', () => {
   });
 
   test('the Keeper names an empty ladder and keeps every new cream-card status readable', () => {
-    expect(adminSource).toContain('No verse passages are on this shelf yet.');
+    expect(adminSource).toContain('Aún no hay pasajes de versículos en este estante.');
 
     const ladderCss = cssSource.match(/\.ad-ladder-list[\s\S]*?(?=\.ad-bulk-grid)/)?.[0] ?? '';
     const shelfCss = cssSource.match(/\.rm-growing-passages[\s\S]*?(?=\.field\.area)/)?.[0] ?? '';
