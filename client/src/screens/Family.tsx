@@ -249,7 +249,7 @@ export function Family({
 
   return (
     <div className="touch wide">
-      <Masthead title="Family Cards" sub="one for everybody" />
+      <Masthead title="Tarjetas de familia" sub="una para cada quien" />
       <div className="fcards">
         {people.map((p) => {
           const prog = byId.get(p.id);

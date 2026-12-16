@@ -441,7 +441,7 @@ export function groupMapSpells(
     (spell) => spell.zone === null || !known.has(spell.zone),
   );
   const groups: MapSpellGroup[] = house.length
-    ? [{ id: 'house', label: 'The whole house', house: true, spells: house }]
+    ? [{ id: 'house', label: 'Toda la casa', house: true, spells: house }]
     : [];
   for (const zone of zones) {
     const inZone = spells.filter((spell) => spell.zone === zone.id);
@@ -468,7 +468,7 @@ export function MapSpellsStrip({
   if (!spells.length) return null;
   const groups = groupMapSpells(spells, zones);
   return (
-    <section className="map-spells-strip" aria-label="House spells">
+    <section className="map-spells-strip" aria-label="Hechizos de la casa">
       <p className="map-spells-title">Spells</p>
       {groups.map((group) => (
         <div
@@ -620,7 +620,7 @@ export const MAP_ROOM_LABEL_OVERRIDES: Record<string, { x: number; y: number; ro
   'master-bath': { ...MAP_PLAN.rooms['master-bath'].center },
   'kids-1': { ...MAP_PLAN.rooms['kids-1'].center, size: 'tight' },
   laundry: { ...MAP_PLAN.rooms.laundry.center, size: 'tiny' },
-  bath: { ...MAP_PLAN.rooms.bath.center, size: 'tiny', lines: ['Family', 'Bath'] },
+  bath: { ...MAP_PLAN.rooms.bath.center, size: 'tiny', lines: ['Baño', 'familiar'] },
   playroom: { ...MAP_PLAN.rooms.playroom.center, size: 'tight' },
   'kids-2': { ...MAP_PLAN.rooms['kids-2'].center },
   stairs2: { ...MAP_PLAN.rooms.stairs2.center, size: 'tight' },
@@ -1009,7 +1009,7 @@ export function FloorPlan({
 
   return (
     <section className="map-floor">
-      <h2>{floor.floor === 1 ? 'The First Floor' : 'The Second Floor'}</h2>
+      <h2>{floor.floor === 1 ? 'Primer piso' : 'Segundo piso'}</h2>
       <div className={`map-plan map-plan-f${floor.floor}`} style={{
         aspectRatio: `${MAP_HOUSE_BOX.w} / ${MAP_HOUSE_BOX.h}`,
         maxWidth: `${MAP_NATIVE_ART_WIDTH * MAP_HOUSE_BOX.w / canvas.width}px`,
@@ -1337,7 +1337,7 @@ export function MapCameraModalView({
           <img
             className="map-camera-modal-feed"
             src={source}
-            alt={`${usingSnapshot ? 'Refreshing view' : 'Live stream'} from ${device.display_name}`}
+            alt={`${usingSnapshot ? 'Actualizando vista' : 'Transmisión en vivo'} de ${device.display_name}`}
             onError={usingSnapshot ? undefined : onStreamError}
           />
         ) : (
@@ -1446,7 +1446,7 @@ export function MapRoomFlapShell({
   still = false,
   planClassName = '',
   planFineTuneId,
-  closeLabel = 'Fold the room',
+  closeLabel = 'Cerrar el cuarto',
   planChildren,
   planRef,
   children,
@@ -1571,7 +1571,7 @@ export function MapRemoteCard({
     ].filter(Boolean).join(' ')}>
       <div className="map-remote-playing" aria-live="polite">
         <p className="map-now-playing">
-          {nowPlaying?.title || 'Nothing named is playing'}
+          {nowPlaying?.title || 'No suena nada con nombre'}
         </p>
         <div className="map-remote-playing-meta">
           {nowPlaying?.artist ? (
@@ -1582,7 +1582,7 @@ export function MapRemoteCard({
           ) : null}
         </div>
       </div>
-      <div className="map-remote-pad" role="group" aria-label="Directional remote controls">
+      <div className="map-remote-pad" role="group" aria-label="Controles direccionales del control">
         {MAP_REMOTE_PAD.map((command, index) => (
           command ? (
             <button
@@ -1607,7 +1607,7 @@ export function MapRemoteCard({
           )
         ))}
       </div>
-      <div className="map-remote-actions" role="group" aria-label="Remote controls">
+      <div className="map-remote-actions" role="group" aria-label="Controles remotos">
         <button
           className="map-media-action"
           type="button"
@@ -1629,7 +1629,7 @@ export function MapRemoteCard({
         <button
           className="map-media-action"
           type="button"
-          aria-label="Play or pause"
+          aria-label="Reproducir o pausar"
           aria-describedby={locked ? 'map-remote-permission-note' : undefined}
           disabled={disabled}
           onClick={() => onCommand('play_pause')}
@@ -1875,7 +1875,7 @@ export function MapRoomFlap({
               <p className="map-room-flap-card-kicker">music lives here</p>
               <h3>{mediaDevice.display_name}</h3>
               <p className="map-now-playing">
-                {mediaDevice.extra?.title || 'Nothing named is playing'}
+                {mediaDevice.extra?.title || 'No suena nada con nombre'}
               </p>
               {mediaDevice.extra?.artist ? (
                 <p className="map-now-playing-artist">by {mediaDevice.extra.artist}</p>
@@ -1899,7 +1899,7 @@ export function MapRoomFlap({
                   mediaDevice.state === 'playing' ? 'pause' : 'play',
                 )}
               >
-                {mediaDevice.state === 'playing' ? 'Pause the music' : 'Play the music'}
+                {mediaDevice.state === 'playing' ? 'Pausar la música' : 'Reproducir la música'}
               </button>
             )}
           </section>
@@ -1964,7 +1964,7 @@ export function MapPresentation({
   still = false,
   problem,
   titleId,
-  title = 'The Family Map',
+  title = "Marauder's Map",
   renderLabelsAsHtml = false,
   assetSources,
   busyDevices = new Set<string>(),
@@ -2072,7 +2072,7 @@ export function MapPresentation({
       <div className="map-parchment">
         {stickerSpots?.parchment}
         {dinnerControl}
-        <div ref={floorSwitchRef} className="map-floor-switch" role="group" aria-label="Map floor">
+        <div ref={floorSwitchRef} className="map-floor-switch" role="group" aria-label="Piso del mapa">
           <button type="button" aria-pressed={selectedFloor === 1} onClick={() => chooseFloor(1)}>First floor</button>
           <span aria-hidden="true">·</span>
           <button type="button" aria-pressed={selectedFloor === 2} onClick={() => chooseFloor(2)}>Second floor</button>
@@ -2105,7 +2105,7 @@ export function MapPresentation({
           ))}
         </div>
         {spellStrip}
-        <div className="map-legend" aria-label="Map symbols">
+        <div className="map-legend" aria-label="Símbolos del mapa">
           <span><i className="map-legend-candle-lit" aria-hidden="true" />a candle burns</span>
           <span><i className="map-legend-candle-sleeping" aria-hidden="true" />a candle sleeps</span>
           <span><i className="map-legend-eye" aria-hidden="true" />something watches</span>

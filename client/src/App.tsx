@@ -52,6 +52,7 @@ import { Pensieve } from './screens/Pensieve.tsx';
 import './grocery.css';
 import './calendar.css';
 import { BASE_SEASON, SEASON_THEMES, type SeasonPayload, type SeasonTheme } from '../../shared/christmas.ts';
+import { BRAND, COMMON } from '../../shared/ui-es.ts';
 
 export function seasonFromDocument(): SeasonPayload {
   if (typeof document === 'undefined') return BASE_SEASON;
@@ -218,14 +219,14 @@ export function ImpersonationBanner({
 }) {
   return (
     <div className="impersonation-banner" role="status">
-      You're seeing the Burrow as <b>{as.name}</b> ·{' '}
+      Estás viendo The Burrow como <b>{as.name}</b> ·{' '}
       <button
         className="cta quiet"
         type="button"
         style={{ minHeight: 44, width: 'auto' }}
         onClick={onExit}
       >
-        Back to yourself
+        Volver a ti
       </button>
     </div>
   );
@@ -489,7 +490,7 @@ export function App() {
           />
           <div className="side-foot">
             {keeperNav ? (
-              <nav aria-label="For the Keepers">
+              <nav aria-label="Para los Keepers">
                 <SideLink item={keeperNav} active={active} go={go} />
               </nav>
             ) : null}
@@ -497,7 +498,7 @@ export function App() {
               <span className="side-me" aria-hidden="true">{me.name.slice(0, 1).toLocaleUpperCase()}</span>
               <div className="grow">
                 <div className="side-name">{me.name}</div>
-                <button className="signout" type="button" onClick={signOut}>Sign out</button>
+                <button className="signout" type="button" onClick={signOut}>Cerrar sesión</button>
               </div>
             </div>
           </div>
@@ -526,7 +527,7 @@ export function App() {
         }}
       />
       <EarlierCopyLine />
-      {signOutFailed ? <p className="signout-failed" role="alert">The Burrow couldn't sign you out. You're still signed in.</p> : null}
+      {signOutFailed ? <p className="signout-failed" role="alert">The Burrow no pudo cerrar tu sesión. Sigues conectado.</p> : null}
     </div>
   );
 }
@@ -563,7 +564,7 @@ export function SideGroup({
   go: (href: string) => void;
 }) {
   return (
-    <div className="navgroup" role="group" aria-label={group.title ?? 'Today'}>
+    <div className="navgroup" role="group" aria-label={group.title ?? COMMON.today}>
       {group.title ? <p className="navgroup-title" aria-hidden="true">{group.title}</p> : null}
       {group.items.map((item) => (
         <SideLink key={item.href} item={item} active={active} go={go} />
@@ -634,7 +635,7 @@ export function MobileNavigation({
 
   return (
     <>
-      <nav className="navbar family-mobile-nav touch-only" aria-label="The Burrow on this device">
+      <nav className="navbar family-mobile-nav touch-only" aria-label={`${BRAND.burrow} en este dispositivo`}>
         {model.pinned.map((item) => {
           const isActive = navHrefIsActive(item.href, path);
           return (
@@ -664,7 +665,7 @@ export function MobileNavigation({
           onClick={() => onOpenChange(!open)}
         >
           <Icon name="menu" className="i ico" />
-          <span className="nm">More</span>
+          <span className="nm">{COMMON.more}</span>
         </button>
       </nav>
 
@@ -674,7 +675,7 @@ export function MobileNavigation({
             className="family-more-backdrop"
             type="button"
             tabIndex={-1}
-            aria-label="Close the More menu"
+            aria-label="Cerrar el menú Más"
             onClick={() => onOpenChange(false)}
           />
           <section
@@ -690,7 +691,7 @@ export function MobileNavigation({
             <button
               className="family-more-handle"
               type="button"
-              aria-label="Swipe down or tap to close the More menu"
+              aria-label="Desliza hacia abajo o toca para cerrar el menú Más"
               onClick={() => onOpenChange(false)}
               onPointerDown={startSwipe}
               onPointerUp={finishSwipe}
@@ -698,8 +699,8 @@ export function MobileNavigation({
             >
               <span aria-hidden="true" />
             </button>
-            <h2 id="family-more-title">All around The Burrow</h2>
-            <nav className="family-more-nav" aria-label="Every place in The Burrow">
+            <h2 id="family-more-title">Por todo {BRAND.burrow}</h2>
+            <nav className="family-more-nav" aria-label={`Todos los lugares en ${BRAND.burrow}`}>
               {[...sheet.groups, ...(sheet.keeper ? [{ id: 'keeper', title: 'Keeper', items: [sheet.keeper] }] : [])].map((group) => (
                 <div className="family-more-group" key={group.id}>
                   {group.title ? <p className="family-more-group-title">{group.title}</p> : null}
@@ -753,7 +754,7 @@ function PerchBell({
       <button
         className="perch-trigger"
         type="button"
-        aria-label={waiting ? 'Open The Perch; something waits' : 'Open The Perch; all is well'}
+        aria-label={waiting ? 'Abrir El Nido; algo espera' : 'Abrir El Nido; todo está bien'}
         aria-expanded={open}
         onClick={onToggle}
       >
@@ -766,11 +767,11 @@ function PerchBell({
           {letters > 0 ? (
             <button className="perch-line perch-letter-line" type="button" onClick={onLetters}>
               {letters === 1
-                ? '1 letter waits in the Owlery'
-                : `${letters} letters wait in the Owlery`}
+                ? `1 carta espera en el ${BRAND.owlery}`
+                : `${letters} cartas esperan en el ${BRAND.owlery}`}
             </button>
           ) : (
-            <p className="perch-line">Nothing waits. All is well.</p>
+            <p className="perch-line">Nada espera. Todo está bien.</p>
           )}
         </div>
       ) : null}

@@ -2,6 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { api, type StudyDeckList, type StudyListAction } from '../../api.ts';
 import { kept } from '../../kept.ts';
 import { goTo, REMEMBRALL_PATHS } from './paths.ts';
+import { COMMON } from '../../../../shared/ui-es.ts';
+
+const COLUMN_ES: Record<string, string> = {
+  Deck: 'Mazo',
+  New: 'Nuevas',
+  Learn: 'Aprender',
+  Due: 'Por repasar',
+};
+function colWord(word: string): string {
+  return COLUMN_ES[word] ?? word;
+}
 
 /**
  * The deck list, the new Remembrall's front door (P8a): Anki's deck browser in the
@@ -54,7 +65,7 @@ export function DeckListView(p: DeckListViewProps) {
         </nav>
       )}
       {list.empty ? (
-        <section className="card ak-empty-wrap" aria-label="Decks">
+        <section className="card ak-empty-wrap" aria-label="Mazos">
           <p className="ak-empty">
             {list.empty.text}{' '}
             <a href={REMEMBRALL_PATHS.browse(user)} onClick={goTo(go, REMEMBRALL_PATHS.browse(user))}>{list.empty.link}</a>{' '}
@@ -62,13 +73,13 @@ export function DeckListView(p: DeckListViewProps) {
           </p>
         </section>
       ) : (
-        <section className="card ak-decklist" aria-label="Decks">
+        <section className="card ak-decklist" aria-label="Mazos">
           <table className="ak-decks">
             <thead>
               <tr>
-                <th scope="col">{deckWord}</th>
+                <th scope="col">{colWord(deckWord)}</th>
                 {numberWords.map((w) => (
-                  <th key={w} scope="col" className="ak-n">{w}</th>
+                  <th key={w} scope="col" className="ak-n">{colWord(w)}</th>
                 ))}
               </tr>
             </thead>
@@ -104,7 +115,7 @@ export function DeckListView(p: DeckListViewProps) {
                 p.onCreateSend();
               }}
             >
-              <label className="ak-field-label" htmlFor="ak-new-deck">New deck name</label>
+              <label className="ak-field-label" htmlFor="ak-new-deck">Nombre del mazo nuevo</label>
               <input
                 id="ak-new-deck"
                 className="ak-input wide"
@@ -115,7 +126,7 @@ export function DeckListView(p: DeckListViewProps) {
               />
               {p.creating.error && <p className="ak-create-error" role="alert">{p.creating.error}</p>}
               <div className="ak-form-foot">
-                <button className="ak-btn" type="button" onClick={p.onCreateCancel} disabled={p.creating.sending}>Cancel</button>
+                <button className="ak-btn" type="button" onClick={p.onCreateCancel} disabled={p.creating.sending}>{COMMON.cancel}</button>
                 <button className="ak-btn primary" type="submit" disabled={p.creating.sending || !p.creating.name.trim()}>OK</button>
               </div>
             </form>
@@ -171,7 +182,7 @@ export function DeckList({ go, user = null }: { go: (to: string) => void; user?:
       (error: unknown) => {
         if (!live.current) return;
         // The server's words ("there is already a deck by that name"), as a sentence.
-        const raw = error instanceof Error && error.message ? error.message : 'the deck was not made';
+        const raw = error instanceof Error && error.message ? error.message : 'no se pudo crear el mazo';
         const said = `${raw[0]!.toUpperCase()}${raw.slice(1)}${/[.!?]$/.test(raw) ? '' : '.'}`;
         setCreating({ name, sending: false, error: said });
       },
@@ -183,11 +194,11 @@ export function DeckList({ go, user = null }: { go: (to: string) => void; user?:
       <section className="ak-decks-screen" aria-label="Remembrall">
         {failed ? (
           <p className="ak-failed" role="alert">
-            The decks did not load.{' '}
-            <button className="ak-link" type="button" onClick={load}>Try again</button>
+            Los mazos no cargaron.{' '}
+            <button className="ak-link" type="button" onClick={load}>{COMMON.tryAgain}</button>
           </p>
         ) : (
-          <p className="ak-loading" role="status">Opening the decks</p>
+          <p className="ak-loading" role="status">Abriendo los mazos</p>
         )}
       </section>
     );

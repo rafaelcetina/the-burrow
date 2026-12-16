@@ -1,5 +1,6 @@
 import type { NavItem } from './api.ts';
 import type { IconName } from './icons.tsx';
+import { BRAND, COMMON } from '../../shared/ui-es.ts';
 
 /**
  * THE MENU, GROUPED — the desk sidebar and the phone's More sheet.
@@ -12,13 +13,29 @@ import type { IconName } from './icons.tsx';
  */
 export const NAV_GROUPS: readonly { id: string; title: string | null; hrefs: readonly string[] }[] = [
   { id: 'today', title: null, hrefs: ['/'] },
-  { id: 'scripture', title: 'Scripture & memory', hrefs: ['/remembrall'] },
-  { id: 'house', title: 'The house', hrefs: ['/calendar', '/map', '/music', '/tasks', '/grocery', '/wall-settings'] },
-  { id: 'together', title: 'Together', hrefs: ['/owlery', '/pensieve', '/family'] },
+  { id: 'scripture', title: 'Escritura y memoria', hrefs: ['/remembrall'] },
+  { id: 'house', title: 'La casa', hrefs: ['/calendar', '/map', '/music', '/tasks', '/grocery', '/wall-settings'] },
+  { id: 'together', title: 'Juntos', hrefs: ['/owlery', '/pensieve', '/family'] },
 ];
 
 /** The Keeper's door hangs at the foot, apart from the family's places. */
 export const KEEPER_HREF = '/admin';
+
+/** Spanish labels for module doors (server nav stays English for API stability). */
+const NAV_HREF_LABEL: Partial<Record<string, string>> = {
+  '/': COMMON.today,
+  '/remembrall': BRAND.remembrall,
+  '/calendar': 'El calendario',
+  '/wall-settings': 'La pared de la cocina',
+  '/map': BRAND.map,
+  '/music': 'Música',
+  '/tasks': 'Tareas',
+  '/grocery': 'Despensa',
+  '/owlery': BRAND.owlery,
+  '/pensieve': BRAND.pensieve,
+  '/family': 'Familia',
+  '/admin': 'Keeper',
+};
 
 export type NavGroup = { id: string; title: string | null; items: NavItem[] };
 
@@ -61,9 +78,9 @@ export function navIcon(href: string): IconName {
   return NAV_ICON[href] ?? 'dot';
 }
 
-/** Home is called Today everywhere the family reads it. */
+/** Home is called Hoy everywhere the family reads it. */
 export function navLabel(item: Pick<NavItem, 'href' | 'label'>): string {
-  return item.href === '/' ? 'Today' : item.label;
+  return NAV_HREF_LABEL[item.href] ?? item.label;
 }
 
 /**
@@ -73,8 +90,8 @@ export const MOBILE_PINNED_HREFS = ['/', '/remembrall', '/tasks', '/owlery'] as 
 
 /** One short word each, so no label is cut short on a 320px phone. */
 export const BAR_LABELS: Record<(typeof MOBILE_PINNED_HREFS)[number], string> = {
-  '/': 'Today',
+  '/': COMMON.today,
   '/remembrall': 'Anki',
-  '/tasks': 'Tasks',
-  '/owlery': 'Letters',
+  '/tasks': 'Tareas',
+  '/owlery': 'Cartas',
 };

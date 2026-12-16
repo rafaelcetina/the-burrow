@@ -346,9 +346,9 @@ export function Admin({ remembrall }: { remembrall?: Person['remembrall'] } = {}
 
   return (
     <main className="touch wide ad-page">
-      <Masthead title="The Keeper's Desk" sub="run the family without opening a shell" />
+      <Masthead title="El escritorio del Keeper" sub="dirige la familia sin abrir una terminal" />
       <p style={{ margin: '0 0 var(--sp-3)' }}>
-        <a className="cta quiet" href="/wall-settings">The kitchen wall</a>
+        <a className="cta quiet" href="/wall-settings">La pared de la cocina</a>
       </p>
       <nav ref={areasRef} className="ad-areas" aria-label="Keeper's Desk areas">
         {AREAS.map((area) => (

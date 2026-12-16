@@ -178,9 +178,9 @@ export function ZoneLockBlock({ lock, canUnlock = false, busy = false, asking = 
     <div className={`zm-lock${wall ? ' zm-lock-wall' : ''}`} data-lock="locked">
       <p className="zm-lock-line" role="status"><span aria-hidden="true">🔒 </span>{ZONE_LOCK_LINE}</p>
       {lock.open.length ? (
-        <ul className="zm-lock-open" aria-label="Zones still open">
+        <ul className="zm-lock-open" aria-label="Zonas aún abiertas">
           {lock.open.map(girl => (
-            <li key={girl.user_id}><span className="g" aria-hidden="true">{girl.glyph}</span><span className="t"><b>{girl.name}</b> still has {zoneLockZones(girl.zones)}</span>
+            <li key={girl.user_id}><span className="g" aria-hidden="true">{girl.glyph}</span><span className="t"><b>{girl.name}</b> aún tiene {zoneLockZones(girl.zones)}</span>
               {onDone && doneIds.includes(girl.user_id) ? <ZoneDoneButton name={girl.name} busy={busy} onDone={() => onDone(girl)} /> : null}</li>
           ))}
         </ul>
@@ -190,11 +190,11 @@ export function ZoneLockBlock({ lock, canUnlock = false, busy = false, asking = 
           <p>{confirm.question}<small>{confirm.detail}</small></p>
           <div className="row2">
             <button className="zbtn danger" type="button" disabled={busy} onClick={() => { setAsk(false); onUnlock(); }}>{confirm.yes}</button>
-            <button className="zbtn quiet" type="button" onClick={() => setAsk(false)}>Keep it locked</button>
+            <button className="zbtn quiet" type="button" onClick={() => setAsk(false)}>Dejar bloqueado</button>
           </div>
         </div>
       ) : (
-        <button className="zbtn quiet zm-unlock" type="button" disabled={busy} onClick={() => setAsk(true)}><span aria-hidden="true">🔓</span>Unlock</button>
+        <button className="zbtn quiet zm-unlock" type="button" disabled={busy} onClick={() => setAsk(true)}><span aria-hidden="true">🔓</span>Desbloquear</button>
       )}
     </div>
   );
@@ -205,9 +205,9 @@ const NO_UNLOCK = () => undefined;
 export function ZoneLockedHome({ me, lock, measure }: { me: Person; lock: ZoneLock; measure?: (el: HTMLElement | null) => void }) {
   const mine = lock.open.some(g => g.user_id === me.id);
   return (
-    <section className="home-sheet zm" aria-label="The house is locked" data-zone="locked" ref={measure}>
+    <section className="home-sheet zm" aria-label="La casa está bloqueada" data-zone="locked" ref={measure}>
       <ZoneLockBlock lock={{ ...lock, open: [] }} />
-      <p className="zm-sub">{mine ? 'Finish your zones on your Tasks list to unlock them.' : 'Your zones are done. They unlock when every zone is done.'}</p>
+      <p className="zm-sub">{mine ? 'Termina tus zonas en tu lista de Tareas para desbloquearlas.' : 'Tus zonas están listas. Se desbloquean cuando todas las zonas estén listas.'}</p>
     </section>
   );
 }
@@ -215,16 +215,16 @@ export function ZoneLockedHome({ me, lock, measure }: { me: Person; lock: ZoneLo
 export function ZoneRollCall({ last }: { last: ZoneLast }) {
   const ending = zoneEnding(last);
   return (
-    <div className="zm-last" aria-label="Earlier today">
+    <div className="zm-last" aria-label="Antes hoy">
       <div className="zm-last-head">
-        <span className="k">Earlier today · ended {zoneTime(last.ended_at)}</span>
+        <span className="k">Antes hoy · terminó {zoneTime(last.ended_at)}</span>
         <span className="o">{last.outcome === 'swept' ? '✓ ' : ''}<b>{ending.head}</b> · {ending.more}</span>
       </div>
       <ul className="zm-roll">
         {last.girls.map(girl => (
           <li key={girl.name} className={girl.finished_at ? 'done' : 'not'}>
             <span className="g" aria-hidden="true">{girl.glyph}</span>
-            <span className="nt"><span className="n">{girl.name}</span><span className="t">{girl.finished_at ? `done ${zoneTime(girl.finished_at, false)}` : 'not finished'}</span></span>
+            <span className="nt"><span className="n">{girl.name}</span><span className="t">{girl.finished_at ? `lista ${zoneTime(girl.finished_at, false)}` : 'sin terminar'}</span></span>
             {girl.finished_at ? <Seal /> : <span className="ring" aria-hidden="true" />}
           </li>
         ))}
@@ -266,11 +266,11 @@ export function ZoneHomeCard({ me, view, skew, onView, act = api.zoneControl, un
       if (!mounted.current) return;
       if (answer.ok) {
         onView(answer.view);
-        setToast(action === 'unlock' ? 'Unlocked. The TV and computers are free.' : typeof action === 'object' ? zoneGirlDoneLine(action.done.name) : zoneDoneLine(action, answer.view));
+        setToast(action === 'unlock' ? 'Desbloqueado. La TV y las computadoras están libres.' : typeof action === 'object' ? zoneGirlDoneLine(action.done.name) : zoneDoneLine(action, answer.view));
       }
       else setProblem(answer.message);
     } catch (error) {
-      if (mounted.current) setProblem(error instanceof Error ? error.message : 'Zone mode did not answer.');
+      if (mounted.current) setProblem(error instanceof Error ? error.message : 'El modo zonas no respondió.');
     } finally {
       if (mounted.current) setBusy(false);
     }
@@ -298,7 +298,7 @@ export function ZoneHomeCard({ me, view, skew, onView, act = api.zoneControl, un
           doneIds={doneIds} onDone={girl => void run({ done: girl })} /> : null}
         {controls.includes('start') ? (
           <button className="home-cta zm-start" type="button" disabled={busy} onClick={() => press('start')}>
-            <Icon name="play" />{busy ? 'Starting…' : 'Start zone mode'}
+            <Icon name="play" />{busy ? 'Iniciando…' : 'Iniciar modo zonas'}
           </button>
         ) : null}
         {messages}

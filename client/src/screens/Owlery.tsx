@@ -736,7 +736,7 @@ export function LayeredLetter({
             className="ow-ink"
             viewBox="0 0 1000 1000"
             preserveAspectRatio="none"
-            aria-label={`A drawing from ${from}`}
+            aria-label={`A drawing de ${from}`}
           >
             <g transform={`translate(${inkOffset[0]} ${inkOffset[1]})`}>
               {layers.inkLines.map((points, index) => (
@@ -794,7 +794,7 @@ export function LayeredLetter({
           className="ow-ink"
           viewBox="0 0 1000 1000"
           preserveAspectRatio="none"
-          aria-label={`A drawing from ${from}`}
+          aria-label={`A drawing de ${from}`}
         >
           {layers.inkLines.map((points, index) => (
             <polyline key={`${from}-stroke-${index}`} points={points} />
@@ -1380,7 +1380,7 @@ function ComposeView({
     // device.
     const point = inkPoint(event);
     setStrokes((current) => {
-      // `accepted` was already checked from the ref in the guard above, AT
+      // `accepted` was already checked de the ref in the guard above, AT
       // EVENT TIME. It must not be read again here: this updater runs at
       // React's flush, and by then a pointerup in the same batch has already
       // set the ref false — which silently dropped every batched move and
@@ -1414,7 +1414,7 @@ function ComposeView({
       keyboardDrawingRef.current = gesture.accepted;
       inkGestureAcceptedRef.current = gesture.accepted;
       if (gesture.accepted) setStrokes(gesture.strokes);
-      else setNotice('The parchment is full — this letter is ready to fly.');
+      else setNotice('El pergamino está lleno — esta carta está lista para volar.');
       return;
     }
     if (event.key === 'Escape') {
@@ -1440,7 +1440,7 @@ function ComposeView({
       keyboardDrawingRef.current = gesture.accepted;
       inkGestureAcceptedRef.current = gesture.accepted;
       if (!gesture.accepted) {
-        setNotice('The parchment is full — this letter is ready to fly.');
+        setNotice('El pergamino está lleno — esta carta está lista para volar.');
       }
       return gesture.strokes;
     });
@@ -1509,7 +1509,7 @@ function ComposeView({
     const id = `text_${crypto.randomUUID()}`;
     const next = createPositionedTextBox(textBoxes, point, id);
     if (next === textBoxes) {
-      setNotice('The parchment is full — this letter is ready to fly.');
+      setNotice('El pergamino está lleno — esta carta está lista para volar.');
       return;
     }
     setTextBoxes(next);
@@ -1542,7 +1542,7 @@ function ComposeView({
     try {
       await sent(await api.mailbox());
     } catch {
-      setNotice('The letter is flying, but the mailbox did not open yet.');
+      setNotice('La carta va volando, pero el buzón aún no se abrió.');
     } finally {
       if (mountedRef.current) setPending(false);
     }
@@ -1584,10 +1584,10 @@ function ComposeView({
     } catch (error) {
       setNotice(
         letterSentRef.current
-          ? 'The letter is flying, but the mailbox did not open yet.'
+          ? 'La carta va volando, pero el buzón aún no se abrió.'
           : error instanceof Error
             ? error.message
-            : 'that letter did not leave',
+            : 'esa carta no salió',
       );
     } finally {
       if (mountedRef.current) setPending(false);
@@ -1623,10 +1623,10 @@ function ComposeView({
   return (
     <main
       className="touch"
-      aria-label={`A letter from ${me.name}`}
+      aria-label={`A letter de ${me.name}`}
       onPointerMove={followCarriedStamp}
     >
-      <h1 className="pvisually-hidden">Send a letter</h1>
+      <h1 className="pvisually-hidden">Enviar una carta</h1>
       {carriedStamp && stampGhost ? (
         <span
           className="ow-stamp-ghost"
@@ -1636,7 +1636,7 @@ function ComposeView({
           {carriedStamp}
         </span>
       ) : null}
-      <Masthead title="Send a letter" />
+      <Masthead title="Enviar una carta" />
       <div className="pad">
         <button
           className="ow-back"
@@ -1719,7 +1719,7 @@ function ComposeView({
                     )) {
                       element.style.height = `${previousHeight}px`;
                       element.value = box.text;
-                      setNotice('The parchment is full — this letter is ready to fly.');
+                      setNotice('El pergamino está lleno — esta carta está lista para volar.');
                       return;
                     }
                     element.style.height = `${nextHeight}px`;
@@ -1962,7 +1962,7 @@ function ComposeView({
           ) : null}
 
           {uploadingVoice ? (
-            <p className="ow-voice-status" aria-live="polite">Your voice is joining the letter…</p>
+            <p className="ow-voice-status" aria-live="polite">Tu voz se une a la carta…</p>
           ) : null}
           {voice ? (
             <VoiceBlock
@@ -2007,7 +2007,7 @@ function LetterView({
   me: Person;
   people: Person[];
   letter: Letter;
-  /** What breaking the seal answered on an earlier showing of this letter (Back from a reply, Forward), else null. */
+  /** What breaking the seal answered on an earlier showing of this letter (Back de a reply, Forward), else null. */
   opened: Letter | null;
   back: () => void;
   refreshed: (mailbox: Mailbox) => void;
@@ -2047,7 +2047,7 @@ function LetterView({
     return (
       <main className="touch" aria-label={`A sealed letter for ${me.name}`}>
         <h1 className="pvisually-hidden">A letter</h1>
-        <Masthead title="A letter" />
+        <Masthead title="Una carta" />
         <div className="pad">
           <button className="ow-back" type="button" onClick={back}>← back</button>
           <article className="ow-env">
@@ -2059,7 +2059,7 @@ function LetterView({
             </div>
             <div className="ow-address">
               <div className="ow-to">For {me.name}</div>
-              <p className="ow-byline">from {from} · carried by {owleryCarrierName(letter.carried_by)}</p>
+              <p className="ow-byline">de {from} · llevada por {owleryCarrierName(letter.carried_by)}</p>
             </div>
             {notice ? <p className="ow-error" aria-live="polite">{notice}</p> : null}
             <button
@@ -2078,15 +2078,15 @@ function LetterView({
   }
 
   return (
-    <main className="touch" aria-label={`A letter from ${from}`}>
+    <main className="touch" aria-label={`A letter de ${from}`}>
       <h1 className="pvisually-hidden">From {from}</h1>
-      <Masthead title={`From ${from}`} />
+      <Masthead title={`De ${from}`} />
       <div className="pad">
         <button className="ow-back" type="button" onClick={back}>← back</button>
         {retry ? (
           <p className="ow-error" role="status">
-            This letter could not be read again just now; this is the copy from before.{' '}
-            <button className="ow-back" type="button" onClick={retry}>Try again</button>
+            This letter could not be read again just now; this is the copy de before.{' '}
+            <button className="ow-back" type="button" onClick={retry}>Intentar de nuevo</button>
           </p>
         ) : null}
         <article className="card ow-open-letter">
@@ -2101,7 +2101,7 @@ function LetterView({
             type="button"
             onClick={() => sendBack(opened.sender)}
           >
-            Send one back ❧
+            Enviar una de vuelta ❧
           </button>
         </article>
         <p className="ow-quiet">It settles into your keepsake chest on its own.</p>
@@ -2119,14 +2119,14 @@ function ChestView({
   people: Person[];
   back: () => void;
 }) {
-  // The chest is opened by a tap, so it takes its letters from the store at the moment it opens, then reads (CONTRACT 7.1 step 5).
+  // The chest is opened by a tap, so it takes its letters de the store at the moment it opens, then reads (CONTRACT 7.1 step 5).
   const [letters, setLetters] = useState<Letter[] | null>(() => kept(() => api.chest())?.letters ?? null);
   const [allLetters, setAllLetters] = useState<Letter[] | null>(() => kept(() => api.chest())?.letters ?? null);
   const [filter, setFilter] = useState('');
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   // The filter at the last render: the chest's first read answers for "All", so it fills the shown letters only while
-  // "All" is chosen; a filter she chose from the kept chest keeps its own letters.
+  // "All" is chosen; a filter she chose de the kept chest keeps its own letters.
   const filterNow = useRef(filter);
   filterNow.current = filter;
 
@@ -2179,7 +2179,7 @@ function ChestView({
   return (
     <main className="touch wide" aria-label={`${me.name}'s keepsake chest`}>
       <h1 className="pvisually-hidden">The keepsake chest</h1>
-      <Masthead title="The keepsake chest" sub={allLetters ? `${total} kept` : undefined} />
+      <Masthead title="El cofre de recuerdos" sub={allLetters ? `${total} guardadas` : undefined} />
       <div className="pad">
         <button className="ow-back" type="button" onClick={back}>← back</button>
         <nav className="ow-filters" aria-label="Filter the keepsake chest">
@@ -2263,7 +2263,7 @@ function OutboxView({
   return (
     <main className="touch wide" aria-label={`${me.name}'s sent letters`}>
       <h1 className="pvisually-hidden">Sent letters</h1>
-      <Masthead title="Sent letters" sub={letters ? `${letters.length} sent` : undefined} />
+      <Masthead title="Cartas enviadas" sub={letters ? `${letters.length} enviadas` : undefined} />
       <div className="pad">
         <button className="ow-back" type="button" onClick={back}>← back</button>
         {loading ? (
@@ -2271,16 +2271,16 @@ function OutboxView({
         ) : error ? (
           <div className="ow-column">
             <p className="ow-error" aria-live="polite">{error}</p>
-            <button className="ow-back" type="button" onClick={retry}>Try again</button>
+            <button className="ow-back" type="button" onClick={retry}>Intentar de nuevo</button>
           </div>
         ) : stale ? (
           <div className="ow-column">
-            <p className="ow-error" aria-live="polite">Sent letters could not be read again just now; these are from before.</p>
-            <button className="ow-back" type="button" onClick={retry}>Try again</button>
+            <p className="ow-error" aria-live="polite">Sent letters could not be read again just now; these are de before.</p>
+            <button className="ow-back" type="button" onClick={retry}>Intentar de nuevo</button>
           </div>
         ) : null}
         {loading || error ? null : letters?.length === 0 ? (
-          <p className="ow-quiet">No letters have flown from your owl yet.</p>
+          <p className="ow-quiet">No letters have flown de your owl yet.</p>
         ) : letters ? (
           <div className="ow-chest ow-outbox">
             {letters.map((letter) => {
@@ -2302,7 +2302,7 @@ function OutboxView({
 }
 
 /**
- * The page the Owlery opens on, worked out from the answers the store already holds (it sends nothing), by the same
+ * The page the Owlery opens on, worked out de the answers the store already holds (it sends nothing), by the same
  * rule the mount effect applies to the fresh ones: an owl-less person claims one, a card's `?to=` opens the letter.
  * With nothing kept it is the mailbox, as before.
  */
@@ -2316,12 +2316,12 @@ function owleryOpening(meId: string): { view: OwleryView; replyTo: string | null
 }
 
 /**
- * The page a Back or Forward onto an opened entry reopens from the shell's memory (navigation.ts), before the opening
+ * The page a Back or Forward onto an opened entry reopens de the shell's memory (navigation.ts), before the opening
  * rule: a reply being written, then the letter, the chest, the sent letters. Null when the entry holds none of them.
  */
 type OwleryReopening = { view: OwleryView; replyTo: string | null; reading: OwleryReading | null; letterWaiting: string | null };
 function owleryReopening(): OwleryReopening | null {
-  // The levels hold identities (fix7): a letter's id, a reply's recipient. A sealed letter opens from the mailbox the
+  // The levels hold identities (fix7): a letter's id, a reply's recipient. A sealed letter opens de the mailbox the
   // store holds; any other is read again (letterWaiting). A letter can be written only while the owl is home.
   const letterId = initialOpened<OwleryLetterLevel>('owlery:letter');
   const compose = initialOpened<OwleryComposeLevel>('owlery:compose');
@@ -2344,12 +2344,12 @@ function composeOpen(box: Mailbox | null): boolean {
 export function Owlery({ me }: { me: Person }) {
   const [reopened] = useState(owleryReopening);
   const [view, setView] = useState<OwleryView>(() => reopened?.view ?? owleryOpening(me.id).view);
-  // The letter being read. It stays while a reply to it is written, so Back from the reply shows the letter again.
+  // The letter being read. It stays while a reply to it is written, so Back de the reply shows the letter again.
   const [reading, setReading] = useState<OwleryReading | null>(() => reopened?.reading ?? null);
-  // A letter reopened from its id that is no longer sealed: read again before it shows (the mailbox shows meanwhile).
+  // A letter reopened de its id that is no longer sealed: read again before it shows (the mailbox shows meanwhile).
   const [letterWaiting, setLetterWaiting] = useState<string | null>(() => reopened?.letterWaiting ?? null);
   // A letter whose read failed (fix8): `gone` when the answer said so (not found, refused); otherwise it could not be
-  // reached, the level stays, and "Try again" reads it again. Nothing typed in a reply over it is ever taken down.
+  // reached, the level stays, and "Intentar de nuevo" reads it again. Nothing typed in a reply over it is ever taken down.
   const [letterFailed, setLetterFailed] = useState<{ id: string; gone: boolean } | null>(null);
   const [replyTo, setReplyTo] = useState<string | null>(() => reopened ? reopened.replyTo : owleryOpening(me.id).replyTo);
   const [mailbox, setMailbox] = useState<Mailbox | null>(() => kept(() => api.mailbox()) ?? null);
@@ -2365,7 +2365,7 @@ export function Owlery({ me }: { me: Person }) {
   const [notice, setNotice] = useState<string | null>(null);
   // The page the Owlery opened on (the kept copies' reading of the opening rule, else the mailbox), and the page as it
   // stands at the last render. The fresh answers apply the opening rule only while she is still where it opened: a
-  // letter, the chest or the outbox she opened from the kept mailbox is never taken away by the read behind it.
+  // letter, the chest or the outbox she opened de the kept mailbox is never taken away by the read behind it.
   const openedOn = useRef({ view, replyTo });
   const pageNow = useRef({ view, replyTo, reading, letterWaiting, letterFailed });
   pageNow.current = { view, replyTo, reading, letterWaiting, letterFailed };
@@ -2382,7 +2382,7 @@ export function Owlery({ me }: { me: Person }) {
   }, [view]);
   // Opened things (CONTRACT §8.1 O01 to O04), parent first: a reply is written above the letter it answers.
   // The letter's level is its id and the reply's is its recipient (fix7), never the letter or a draft: Forward or a
-  // remount opens a sealed letter from the mailbox as it stands, reads any other again, and opens a blank reply only
+  // remount opens a sealed letter de the mailbox as it stands, reads any other again, and opens a blank reply only
   // while the owl is home, so nothing can send a sent letter again.
   useOpened<OwleryLetterLevel>('owlery:letter', (view === 'letter' || view === 'compose') ? reading?.letter.id ?? letterWaiting ?? letterFailed?.id ?? null : null, (next) => {
     if (next === null) {
@@ -2510,7 +2510,7 @@ export function Owlery({ me }: { me: Person }) {
     setView('mailbox');
   }
 
-  /** A letter from its id, the way a tap opens it: sealed, from the mailbox as it stands; already opened, read again. */
+  /** A letter de its id, the way a tap opens it: sealed, de the mailbox as it stands; already opened, read again. */
   function openLetterById(id: string) {
     const sealed = mailbox?.sealed.find((letter) => letter.id === id);
     setView('letter');
@@ -2587,7 +2587,7 @@ export function Owlery({ me }: { me: Person }) {
 
   function openOutbox() {
     setView('outbox');
-    // The sent letters come from the store at the moment the page opens, then the read below refreshes them.
+    // The sent letters come de the store at the moment the page opens, then the read below refreshes them.
     const copy = kept(() => api.outbox());
     if (copy) setOutbox(copy.letters);
     void refreshOutbox(copy !== undefined || outbox !== null);
@@ -2626,13 +2626,13 @@ export function Owlery({ me }: { me: Person }) {
     return (
       <main className="touch" aria-label={`A letter for ${me.name}`}>
         <h1 className="pvisually-hidden">A letter</h1>
-        <Masthead title="A letter" />
+        <Masthead title="Una carta" />
         <div className="pad">
           <button className="ow-back" type="button" onClick={backToMailbox}>← back</button>
           <p className={failed ? 'ow-error' : 'ow-quiet'} role="status">
             {failed ? 'This letter could not be read just now.' : 'Opening the letter…'}
           </p>
-          {failed ? <button className="cta" type="button" onClick={() => readLetter(failed)}>Try again</button> : null}
+          {failed ? <button className="cta" type="button" onClick={() => readLetter(failed)}>Intentar de nuevo</button> : null}
         </div>
       </main>
     );
@@ -2679,7 +2679,7 @@ export function Owlery({ me }: { me: Person }) {
     return (
       <main className="touch" aria-label={`${me.name}'s Owlery`}>
         <h1 className="pvisually-hidden">The Owlery</h1>
-        <Masthead title="The Owlery" sub="first visit" />
+        <Masthead title="Owlery" sub="primera visita" />
         <div className="pad">
           <form className="card ow-claim" onSubmit={chooseOwl}>
             <fieldset className="ow-fieldset">
@@ -2733,7 +2733,7 @@ export function Owlery({ me }: { me: Person }) {
     return (
       <main className="touch" aria-label={`${me.name}'s Owlery`}>
         <h1 className="pvisually-hidden">The Owlery</h1>
-        <Masthead title="The Owlery" />
+        <Masthead title="Owlery" />
         {notice ? <p className="ow-error ow-load-error" aria-live="polite">{notice}</p> : null}
       </main>
     );
@@ -2748,7 +2748,7 @@ export function Owlery({ me }: { me: Person }) {
   return (
     <main className="touch wide" aria-label={`${me.name}'s Owlery`}>
       <h1 className="pvisually-hidden">The Owlery</h1>
-      <Masthead title="The Owlery" sub={SHORT_DATE(new Date())} />
+      <Masthead title="Owlery" sub={SHORT_DATE(new Date())} />
       <div className="pad ow-mailbox">
         <div className="ow-column">
           <section className="ow-owlrow" aria-label={`${mailbox.owl.name}'s flight status`}>
@@ -2872,9 +2872,9 @@ export function Owlery({ me }: { me: Person }) {
                   <article className="ow-post" key={letter.id}>
                     <div className="ow-wax">{from.charAt(0).toUpperCase()}</div>
                     <div className="ow-from">
-                      <div className="ow-name">From {from}</div>
+                      <div className="ow-name">De {from}</div>
                       <div className="ow-when">
-                        landed {letter.landed} · carried by {owleryCarrierName(letter.carried_by)}
+                        landed {letter.landed} · llevada por {owleryCarrierName(letter.carried_by)}
                       </div>
                     </div>
                     <button
@@ -2910,7 +2910,7 @@ export function Owlery({ me }: { me: Person }) {
                     (letter.objects?.objects.length ?? 0) > 0;
                   return (
                     <article className="card ow-bcast" key={letter.id}>
-                      <div className="ow-bcast-seal">❧ To everyone · from {from} ❧</div>
+                      <div className="ow-bcast-seal">❧ To everyone · de {from} ❧</div>
                       {hasParchment ? (
                         <LayeredLetter letter={letter} from={from} />
                       ) : null}
@@ -2948,7 +2948,7 @@ export function Owlery({ me }: { me: Person }) {
                 setView('compose');
               }}
             >
-              ✒ Send a letter
+              ✒ Enviar una carta
             </button>
             {mailbox.owl_away ? (
               <p className="ow-quiet">
